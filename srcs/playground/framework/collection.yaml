@@ -1,0 +1,19 @@
+version: 1
+description: 原生前端交互检查入口及跨页目标。
+symbols: required
+sources:
+  [
+    example-go-reader,
+    example-java-reader,
+    example-python-reader,
+    example-rust-reader,
+    example-typescript-reader,
+    example-vue-reader,
+    framework-source-range,
+  ]
+search:
+  includeInSite: true
+mode: local
+checks:
+  comments: false
+minimap: true

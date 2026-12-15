@@ -1,0 +1,41 @@
+{
+  "schema": "clangd-source-recipe/1",
+  "version": "17.0.3",
+  "variant": "deterministic-ties-reader-callsite-safety-frozen.2",
+  "upstreamCommit": "888437e1b60011b8a375dd30928ec925b448da57",
+  "upstreamArchiveSha256": "7a118101891964893a34796aa00489c5c8fb3bb15a1427d51bc5017842675648",
+  "sourceArchiveSha256": "53dfe63cf0a5e18e20747b47aac16076e6a937808babebacedf2cb56acba6652",
+  "patches": {
+    "clangd17-deterministic-ties/native.patch": "b04341dcd2c9aa5a3e1f847dcb9c159f476985e124de7a40b8366f554b5b1254",
+    "clangd17-deterministic-ties/fixture.patch": "9583dd939591986df216a9132cd9154f3504ee4ea5bd4d8e93f4c0b388ecc755",
+    "clangd17-deterministic-ties/fixture-source-list.patch": "43f8a6c60fe86c28c818ccc380a0c093fc297a487e3874c0049dbd01323572cc",
+    "clangd17-reader-callsite-safety/native.patch": "10c330a1aec658a7887364436157ff52db03dfdd5fc332d7b58b07a9e8cc9c68",
+    "clangd17-frozen/native.patch": "53794740b914c48a175a1e5bf22dab1551436e5e9db07a71ba1a61831ebaf7b0"
+  },
+  "supportingSources": {
+    "clangd17-deterministic-ties/DexStability.cpp": "69259614fe65989693388314899a6a5e7e2d8173f13a84f2597bd598f9cf2849",
+    "clangd17-deterministic-ties/Fixture.cmake": "57883e19a81caa2e03b919bbf733f82f7da9c71f298571472bf8404f20c3394a"
+  },
+  "options": [
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DCMAKE_CXX_FLAGS=-include cstdint",
+    "-DCMAKE_CXX_FLAGS_RELEASE=-O2 -DNDEBUG",
+    "-DCMAKE_C_FLAGS_RELEASE=-O2 -DNDEBUG",
+    "-DLLVM_ENABLE_PROJECTS=clang;clang-tools-extra",
+    "-DLLVM_TARGETS_TO_BUILD=X86",
+    "-DLLVM_INCLUDE_TESTS=OFF",
+    "-DCLANG_INCLUDE_TESTS=OFF",
+    "-DLLVM_INCLUDE_BENCHMARKS=OFF",
+    "-DCLANGD_TIDY_CHECKS=OFF",
+    "-DLLVM_INCLUDE_EXAMPLES=OFF",
+    "-DCLANG_BUILD_EXAMPLES=OFF",
+    "-DLLVM_INCLUDE_DOCS=OFF",
+    "-DCLANG_INCLUDE_DOCS=OFF",
+    "-DCLANG_TIDY_ENABLE_STATIC_ANALYZER=OFF",
+    "-DLLVM_ENABLE_TERMINFO=OFF",
+    "-DLLVM_ENABLE_ZSTD=OFF",
+    "-DLLVM_PARALLEL_LINK_JOBS=1",
+    "-DLLVM_VERSION_SUFFIX=-docs-deterministic-ties.1"
+  ],
+  "targets": ["clangd", "clang-resource-headers", "clangd-dex-stability", "clangd-dex-stability-upstream"]
+}

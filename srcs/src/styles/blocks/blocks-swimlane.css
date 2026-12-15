@@ -1,0 +1,633 @@
+/* swimlane：泳道。 */
+
+.swimlane .sw-scroll {
+  overflow-x: auto;
+}
+.swimlane .sw-grid {
+  box-sizing: border-box;
+  width: var(--sw-min-width, calc(var(--sw-cols) * 150px));
+  min-width: var(--sw-min-width, calc(var(--sw-cols) * 150px));
+  margin-inline: auto;
+  padding: 12px 16px 14px;
+}
+.swimlane .sw-heads {
+  display: grid;
+  grid-template-columns: var(--sw-tracks, repeat(var(--sw-cols), 1fr));
+  gap: 0 10px;
+  margin-bottom: 8px;
+}
+:is(.swimlane, .dsl-pinned-swimlane) .sw-lane-head {
+  text-align: center;
+}
+/* The emblem, role and name form one identity plate. Its centre docks to the lifeline. */
+:is(.swimlane, .dsl-pinned-swimlane) .sw-lane-card {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  gap: 10px;
+  padding: 9px 12px 10px 9px;
+  font-weight: 600;
+  font-size: 12px;
+  text-align: left;
+  border: 1px solid var(--instrument-line-strong);
+  border-bottom: 2px solid color-mix(in srgb, var(--link) 55%, var(--instrument-line));
+  background: var(--instrument-surface-deep);
+  color: var(--text-heading);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-heading) 9%, transparent);
+}
+:is(.swimlane, .dsl-pinned-swimlane) .sw-lane-card::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 3px);
+  bottom: -5px;
+  width: 5px;
+  height: 5px;
+  border: 1px solid var(--link);
+  background: var(--instrument-surface);
+}
+:is(.swimlane, .dsl-pinned-swimlane) .sw-lane-emblem {
+  display: flex;
+  align-items: center;
+  padding-right: 8px;
+  border-right: 1px solid var(--instrument-line);
+  color: var(--link);
+}
+:is(.swimlane, .dsl-pinned-swimlane) .sw-lane-emblem .dsl-glyph {
+  width: 32px;
+  height: 32px;
+}
+:is(.swimlane, .dsl-pinned-swimlane) .sw-lane-identity {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+:is(.swimlane, .dsl-pinned-swimlane) .sw-lane-role {
+  color: var(--text-dim);
+  font: 500 0.72em/1.5 var(--reader-sans);
+  letter-spacing: 0.08em;
+}
+:is(.swimlane, .dsl-pinned-swimlane) .sw-lane-name {
+  display: block;
+}
+:is(.swimlane, .dsl-pinned-swimlane) .temporal-lane-note {
+  display: block;
+  margin-top: 3px;
+  text-align: left;
+  color: var(--text-dim);
+  font: 400 11px/1.55 var(--reader-sans);
+}
+.swimlane .sw-body {
+  position: relative;
+  padding: 2px 0 4px;
+}
+/* 长图阅读上下文镜像：viewport 负责裁剪和定位；固定列带用所属 DSL 的
+   图体底色承托语义表头，遮住列间缝隙下方的正文。它派生自正文，层级低于
+   所有框架部件，水平范围由 app.ts 按可见正文区裁剪。 */
+.dsl-pinned-header {
+  --instrument-surface-deep: var(--reader-dsl-header, var(--bg-secondary));
+  position: fixed;
+  z-index: var(--layer-content-pinned);
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background: transparent;
+  /* This replaces scrolling labels rather than opening another surface.
+     Fading it exposes a second, moving set of words underneath. */
+  transition: none;
+}
+.dsl-pinned-header.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+/* Other workspace tabs cover the document. Hide its pinned labels
+   synchronously, before the next geometry frame or any opacity transition. */
+html:is([data-reader-main="source"], [data-reader-main="terminal"]) .dsl-pinned-header {
+  display: none;
+}
+.dsl-pinned-title {
+  position: absolute;
+  left: 0;
+  top: 0;
+  min-height: 0;
+  margin: 0;
+  border-bottom: 1px solid var(--instrument-line);
+  transition: none;
+}
+.dsl-pinned-columns {
+  position: absolute;
+  overflow: hidden;
+  background: var(--reader-dsl-surface, var(--bg-secondary));
+}
+.dsl-pinned-header-clone {
+  position: absolute;
+  left: 0;
+  top: 0;
+  margin: 0;
+  /* Scroll measurements commit in one frame: interpolating geometry causes
+     the detached header to lag behind its real columns. */
+  transition: none;
+}
+.dsl-pinned-swimlane .sw-lane-card,
+.dsl-pinned-header.dsl-pinned-timeline .tl-lane-head {
+  border-radius: 0;
+}
+.dsl-pinned-swimlane .sw-heads-clone {
+  display: grid;
+  grid-template-columns: var(--sw-tracks, repeat(var(--sw-cols), 1fr));
+  gap: 0 10px;
+}
+.swimlane .sw-lifelines {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: var(--sw-tracks, repeat(var(--sw-cols), 1fr));
+  gap: 0 10px;
+  z-index: 0;
+  pointer-events: none;
+}
+.swimlane .sw-lifeline {
+  position: relative;
+}
+.swimlane .sw-lifeline::before {
+  /* A lane guide passes behind messages; its ends do not join their cards. */
+  --reader-connector-open-ends: both;
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dotted var(--xt-line);
+}
+.swimlane .sw-r {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--sw-tracks, repeat(var(--sw-cols), 1fr));
+  gap: 0 10px;
+  align-items: center;
+  margin: 3px 0;
+}
+.swimlane .sw-parallel {
+  align-items: start;
+  margin-block: 6px 8px;
+}
+.swimlane .sw-parallel-col {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  row-gap: 3px;
+  min-width: 0;
+}
+
+/* 沿用公共文字管线的合法断点，不拆开标识符和多字符运算符。
+   单泳道芯片可以使用当前行相邻泳道的空白；长注解仍可换行。
+   消息标签同样需要 min-width:0 才能作为 flex item 收缩。 */
+.swimlane :is(.sw-step, .sw-note, .sw-state, .sw-mlabel) {
+  min-width: 0;
+  overflow-wrap: normal;
+  white-space: normal;
+  box-sizing: border-box;
+}
+.swimlane :is(.sw-step, .sw-note, .sw-state)[data-sw-lane] {
+  position: relative;
+  left: var(--sw-chip-shift, 0px);
+  width: var(--sw-chip-width, max-content);
+  max-width: var(--sw-chip-width, calc(100% - 24px));
+}
+/* The detail pin is a full-height column at the label's right edge: its hit
+   area never extends over the text or below the label onto the arrow. The
+   reserve is derived from the pin width, so measurement sees the real cost. */
+.swimlane {
+  --sw-pin-width: 28px;
+}
+.swimlane :is(.sw-step, .sw-note, .sw-state, .sw-mlabel).has-detail {
+  position: relative;
+  padding-right: calc(var(--sw-pin-width) + 8px);
+}
+.swimlane .has-detail > .dsl-detail-pin {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--sw-pin-width);
+  height: auto;
+  padding: 0 5px;
+}
+:where(html[data-reader-touch]) {
+  .swimlane {
+    --sw-pin-width: 44px;
+  }
+}
+.swimlane .xt-code {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+
+/* 泳道内自步骤：贴生命线的芯片 */
+.swimlane .sw-step {
+  justify-self: center;
+  max-width: 96%;
+  margin-inline: calc(var(--sw-step-depth, 0) * 8px);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 0;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.swimlane .sw-kind {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 4px;
+  font-family: var(--reader-sans);
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--text-secondary);
+  background: var(--instrument-surface-deep);
+  border: 1px solid var(--instrument-line);
+  vertical-align: 1px;
+}
+.swimlane .sw-step {
+  border-left: 3px solid var(--xt-line);
+}
+.swimlane .sw-state {
+  border-left: 3px double var(--accent);
+}
+/* 泳道旁注释 / 外部事件：虚线芯片 */
+.swimlane .sw-note {
+  justify-self: center;
+  max-width: 96%;
+  background: var(--table-stripe);
+  border: 1px dashed var(--border);
+  border-radius: 0;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+.swimlane .sw-step.is-hot,
+.swimlane .sw-note.is-hot {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* 消息框与 SVG 箭头共用两条生命线的中点；端点列不等宽时，
+   从较宽一端扣除半个列宽差，保留可收缩的居中内容区。 */
+.swimlane .sw-msg {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 24px;
+  padding-bottom: 14px;
+  padding-left: max(0px, calc(var(--sw-line-start, 0px) - var(--sw-line-end, 0px)));
+  padding-right: max(0px, calc(var(--sw-line-end, 0px) - var(--sw-line-start, 0px)));
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  --colw: calc((100% - (var(--nspan) - 1) * 10px) / var(--nspan));
+}
+.swimlane .sw-line {
+  position: absolute;
+  left: calc(var(--sw-line-start, var(--colw) / 2));
+  right: calc(var(--sw-line-end, var(--colw) / 2));
+  color: var(--link);
+  width: calc(100% - var(--sw-line-start, 0px) - var(--sw-line-end, 0px));
+  height: 14px;
+  bottom: 0;
+  overflow: visible;
+}
+.swimlane .sw-line path {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+}
+.swimlane .sw-line polygon {
+  fill: currentColor;
+}
+.swimlane .sw-async .sw-line path {
+  stroke-dasharray: 5 4;
+}
+.swimlane .sw-rpc .sw-line {
+  color: var(--accent);
+  filter: drop-shadow(0 0 4px var(--glow));
+}
+.swimlane .sw-mlabel {
+  position: relative;
+  z-index: 1;
+  max-width: 94%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  padding: 6px 10px;
+  font-size: 12px;
+  line-height: 18px;
+}
+.swimlane .sw-mlabel::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 1px);
+  height: 7px;
+  border-left: 1.5px solid var(--sw-message-color, var(--link));
+  transform: translateX(-50%);
+}
+.swimlane .sw-mlabel .sw-kind {
+  color: var(--link);
+  border-color: color-mix(in srgb, var(--link) 55%, var(--instrument-line));
+  background: color-mix(in srgb, var(--link) 10%, var(--instrument-surface-deep));
+}
+.swimlane .sw-rpc .sw-mlabel .sw-kind {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--instrument-line));
+}
+.swimlane .sw-rpc .sw-mlabel {
+  border-color: var(--accent);
+}
+.swimlane .sw-mlabel.is-hot {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+/* 自消息：无跨线，标签带回环记号 */
+.swimlane .sw-selfmsg .sw-line {
+  display: none;
+}
+.swimlane .sw-selfmsg {
+  padding-bottom: 0;
+}
+.swimlane .sw-selfmsg .sw-mlabel::before {
+  content: "⟲ ";
+  color: var(--link);
+}
+.swimlane .sw-selfmsg .sw-mlabel::after {
+  display: none;
+}
+.swimlane .sw-selfmsg .sw-mlabel {
+  border-style: dashed;
+}
+
+/* Keep an owned explanation visible and attached, not hidden behind ⓘ.
+   Sources remain in the shared popover. The action badge has a fixed row;
+   outcomes and comments share a stable inset rather than floating prose. */
+.swimlane :is(.sw-step, .sw-note, .sw-state, .sw-mlabel) .sw-action {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+}
+.swimlane .sw-action > :is(.sw-kind, .xt-hot) {
+  flex: none;
+}
+/* Explicit lexical breaks coexist with intact inline tokens. Chromium's
+   paragraph optimizer can crash on this combination, so use normal wrapping. */
+.swimlane .sw-action > :is(.xt-code, .xt-prose, .xt-cond) {
+  min-width: 0;
+  flex: 1 1 auto;
+  text-wrap: wrap;
+}
+/* Prefer moving an authored code expression as a unit. Its lexical breaks
+   remain available when the expression itself exceeds the text column. */
+.swimlane .sw-action code.xt-tick {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: baseline;
+}
+/* The stem stays on the owning lifeline when the label borrows more room on one side. */
+.swimlane .sw-owner-stem {
+  position: absolute;
+  left: var(--sw-owner-x, 50%);
+  top: -5px;
+  height: 4px;
+  border-left: 1px solid var(--xt-line);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* Hover/focus adds relational context without a permanent owner badge. These
+   are paint-only changes: no remeasurement, timers or animated geometry. */
+.swimlane .sw-lifeline.is-reading-focus {
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.swimlane .sw-lifeline.is-reading-focus::before {
+  border-left-color: var(--accent);
+  border-left-style: solid;
+}
+:is(.swimlane, .dsl-pinned-swimlane) .sw-lane-head.is-reading-focus .sw-lane-card {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.swimlane :is(.sw-step, .sw-note, .sw-state, .sw-msg).is-reading-focus > .sw-owner-stem {
+  border-left-color: var(--accent);
+  opacity: 1;
+}
+.swimlane :is(.sw-step, .sw-note, .sw-state).is-reading-focus,
+.swimlane .sw-mlabel:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+.swimlane .sw-msg.is-reading-focus {
+  --sw-message-color: var(--accent);
+}
+.swimlane .sw-msg.is-reading-focus .sw-line {
+  color: var(--sw-message-color);
+  filter: none;
+}
+.swimlane .sw-msg.is-reading-focus .sw-line path {
+  stroke-width: 3;
+}
+.swimlane .sw-msg.is-reading-focus .sw-mlabel {
+  border-color: var(--accent);
+}
+.swimlane :is(.sw-outcome, .sw-explanation) {
+  display: block;
+  margin-left: 0;
+}
+.swimlane .sw-outcome {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--instrument-line);
+}
+.swimlane .sw-action {
+  font-weight: 550;
+}
+.swimlane .sw-explanation {
+  margin-top: 2px;
+  text-wrap: wrap;
+  padding: 0;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+.swimlane .sw-note .sw-action {
+  text-wrap: wrap;
+}
+/* 泳道芯片内 => 结果（粉箭头）恒另起一行，不与代码/文本同行挤压 */
+.swimlane :is(.sw-step, .sw-note, .sw-state, .sw-mlabel) .xt-ret {
+  display: block;
+  margin-top: 1px;
+}
+
+/* 循环框：UML loop 片段样式，生命线从底层贯穿 */
+.swimlane .sw-loop {
+  /* 参与者包络约束边框和结构标签，不缩进事件网格。生命线属于最外层 sw-body；
+     若用 margin 缩小整个 loop，内部消息端点就会固定偏离生命线。 */
+  --sw-loop-inset: 0px;
+  --sw-loop-left: var(--sw-loop-inset);
+  --sw-loop-right: var(--sw-loop-inset);
+  position: relative;
+  z-index: 1;
+  margin: 8px 0;
+}
+.swimlane .sw-loop::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0 var(--sw-loop-right) 0 var(--sw-loop-left);
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--link) 65%, var(--instrument-line));
+  border-radius: 0;
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--link) 22%, transparent);
+}
+.swimlane .sw-loop-tag {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: calc(100% - var(--sw-loop-left) - var(--sw-loop-right));
+  margin-left: var(--sw-loop-left);
+  z-index: 2;
+  box-sizing: border-box;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--link);
+  background: var(--instrument-surface-deep);
+  /* 标题卡的上、左边与循环外框重合，右、下边负责把卡片闭合。不能只画
+     右下两边，否则外框会像被挖掉一角，标题也会悬在透明区域里。 */
+  border: 1px solid color-mix(in srgb, var(--link) 65%, var(--instrument-line));
+  border-radius: 0;
+  padding: 3px 12px;
+}
+.swimlane .sw-loop-body {
+  position: relative;
+  padding: 8px 0;
+}
+.swimlane .sw-loop-exit {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  /* The exit tag shares the loop frame's bottom-right corner. */
+  max-width: calc(100% - var(--sw-loop-left) - var(--sw-loop-right) - 20px);
+  margin: 0 var(--sw-loop-right) 0 auto;
+  padding: 2px 8px 3px;
+  border: 1px solid color-mix(in srgb, var(--link) 65%, var(--instrument-line));
+  border-top-style: solid;
+  border-radius: 0;
+  background: var(--instrument-surface-deep);
+  font-size: 11px;
+  line-height: 16px;
+  color: color-mix(in srgb, var(--link) 74%, var(--text-secondary));
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.swimlane .sw-loop-exit::before {
+  content: "↳";
+  flex: none;
+  color: var(--accent);
+  font:
+    700 12px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+}
+
+/* 时间省略行：每道一个 ⋮ + 居中说明 */
+.swimlane .sw-gap {
+  min-height: 20px;
+}
+.swimlane .sw-gap-dot {
+  text-align: center;
+  color: var(--text-secondary);
+  opacity: 0.55;
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+.swimlane .sw-gap-label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg-secondary);
+  padding: 0 10px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* 横贯全宽的说明行 */
+.swimlane .sw-prose {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--reader-sans);
+  padding: 2px 0;
+}
+.swimlane .sw-phase {
+  position: relative;
+  margin: 8px 0 5px;
+  padding: 5px 10px;
+  border-left: 2px solid var(--accent);
+  border-bottom: 1px solid var(--instrument-line);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 76%),
+    var(--instrument-surface-deep);
+  color: var(--text-heading);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.swimlane :is(.sw-loop-tag, .sw-loop-exit, .sw-gap-label, .sw-prose-label, .sw-phase).has-detail {
+  padding-right: calc(var(--sw-pin-width) + 8px);
+}
+.swimlane .sw-prose-label {
+  position: relative;
+  display: inline-block;
+}
+.swimlane .sw-label-note {
+  margin-left: 8px;
+  color: var(--text-secondary);
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.swimlane .sw-msg {
+  --sw-message-color: var(--link);
+}
+.swimlane .sw-msg.sw-rpc {
+  --sw-message-color: var(--accent);
+}
+.swimlane .sw-line .sw-arrow-body {
+  fill: currentColor;
+  stroke: none;
+}
+.swimlane .sw-line .sw-arrow-dash {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  fill: none;
+  stroke-dasharray: 5 4;
+}
+.swimlane .sw-mlabel .sw-kind {
+  border: 0;
+}
+
+/* Prose and unannotated paths can wrap as a last resort. Semantic code spans
+   still keep complete identifiers and operators together. */
+.swimlane :is(.xt-code, .xt-prose, .xt-ret, .sw-explanation) {
+  overflow-wrap: anywhere;
+}

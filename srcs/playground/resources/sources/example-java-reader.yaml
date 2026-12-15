@@ -1,0 +1,6 @@
+kind: local
+path: srcs/playground/examples/java-reader
+include:
+  - "src/**/*.java"
+  - "pom.xml"
+exclude: []

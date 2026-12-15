@@ -1,0 +1,11 @@
+version: 1
+symbols: off
+publish: true
+checks:
+  sectionContext: false
+portal:
+  order: 0
+  entry: 01-静态文档站.md
+  title: 静态文档站
+  brand: Airis
+  repository: https://github.com/Airi-dynamic/Airis

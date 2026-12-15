@@ -1,0 +1,8 @@
+{
+  "nodeVersion": "22.23.2",
+  "site": {
+    "srcRoot": "docs",
+    "distRoot": "dist",
+    "buildCacheDir": ".cache/site"
+  }
+}

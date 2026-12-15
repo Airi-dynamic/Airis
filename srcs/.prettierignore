@@ -1,0 +1,22 @@
+# 构建产物与本地缓存。
+node_modules
+dist
+.build
+.astro
+.cache
+.audit
+# 与根 .gitignore 的 .tmp-* 同一约定：点号前缀的临时脚本不属于仓库代码。
+.tmp-*
+
+# npm 生成，不手工维护
+package-lock.json
+
+# 测试输入与生成数据保留原始字节。
+tests/fixtures
+# 检查夹具按字节进入符号锁。
+playground
+# 语言指南卡片由索引配置的 guidesSha256 按字节固定。
+compiler/symbols/guides
+
+# Markdown 由文档维护入口处理。
+*.md

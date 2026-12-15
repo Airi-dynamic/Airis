@@ -1,0 +1,166 @@
+/* A failed page check uses the same notice as a missing body shard. */
+.shard-unreachable,
+.reader-page-recovery {
+  color: var(--ctx-failure, #c05050);
+  background: var(--bg-code);
+  padding: 12px;
+  text-align: center;
+}
+.reader-page-recovery {
+  position: relative;
+  z-index: var(--layer-content);
+  inline-size: 95%;
+  container-type: inline-size;
+  margin: 12px auto;
+  font: calc(18px * var(--font-scale, 1)) / 1.7 var(--reader-sans);
+  overflow-wrap: anywhere;
+}
+.reader-page-recovery-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 6px;
+}
+.reader-page-recovery-line > [role="status"] {
+  grid-column: 2;
+}
+.reader-page-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  grid-column: 3;
+}
+@container (max-width: 450px) {
+  .reader-page-recovery-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reader-page-recovery-line > [role="status"],
+  .reader-page-recovery-actions {
+    grid-column: 1;
+  }
+  .reader-page-recovery-actions {
+    justify-content: center;
+  }
+}
+.reader-page-recovery-detail {
+  margin-block-start: 2px;
+  color: var(--text-secondary);
+  font-size: 0.78em;
+}
+.reader-page-recovery .search-tool-button {
+  display: inline-flex;
+  align-items: center;
+}
+.reader-page-recovery .search-tool-button[hidden] {
+  display: none;
+}
+.reader-page-recovery a.search-tool-button {
+  color: var(--link);
+  text-decoration: none;
+}
+.reader-page-recovery .search-tool-button[aria-disabled="true"] {
+  opacity: 0.55;
+  background: transparent;
+  cursor: default;
+}
+
+.reader-notice {
+  --notice-edge: var(--reader-related, var(--link));
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: start;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-light);
+  border-inline-start: 2px solid var(--notice-edge);
+  background: color-mix(in srgb, var(--notice-edge) 5%, var(--bg-secondary));
+  color: var(--text-secondary);
+  font: 13px/1.6 var(--reader-sans);
+  overflow-wrap: anywhere;
+}
+.reader-notice-action {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 32px;
+  max-inline-size: 100%;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-heading);
+  font: 600 12px/1.45 var(--reader-sans);
+  text-decoration: none;
+  transition:
+    background-color var(--motion-feedback, 140ms),
+    border-color var(--motion-feedback, 140ms);
+}
+.reader-notice-action:is(:hover, :active):not(:disabled, [aria-disabled="true"]) {
+  border-color: var(--link);
+  background: var(--pane-active-bg);
+}
+.reader-notice-action:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+.reader-notice-action:is(:disabled, [aria-disabled="true"]) {
+  color: var(--text-secondary);
+  cursor: default;
+}
+.reader-notice[hidden],
+.reader-notice-action[hidden] {
+  display: none;
+}
+
+.reader-notice--toast {
+  position: fixed;
+  inset-inline-end: max(12px, env(safe-area-inset-right));
+  inset-block-end: max(12px, env(safe-area-inset-bottom));
+  max-inline-size: min(
+    28rem,
+    calc(100vw - 2 * max(12px, env(safe-area-inset-right), env(safe-area-inset-left)))
+  );
+  z-index: var(--layer-toast);
+  background: var(--reader-floating, var(--bg-surface));
+  box-shadow: var(--reader-popover-shadow);
+  pointer-events: auto;
+}
+.reader-notice--toast > span {
+  min-inline-size: 0;
+  flex: 1 1 14rem;
+}
+.reader-notice--selection {
+  inset-inline: 12px;
+  margin-inline: auto;
+  inline-size: max-content;
+  pointer-events: none;
+}
+:is(.reader-sidebar-empty, .reader-tree-empty, .airi-source-status) > .reader-notice-action {
+  margin-inline-start: 4px;
+  vertical-align: middle;
+}
+.reader-outline-load-error {
+  margin-inline: 12px;
+  z-index: 1;
+}
+.reader-notice--search {
+  margin: 8px 12px;
+}
+.reader-notice--search > span {
+  flex: 1 1 12rem;
+}
+#content-wrap > .content-shard-offline {
+  inline-size: 95%;
+  margin: 12px auto;
+  z-index: var(--layer-content);
+}
+
+:where(html[data-reader-touch]) {
+  .reader-notice-action:not(.reader-notice-action--toolbar),
+  .reader-page-recovery .search-tool-button {
+    min-block-size: 44px;
+  }
+}

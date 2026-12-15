@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "language": "cmake",
+  "syntaxVersion": "CMake 3.18.4 historical command subset",
+  "categories": {
+    "declare": "该指令在配置阶段向当前目录及其允许的作用域登记名称或目标。静态索引只给源码中可直接确认的字面名称建立定义；条件分支、缓存覆盖、父子目录可见性和生成表达式可能改变最终构建图，不能把一次静态读取当作已执行的配置结果。",
+    "target": "该指令在配置阶段修改已有构建目标或其依赖关系。当前项目中可证明的字面目标可跳转；导入目标、变量展开、生成表达式和外部包目标保留动态原因。最终编译或链接行为还依赖生成器、平台及已选择的配置，不在索引时运行 CMake。",
+    "discover": "该指令读取工具链、包、文件系统或环境信息，结果可能因主机和配置而改变。知识卡片解释输入、产生的变量或副作用以及失败条件；索引不会调用外部发现过程，也不会把本机暂时找到的库误认为冻结项目内定义。",
+    "flow": "该指令影响配置脚本的求值顺序、分支、子目录或模块加载。表达式与目录成员可能在运行时变化，索引保留可核验的字面源码位置，并单独记录条件和外部输入的动态边界，而不假装执行完所有构建配置。",
+    "output": "该指令在配置、生成或测试阶段安排文件、属性、命令或输出。具体产物依赖所选生成器、系统命令及外部文件状态；索引解释其处于哪一阶段、读写什么类别的输入、可能在哪些条件下失败，但不执行命令或猜测产物。"
+  },
+  "commands": {
+    "cmake_minimum_required": ["flow", "声明配置脚本所需的最低 CMake 版本；低于门槛会在配置早期失败。"],
+    "project": ["declare", "设定项目名并启用指定语言；编译器发现和系统探测可能失败。"],
+    "set": ["declare", "写入变量、缓存项或父作用域变量；右侧参数按 CMake 规则展开。"],
+    "option": ["declare", "声明可从缓存或命令行覆盖的布尔配置选项。"],
+    "find_package": ["discover", "查找包配置或 Find 模块；REQUIRED 缺包时配置会失败。"],
+    "find_library": ["discover", "按名称及路径搜索库文件，并把结果写到变量或缓存。"],
+    "find_path": ["discover", "查找包含指定文件的目录，结果随搜索路径和安装状态变化。"],
+    "pkg_check_modules": ["discover", "调用 FindPkgConfig 的查询逻辑获取外部模块标志和路径。"],
+    "externalproject_add": ["output", "登记独立外部项目，其下载、更新和构建步骤不属于冻结源码的静态执行。"],
+    "externalproject_get_property": ["discover", "读取 ExternalProject 登记的属性；必须由对应模块和目标先创建。"],
+    "add_library": ["declare", "以给定名字创建库目标，库类型和输入文件决定后续编译产物。"],
+    "add_executable": ["declare", "以给定名字创建可执行目标，输入源码和链接配置决定产物。"],
+    "add_custom_target": ["declare", "创建自定义目标；它可以没有输出文件，实际命令仅在构建阶段运行。"],
+    "add_custom_command": ["output", "为输出或已有目标登记自定义命令，命令不会在配置时执行。"],
+    "target_link_libraries": ["target", "给目标设置链接库或传递性使用要求；外部库可能不是本项目目标。"],
+    "target_include_directories": ["target", "给目标增加头文件搜索目录，并可指定传播范围。"],
+    "target_compile_definitions": ["target", "给目标增加预处理定义，并可指定传播范围。"],
+    "add_dependencies": ["target", "给目标增加目标级构建顺序依赖，不等于源文件路径依赖。"],
+    "add_subdirectory": ["flow", "立即处理指定源码子目录中的 CMakeLists；目录可来自展开表达式。"],
+    "include": ["flow", "在当前变量作用域装入模块或脚本；外部模块需另有冻结来源。"],
+    "message": ["flow", "在配置过程输出诊断；FATAL_ERROR 会终止本次配置。"],
+    "file": ["output", "按子命令读取、写入或操作文件；具体路径和副作用由参数决定。"],
+    "list": ["declare", "按子命令操作列表变量，元素可能来自先前展开。"],
+    "execute_process": ["output", "在配置期间执行外部程序，输出和退出状态依赖主机环境。"],
+    "add_definitions": ["target", "向当前目录及下级目录添加编译定义或选项。"],
+    "include_directories": ["target", "修改当前目录的头文件搜索路径，影响其后生成的目标。"],
+    "aux_source_directory": ["discover", "枚举指定目录中的源文件并写入列表；目录成员变化会改变结果。"],
+    "get_filename_component": ["declare", "从路径文本或文件系统取得名称、目录等组成部分并写入变量。"],
+    "set_property": ["target", "在指定作用域上设置属性；目标和属性值可经参数展开。"],
+    "protobuf_generate_cpp": ["output", "FindProtobuf 模块函数为 proto 输入登记 C++ 生成输出；模块与编译器需存在。"],
+    "enable_testing": ["flow", "打开 CTest 测试登记机制；不会立即执行测试。"],
+    "add_test": ["output", "登记测试名称和命令；只有测试运行时才执行该命令。"],
+    "install": ["output", "登记安装阶段的目标或目录复制规则。TARGETS 后的字面项目目标可回到本项目声明，DIRECTORY 则读取构建树或源码目录；DESTINATION、安装前缀与组件选择在实际安装时解析。索引不会执行安装，也不假定输出目录已经存在。"],
+    "set_tests_properties": ["output", "为已登记测试设置属性，可能改变超时、环境和预期失败规则。"]
+  },
+  "control": {
+    "if": "`if` 在配置时求值布尔或比较表达式，随后只执行满足条件的分支。变量、包发现结果和平台状态会改变分支；静态索引展示结构但不假定本机构建等同历史构建。`else` 与 `endif` 划定互斥分支和结束边界，失败的条件表达式会使配置中断；本索引不选择任何一个运行时分支。",
+    "foreach": "`foreach` 在配置时迭代给定元素或范围，循环体可能多次写入变量和目标。若迭代值来自展开或外部发现，静态索引只保留源码声明与动态原因，不枚举未经证实的运行次序。`endforeach` 结束循环体；一次迭代内的变量值可能覆盖此前迭代，因此单纯按源码顺序连线不足以证明最终值。"
+  }
+}

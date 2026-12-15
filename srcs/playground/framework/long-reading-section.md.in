@@ -1,0 +1,21 @@
+~~~section 2
+number: 9.{{index}}
+key: {{key}}
+primary_symbol: none
+topic: 连续阅读片段 {{index}}
+context:
+upstream:
+从目录跳到第 {{index}} 个片段，在一段话中间选中几个字。
+overview:
+正文分片、目录定位与字号改变后的读点样本。
+downstream:
+改变行宽再返回，用段落开头的编号辨认刚才选过字的位置。
+~~~
+
+阅读片段 {{index}} 的第 1 段包含 NativeFrontendSegment_{{index}}_1。从目录进入本段，选择这句话的中间文字，再改变正文宽度和字号。返回前一个目录位置时，需要重新定位同一个文字读点。本段也保留 AiriFrontendSearchToken、ReaderSnapshot 与“前端检查”，供搜索后返回。
+
+阅读片段 {{index}} 的第 2 段包含 NativeFrontendSegment_{{index}}_2。从目录进入本段，选择这句话的中间文字，再改变正文宽度和字号。返回前一个目录位置时，需要重新定位同一个文字读点。本段也保留 AiriFrontendSearchToken、ReaderSnapshot 与“前端检查”，供搜索后返回。
+
+阅读片段 {{index}} 的第 3 段包含 NativeFrontendSegment_{{index}}_3。从目录进入本段，选择这句话的中间文字，再改变正文宽度和字号。返回前一个目录位置时，需要重新定位同一个文字读点。本段也保留 AiriFrontendSearchToken、ReaderSnapshot 与“前端检查”，供搜索后返回。
+
+阅读片段 {{index}} 的第 4 段包含 NativeFrontendSegment_{{index}}_4。从目录进入本段，选择这句话的中间文字，再改变正文宽度和字号。返回前一个目录位置时，需要重新定位同一个文字读点。本段也保留 AiriFrontendSearchToken、ReaderSnapshot 与“前端检查”，供搜索后返回。

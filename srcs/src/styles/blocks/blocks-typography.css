@@ -1,0 +1,411 @@
+/* 跨块的排印与钉住态微调，以及窄屏收尾。 */
+
+.custom-block
+  :is(
+    .xt-loc,
+    .xt-file,
+    .xt-row,
+    .own-badge,
+    .own-tree-title,
+    .sw-lane-card,
+    .sw-step,
+    .sw-note,
+    .sw-state,
+    .sw-mlabel,
+    .sw-loop,
+    .sw-loop-tag,
+    .tl-t,
+    .tl-moment,
+    .tl-detail,
+    .tl-phase,
+    .tl-branch,
+    .tl-branch-mark,
+    .bl-strip,
+    .bl-row,
+    .bl-seg-demo,
+    .mx-grid,
+    .mx-line,
+    .mx-colhead-demo,
+    .mx-rowhead-demo,
+    .ch-path-title,
+    .ch-step,
+    .ch-link-label,
+    .ch-span-label,
+    .ch-bk,
+    .gg-card,
+    .gg-name,
+    .gm-cell
+  ) {
+  border-radius: 0;
+}
+
+.xt .xt-row.is-hot,
+.bytelayout .bl-row.is-hot,
+.matrix .mx-line.is-hot,
+.gmatrix .gm-row.is-hot {
+  border-radius: 0;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.own-forest .own-tree-title,
+.chain .ch-path-title,
+.gauge .gg-axis-head,
+.bytelayout .bl-group-head {
+  border-left: 2px solid var(--accent);
+  border-bottom: 1px solid var(--instrument-line);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 76%),
+    var(--instrument-surface-deep);
+  color: var(--text-heading);
+}
+.own-forest .own-tree-title,
+.chain .ch-path-title {
+  border-radius: 0;
+}
+
+.dg-toolbar {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--link) 6%, transparent), transparent 52%),
+    var(--instrument-surface-deep);
+  border-color: var(--instrument-line);
+}
+.dg-group:where(:not(.gn-counter-plot, .gn-time-plot)) {
+  border-radius: 0;
+  border-color: color-mix(in srgb, var(--link) 58%, var(--instrument-line));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--link) 4%, transparent), transparent 58%),
+    color-mix(in srgb, var(--instrument-surface) 92%, transparent);
+}
+.dg:is([data-diagram-domain="topology"], [data-diagram-domain="statechart"])
+  .dg-node:not(.dg-pseudo):not([data-dg-shape]) {
+  border-radius: 0;
+  border-color: var(--instrument-line-strong);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--link) 7%, transparent), transparent 48%),
+    var(--instrument-surface);
+  box-shadow:
+    inset 2px 0 0 color-mix(in srgb, var(--link) 52%, transparent),
+    0 8px 18px -14px var(--instrument-shadow);
+}
+.dg:is([data-diagram-domain="topology"], [data-diagram-domain="statechart"])
+  .dg-node:not(.dg-pseudo):not([data-dg-shape])::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 8px;
+  width: 22px;
+  border-top: 2px solid color-mix(in srgb, var(--link) 58%, transparent);
+}
+.dg-edge-label {
+  border-radius: 0;
+  border-color: var(--instrument-line-strong);
+  background: var(--instrument-surface);
+  box-shadow: 0 8px 18px -12px var(--instrument-shadow);
+}
+.dg-legend-node,
+.dg-legend-group {
+  border-radius: 0;
+  background: var(--instrument-surface);
+}
+
+/* ---- DSL 可读字号：语义文案与正文同级，定位信息和交互控件次级 ----
+   这些规则集中放在全部 DSL 组件之后，避免各组件早期的像素值重新把文字
+   压回 9–13px。横向结构继续由各自滚动容器承接，不靠缩小字体塞进画布。 */
+.custom-block {
+  font-size: var(--dsl-text-size);
+  line-height: 1.58;
+}
+.custom-block.xt {
+  /* 主文案升到 16px 后，树枝继续对准 1.58 行高的首行中线。 */
+  --xt-first-line-center: calc(2px + var(--dsl-text-size) * 0.79);
+}
+.custom-block .xt-tgl {
+  height: calc(var(--dsl-text-size) * 1.58);
+}
+.custom-block
+  :is(
+    .xt-code,
+    .xt-prose,
+    .xt-cond,
+    .xt-ret,
+    .xt-note,
+    .ft-label,
+    .ft-description,
+    .sw-step,
+    .sw-note,
+    .sw-state,
+    .sw-mlabel,
+    .sw-prose,
+    .sw-phase,
+    .tl-moment.tl-prose,
+    .tl-phase,
+    .tl-multi-main,
+    .tl-multi-details,
+    .bl-group-head,
+    .bl-seg-name,
+    .bl-bit-name,
+    .bl-bit-callout,
+    .bl-compose-row,
+    .bl-total,
+    .mx-colhead,
+    .mx-rowhead,
+    .mx-line,
+    .ch-step,
+    .gg-axis-head,
+    .gg-card .gg-item-label,
+    .gg-span > b,
+    .gm-name,
+    .gm-cell,
+    .gm-rownotes,
+    .dg-node-details
+  ) {
+  font-size: var(--dsl-text-size);
+  line-height: 1.58;
+}
+.custom-block
+  :is(
+    .cb-head,
+    .xt-type,
+    .xt-rpc,
+    .xt-band,
+    .xt-wave,
+    .own-tree-title,
+    .sw-lane-card,
+    .sw-kind,
+    .sw-i,
+    .sw-loop-tag,
+    .sw-loop-exit,
+    .sw-gap-label,
+    .tl-t,
+    .tl-branch-mark,
+    .tl-lane-head,
+    .tl-shared-badge,
+    .bl-modebar,
+    .bl-size,
+    .bl-unit-head,
+    .ch-path-title,
+    .ch-fallback,
+    .ch-link-label,
+    .ch-span-label,
+    .gg-card .gg-name,
+    .gg-card .gg-sub,
+    .gm-name > i,
+    .gm-name > small,
+    .dg-node-head code,
+    .dg-port,
+    .dg-edge-effect
+  ) {
+  font-size: var(--dsl-support-size);
+  line-height: 1.5;
+}
+.custom-block
+  :is(
+    .cb-head-action,
+    .xt-loc,
+    .xt-file,
+    .dsl-inline-source,
+    .own-badge,
+    .sw-kind,
+    .tl-lane-head code,
+    .gg-value,
+    .gg-span-range,
+    .dg-toolbar output,
+    .dg-status
+  ) {
+  font-size: var(--dsl-control-size);
+  line-height: 1.45;
+}
+.custom-block :is(.sc-prose, .sc-prose-list) {
+  font-size: var(--dsl-text-size);
+  line-height: 1.75;
+}
+.dsl-pinned-header {
+  --dsl-text-size: calc(17px * var(--font-scale, 1) * var(--dsl-font-scale, 1));
+  --dsl-support-size: calc(15px * var(--font-scale, 1) * var(--dsl-font-scale, 1));
+  --dsl-control-size: calc(12px * var(--font-scale, 1) * var(--dsl-font-scale, 1));
+}
+:is(.dsl-pinned-swimlane, .dsl-pinned-timeline) :is(.sw-lane-card, .tl-lane-head) {
+  font-size: var(--dsl-support-size);
+  line-height: 1.5;
+}
+.dsl-pinned-timeline .tl-lane-head code {
+  font-size: var(--dsl-control-size);
+}
+
+@media (max-width: 560px) {
+  .custom-block .cb-head-action > :not(i) {
+    display: none;
+  }
+  .custom-block .cb-head-action {
+    padding-left: 8px;
+    border-left: 0;
+  }
+}
+
+.custom-block :is(.xt-loc, .xt-file),
+.custom-block .dsl-inline-source > :is(.xt-loc, .xt-file) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--dsl-support-size, 12px);
+  line-height: 1.5;
+}
+.custom-block .xt-loc::before {
+  content: "// ";
+  opacity: 0.65;
+}
+.custom-block .dsl-inline-source {
+  align-items: baseline;
+  column-gap: 0.65em;
+}
+.custom-block .dsl-inline-source > .semantic-inline-code {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--dsl-support-size, 12px);
+  line-height: 1.5;
+}
+/* File and line retain their colors inside one compiler-bound source link. */
+.custom-block .dsl-inline-source > .semantic-inline-code > .xt-loc::before {
+  content: none;
+}
+
+/* Nsight Compute's Memory Chart keeps annotations on their relation channel.
+   Nodes own panels; relation text owns a baseline and a small detail action. */
+.custom-block :is(.dg-edge-label, .af-edge-label) {
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 3px 6px;
+  gap: 5px;
+  font: 400 calc(var(--dsl-text-size, 17px) * 0.85)/1.5 var(--reader-sans);
+  overflow-wrap: normal;
+  transition:
+    color var(--motion-feedback),
+    background-color var(--motion-feedback);
+}
+.custom-block
+  :is(.dg-edge-label, .af-edge-label):is(.is-hot, .is-active, :hover, :focus-visible, :focus-within) {
+  color: var(--text-heading);
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.custom-block .dsl-relation-label > .dsl-detail-pin {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 18px;
+  min-width: 16px;
+  min-height: 18px;
+  padding: 0;
+  align-self: center;
+  opacity: 0.5;
+}
+.custom-block :is(.dg-edge-label, .af-edge-label) > .dsl-detail-pin {
+  position: static;
+}
+.custom-block .dsl-relation-label:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.custom-block .dsl-relation-label > .dsl-detail-pin > svg {
+  width: 14px;
+  height: 14px;
+}
+.custom-block .dsl-relation-label:is(:hover, :focus-within) > .dsl-detail-pin {
+  opacity: 1;
+}
+.dg .dg-label-leader,
+.analytic-figure .af-label-leader {
+  fill: none;
+  stroke: var(--dg-edge, var(--instrument-line-strong));
+  stroke-width: 1;
+  opacity: 0.65;
+  pointer-events: none;
+}
+.dg .dg-edge.is-active .dg-label-leader {
+  stroke: var(--link);
+  opacity: 1;
+}
+:where(html[data-reader-touch]) {
+  .custom-block .dsl-relation-label > .dsl-detail-pin {
+    min-width: 28px;
+    min-height: 28px;
+    flex-basis: 28px;
+  }
+}
+
+.analytic-figure .af-toolbar output {
+  min-width: 4ch;
+  margin-inline: 4px 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+:where(html[data-reader-touch]) {
+  .custom-block :is(.af-toolbar, .af-path-controls, .dg-toolbar, .gt-tools) button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Keep numeric operations together and separate them from named view modes. */
+.custom-block :is(.dg-toolbar, .gt-tools) {
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.custom-block :is(.dg-zoom-controls, .dg-mode-controls, .gt-range-controls, .gt-view-controls) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: 2px;
+}
+.custom-block :is(.dg-zoom-controls, .gt-range-controls) {
+  padding-inline-end: 8px;
+  border-inline-end: 1px solid var(--instrument-line);
+}
+.custom-block .gt-range-controls {
+  gap: 4px 8px;
+}
+.custom-block .gt-tools output {
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.custom-block .dg-zoom-controls :is([data-dg-zoom="out"], [data-dg-zoom="in"]) {
+  font: 20px/1 var(--reader-sans);
+}
+.custom-block .dg-zoom-controls output {
+  min-width: 4ch;
+  margin-inline: 4px;
+  color: var(--text-dim);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-block :is(.af-toolbar, .dg-toolbar, .gt-tools) {
+  background: var(--instrument-surface);
+  border-block-end: 1px solid var(--instrument-line-strong);
+  padding-block: 7px;
+}
+
+.figure-readable-text {
+  position: fixed;
+  z-index: var(--layer-popover);
+  pointer-events: none;
+  box-sizing: border-box;
+  max-width: min(38rem, calc(100vw - 12px));
+  padding: 6px 10px;
+  color: var(--text);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  font: 400 var(--dsl-control-size, 12px)/1.5 var(--reader-sans);
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,144 @@
+/* VS Code Light+/Dark+ semantic roles.  This palette is deliberately isolated
+ * from the reader's brand tokens: changing editorial accents must never recolor
+ * source code, inline symbols, or DSL identifiers. */
+html[data-appearance="instrument"] {
+  --code-panel: #ffffff;
+  --code-ink: #000000;
+  --code-gutter: #237893;
+  --code-comment: #008000;
+  --code-sem-keyword: #0000ff;
+  --code-sem-function: #795e26;
+  --code-sem-type: #267f99;
+  --code-sem-string: #a31515;
+  --code-sem-number: #098658;
+  --code-sem-property: #001080;
+  --code-sem-symbol: #001080;
+  --code-sem-constant: #0070c1;
+  --code-sem-operator: #000000;
+}
+html[data-appearance="instrument"][data-theme="dark"] {
+  --code-panel: #1e1e1e;
+  --code-ink: #d4d4d4;
+  --code-gutter: #858585;
+  --code-comment: #6a9955;
+  --code-sem-keyword: #569cd6;
+  --code-sem-function: #dcdcaa;
+  --code-sem-type: #4ec9b0;
+  --code-sem-string: #ce9178;
+  --code-sem-number: #b5cea8;
+  --code-sem-property: #9cdcfe;
+  --code-sem-symbol: #9cdcfe;
+  --code-sem-constant: #4fc1ff;
+  --code-sem-operator: #d4d4d4;
+}
+
+/* The tokenizer owns roles, while this sheet remains the single palette owner. */
+.code-sem-keyword,
+.code-sem-literal {
+  color: var(--code-sem-keyword, #569cd6);
+}
+.code-sem-function {
+  color: var(--code-sem-function, #dcdcaa);
+}
+.code-sem-type,
+.code-sem-namespace {
+  color: var(--code-sem-type, #4ec9b0);
+}
+.code-sem-string {
+  color: var(--code-sem-string, #ce9178);
+}
+.code-sem-number {
+  color: var(--code-sem-number, #b5cea8);
+}
+.code-sem-property {
+  color: var(--code-sem-property, #9cdcfe);
+}
+.code-sem-symbol {
+  color: var(--code-sem-symbol, #9cdcfe);
+}
+.code-sem-constant {
+  color: var(--code-sem-constant, #4fc1ff);
+}
+.code-sem-operator {
+  color: var(--code-sem-operator, #d4d4d4);
+}
+/* Scoped per-token palette classes override this fallback. :where keeps their
+   specificity independent of whether the shared sheet precedes the article. */
+html[data-appearance="instrument"] :where(.astro-code) {
+  color: var(--code-ink);
+}
+html[data-appearance="instrument"]
+  .content
+  pre:not(:where(.monaco-editor *, .airi-monaco-overlays *))[data-code-surface] {
+  padding: 0;
+  border: 1px solid var(--pre-border);
+  border-radius: var(--reader-radius);
+  tab-size: 4;
+  font-style: normal;
+  font-weight: 400;
+  text-decoration: none;
+}
+html[data-appearance="instrument"]
+  .content
+  pre:not(:where(.monaco-editor *, .airi-monaco-overlays *))[data-code-surface]
+  > code {
+  display: block;
+  padding: 12px 0;
+  min-width: max-content;
+}
+html[data-appearance="instrument"]
+  .content
+  pre:not(:where(.monaco-editor *, .airi-monaco-overlays *))[data-code-surface="editor"]
+  > code {
+  position: relative;
+  padding-inline: calc(var(--code-gutter-width, 4ch) + 2.5ch) 18px;
+}
+html[data-appearance="instrument"] pre[data-code-surface="editor"] > code[data-code-gutter]::before {
+  content: attr(data-code-gutter) / "";
+  white-space: pre;
+  position: sticky;
+  float: left;
+  left: 0;
+  width: var(--code-gutter-width, 4ch);
+  /* Keep one multiline gutter in the existing code padding. Its negative
+   * inline margin leaves the authored line boxes and text origin unchanged. */
+  margin-left: calc(-1 * (var(--code-gutter-width, 4ch) + 2.5ch));
+  padding-inline: 0.7ch 0.8ch;
+  text-align: right;
+  color: var(--code-gutter);
+  background: var(--bg-code);
+  border-right: 1px solid var(--border-light);
+  /* The final 1ch before text includes this column's 1px divider. */
+  box-shadow: calc(1ch - 1px) 0 0 var(--bg-code);
+  z-index: 1;
+  font: inherit;
+  font-style: normal;
+  font-weight: 400;
+  user-select: none;
+  pointer-events: none;
+  /* Like the section guide, this tall sticky column must not anchor scrolling. */
+  overflow-anchor: none;
+}
+html[data-appearance="instrument"]
+  .content
+  pre:not(:where(.monaco-editor *, .airi-monaco-overlays *))[data-code-surface="terminal"] {
+  background: var(--code-panel) !important;
+}
+html[data-appearance="instrument"]
+  .content
+  pre:not(:where(.monaco-editor *, .airi-monaco-overlays *))[data-code-surface="terminal"]
+  > code {
+  padding-inline: 16px;
+}
+html[data-appearance="instrument"] .context-host .ctx-source {
+  background: var(--code-panel);
+  border-bottom: 1px solid var(--border);
+}
+html[data-appearance="instrument"] .source-context pre[data-code-surface] {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+html[data-appearance="instrument"] .context-host .ctx-source {
+  align-items: center;
+}

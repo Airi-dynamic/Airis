@@ -1,0 +1,4 @@
+group area_{{group}}: 处理区域 {{group}}
+  node input_{{group}}: 接收区域 {{group}} 的输入
+  node execute_{{group}}: 区域 {{group}} 执行与合并
+  node output_{{group}}: 输出区域 {{group}} 的结果

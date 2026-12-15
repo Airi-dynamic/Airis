@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "title": "DSL 检查 · 内联应用",
+  "prepare": "dsl-resources",
+  "retainedOutput": ".cache/site/playground/dsl/inline-apps/source-html",
+  "sources": [
+    "srcs/playground/dsl/catalog.md",
+    "srcs/playground/dsl/inline-app-instances.md"
+  ],
+  "sourceDocuments": {
+    "srcs/playground/dsl/catalog.md": "docs/playground/dsl/native/00-【DSL资源】原生图块与演示.md",
+    "srcs/playground/dsl/inline-app-instances.md": "docs/playground/dsl/native/01-【DSL资源】独立应用实例.md"
+  }
+}

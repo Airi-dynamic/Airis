@@ -1,0 +1,733 @@
+/* 书签：缓存信标、进出场与按钮动效。 */
+
+.bookmark-cache-toggle {
+  overflow: visible;
+}
+.bookmark-count {
+  display: inline;
+  margin-left: 4px;
+  color: var(--text-secondary);
+  font:
+    700 11px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+}
+.bookmark-count::before {
+  content: "· ";
+  color: var(--border-blockquote);
+}
+.bookmark-cache {
+  --bookmark-capacity: 6;
+  position: fixed;
+  z-index: calc(var(--layer-popover) + 2);
+  top: 42px;
+  right: 8px;
+  width: min(430px, calc(100vw - 16px));
+  padding: 11px 11px 10px;
+  color: var(--text);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 42%),
+    var(--bg-surface);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 3px 3px 4px 4px;
+  box-shadow:
+    0 14px 34px rgb(0 0 0 / 0.28),
+    0 0 18px -10px var(--glow);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-7px) scale(0.985);
+  transform-origin: top right;
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0.22s;
+}
+.tb-bookmarks.is-hover-open:not(.suppress-hover) .bookmark-cache,
+.tb-bookmarks:has(.bookmark-cache:focus-within) .bookmark-cache,
+.tb-bookmarks.is-open .bookmark-cache {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(4px) scale(1);
+  transition-delay: 0s;
+}
+.bookmark-cache::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.28;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, var(--scanline) 3px 4px);
+}
+.bookmark-cache-head {
+  position: relative;
+  z-index: 1;
+  height: 34px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 28px 28px 46px;
+  align-items: center;
+  gap: 5px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.bookmark-cache-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-heading);
+  font:
+    700 13px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  letter-spacing: 0.06em;
+}
+.bookmark-cache-title i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  background: var(--accent);
+  box-shadow: 0 0 7px var(--glow);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  animation: bookmark-cache-beacon 2.2s ease-in-out infinite;
+}
+@keyframes bookmark-cache-beacon {
+  50% {
+    opacity: 0.38;
+    transform: rotate(90deg);
+  }
+}
+.bookmark-capacity-label {
+  color: var(--text-secondary);
+  font:
+    12px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.bookmark-capacity-label output {
+  color: var(--accent);
+  font-weight: 700;
+}
+.bookmark-cache-head button {
+  width: 28px;
+  height: 26px;
+  padding: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  cursor: pointer;
+  font:
+    700 13px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+}
+.bookmark-cache-head button:hover:not(:disabled),
+.bookmark-cache-head button:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  outline: none;
+}
+.bookmark-cache-head button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.bookmark-cache-head .bookmark-clear {
+  width: 46px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+.bookmark-cache-head .bookmark-clear:hover:not(:disabled),
+.bookmark-cache-head .bookmark-clear:focus-visible {
+  color: #d45a65;
+  border-color: #d45a65;
+}
+.bookmark-cache-actions {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+}
+.bookmark-history-return {
+  min-width: 0;
+  height: 31px;
+  padding: 0 9px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--link);
+  background: color-mix(in srgb, var(--link) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--link) 34%, var(--border));
+  border-radius: 3px;
+  cursor: pointer;
+  font:
+    600 13px/1.2 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.bookmark-history-return svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bookmark-history-return span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bookmark-history-return output {
+  flex: none;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  color: var(--bg-surface);
+  background: var(--link);
+  border-radius: 999px;
+  font:
+    700 10px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+}
+.bookmark-history-return:hover:not(:disabled),
+.bookmark-history-return:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 9px -4px var(--glow);
+  outline: none;
+}
+.bookmark-history-return:disabled {
+  color: var(--text-secondary);
+  opacity: 0.42;
+  cursor: default;
+  background: transparent;
+}
+.bookmark-history-return:disabled output {
+  background: var(--text-secondary);
+}
+.bookmark-cache-note {
+  min-width: 0;
+  padding: 0 2px;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font:
+    12px/1.3 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  letter-spacing: 0.02em;
+}
+.bookmark-list {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0 2px 0 0;
+  max-height: min(calc(var(--bookmark-capacity) * 90px), calc(72vh - 134px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+.bookmark-list[hidden],
+.bookmark-empty[hidden] {
+  display: none;
+}
+.bookmark-item {
+  position: relative;
+  min-height: 82px;
+  margin: 0 0 6px;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 28px;
+  align-items: stretch;
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg-secondary) 82%, transparent);
+  border: 1px solid var(--border);
+  border-left: 2px solid color-mix(in srgb, var(--link) 58%, var(--border));
+  border-radius: 3px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease,
+    opacity 0.16s ease;
+}
+.bookmark-item:hover,
+.bookmark-item:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 38%, var(--bg-secondary));
+  box-shadow: 0 4px 14px var(--shadow);
+}
+.bookmark-item.is-new {
+  animation: bookmark-enter 0.5s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+@keyframes bookmark-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-9px) scale(0.98);
+    box-shadow: 0 0 18px var(--glow);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    box-shadow: none;
+  }
+}
+.bookmark-item.is-dragging {
+  z-index: 4;
+  opacity: 0.78;
+  transform: scale(1.015);
+  cursor: grabbing;
+  border-color: var(--accent);
+  box-shadow:
+    0 8px 22px var(--shadow),
+    0 0 10px var(--glow);
+}
+.bookmark-list.is-reordering .bookmark-item:not(.is-dragging) {
+  transition: transform 0.12s ease;
+}
+.bookmark-index {
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  border-right: 1px solid var(--border-light);
+  font:
+    700 11px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  writing-mode: vertical-rl;
+  letter-spacing: 0.08em;
+}
+.bookmark-card {
+  min-width: 0;
+  padding: 9px 10px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  gap: 3px 8px;
+  text-align: left;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: grab;
+}
+.bookmark-item.is-dragging .bookmark-card {
+  cursor: grabbing;
+}
+.bookmark-card:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+}
+.bookmark-kind {
+  align-self: center;
+  padding: 2px 4px;
+  color: var(--link);
+  border: 1px solid color-mix(in srgb, var(--link) 36%, var(--border));
+  border-radius: 2px;
+  font:
+    700 10px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  letter-spacing: 0.04em;
+}
+.bookmark-card b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-heading);
+  font-size: 14px;
+  line-height: 1.3;
+}
+.bookmark-excerpt {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.bookmark-excerpt[hidden] {
+  display: none;
+}
+.bookmark-card small {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font:
+    11px/1.3 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+}
+.bookmark-remove {
+  width: 28px;
+  padding: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--border-light);
+  cursor: pointer;
+  font: 15px/1 sans-serif;
+  opacity: 0.48;
+  transition:
+    color 0.15s ease,
+    opacity 0.15s ease,
+    background-color 0.15s ease;
+}
+.bookmark-remove:hover,
+.bookmark-remove:focus-visible {
+  color: #d45a65;
+  opacity: 1;
+  background: color-mix(in srgb, #d45a65 9%, transparent);
+  outline: none;
+}
+.bookmark-empty {
+  position: relative;
+  z-index: 1;
+  min-height: 112px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  border: 1px dashed var(--border);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--bg-secondary) 52%, transparent);
+}
+.bookmark-empty b {
+  font:
+    700 13px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  letter-spacing: 0.08em;
+}
+.bookmark-empty small {
+  font-size: 13px;
+}
+.tb-bookmarks.did-evict .bookmark-cache-head {
+  animation: bookmark-evict 0.5s ease;
+}
+@keyframes bookmark-evict {
+  35% {
+    color: #d79a4a;
+    box-shadow: inset 0 -2px 0 #d79a4a;
+  }
+}
+.tb-bookmarks.did-clear .bookmark-cache {
+  animation: bookmark-clear 0.44s ease;
+}
+@keyframes bookmark-clear {
+  35% {
+    border-color: color-mix(in srgb, #d45a65 72%, var(--border));
+    box-shadow: 0 0 22px -8px #d45a65;
+  }
+}
+.tb-bookmarks.has-new-bookmark .bookmark-cache-toggle {
+  animation: bookmark-button-ping 0.68s ease;
+}
+@keyframes bookmark-button-ping {
+  45% {
+    color: var(--accent);
+    box-shadow:
+      inset 0 -2px 0 var(--accent),
+      0 0 13px var(--glow);
+  }
+}
+.bookmark-arrival {
+  animation: bookmark-arrival 1.45s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+}
+@keyframes bookmark-arrival {
+  0%,
+  100% {
+    outline: 0 solid transparent;
+    outline-offset: 0;
+  }
+  24% {
+    outline: 2px solid var(--accent);
+    outline-offset: 5px;
+    box-shadow: 0 0 16px var(--glow);
+  }
+  62% {
+    outline: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+    outline-offset: 10px;
+  }
+}
+
+/* 快捷键速查：hover 即弹（按钮与面板之间无空隙，移动到面板上不消失） */
+.tb-help {
+  position: relative;
+  display: inline-flex;
+}
+.reader-help-panel {
+  --reader-help-panel-width: 420px;
+  box-sizing: border-box;
+  width: min(var(--reader-help-panel-width), calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  padding: 0 0 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+:root {
+  --reader-help-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7.2'/%3E%3Cpath d='M10 9v5M10 6v.2'/%3E%3C/svg%3E");
+}
+.reader-help-icon,
+.reader-block-tools > .reader-block-guide > summary::before {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-color: currentColor;
+  mask: var(--reader-help-icon) center / contain no-repeat;
+}
+.tb-help-pop {
+  position: absolute;
+  top: 100%;
+  right: -6px;
+  z-index: var(--layer-popover);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s;
+}
+.tb-help:hover .tb-help-pop,
+.tb-help:focus-within .tb-help-pop {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(4px);
+}
+.tb-help-pop::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -6px;
+  height: 6px;
+}
+.reader-help-panel .hp-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  margin: 0 0 4px;
+  border-top: 2px solid var(--reader-source, var(--accent));
+  border-bottom: 1px solid var(--border);
+  background:
+    linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--reader-source, var(--accent)) 10%, transparent),
+      transparent 70%
+    ),
+    var(--reader-chrome, var(--bg-surface));
+  color: var(--text-heading);
+  font: 600 calc(14px * var(--ui-font-scale, 1))/1.5 var(--reader-sans, sans-serif);
+  letter-spacing: 0.04em;
+}
+.reader-help-panel .hp-title::before {
+  content: "";
+  width: 14px;
+  height: 10px;
+  border: 1px solid var(--reader-source, var(--accent));
+  background:
+    repeating-linear-gradient(90deg, var(--reader-source, var(--accent)) 0 1px, transparent 1px 4px) 2px 3px /
+      10px 2px no-repeat,
+    linear-gradient(var(--reader-source, var(--accent)), var(--reader-source, var(--accent))) center 7px / 6px
+      1px no-repeat;
+}
+.reader-help-panel :is(dl, .lg-body) {
+  margin: 0;
+  display: grid;
+}
+.reader-help-panel :is(dl, .lg-body) > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: 12px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border-light);
+  transition: background-color 140ms ease;
+}
+.reader-help-panel :is(dl, .lg-body) > div:nth-child(even) {
+  background: color-mix(in srgb, var(--reader-chrome, var(--bg-secondary)) 48%, transparent);
+}
+.reader-help-panel :is(dl, .lg-body) > div:hover {
+  background: var(--accent-soft);
+}
+.reader-help-panel :is(dl, .lg-body) > div:last-child {
+  border-bottom: 0;
+}
+.reader-help-panel :is(dt, .lg-sample) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: var(--reader-source, var(--text));
+  font: calc(12px * var(--ui-font-scale, 1))/1.7 var(--reader-sans, sans-serif);
+}
+.reader-help-panel :is(dd, .lg-desc) {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: calc(12px * var(--ui-font-scale, 1))/1.6 var(--reader-sans, sans-serif);
+  color: var(--text-secondary);
+  white-space: normal;
+}
+.reader-help-panel kbd {
+  display: inline-block;
+  max-width: 100%;
+  box-sizing: border-box;
+  font: calc(11px * var(--ui-font-scale, 1))/1.7 var(--reader-mono, monospace);
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 0;
+  background: var(--bg-code);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* 标题栏恢复钮（收起后浮在右上） */
+.tb-restore {
+  position: fixed;
+  top: 0;
+  right: 14px;
+  z-index: var(--layer-chrome-restore);
+  width: 34px;
+  height: 20px;
+  padding: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: var(--topbar-bg);
+  color: var(--text-secondary);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.tb-restore svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tb-restore:hover {
+  color: var(--accent);
+  box-shadow: 0 0 8px var(--glow);
+}
+.tb-restore.show {
+  display: inline-flex;
+}
+
+/* ---- 三栏骨架 ----
+   修复要点：折叠 = 列宽归零，pane 永不脱离文档流（display:none 会让
+   grid 余下元素错位补列 → 白屏）。宽度变量完全由 JS 以内联样式管理。 */
+/* 栏宽必须注册成非继承属性。自定义属性默认是继承属性,在 #app 上写一次就
+   要把整棵子树的继承值缓存作废 —— 与这个属性有没有人用、会不会引起重排
+   完全无关。一个大型示例文档(61 万节点)上实测:写 --left-w 中位 428ms,而写一个
+   谁都没有声明、谁都不消费的自定义属性同样要 389ms,纯滚动却是 0ms。
+   声明 inherits:false 之后同一次提交降到 73ms,剩下的才是那根 157 万 px
+   高的 grid 列真实重排的地板价。
+   代价是继承链断了:凡是消费这两个变量的元素都必须自己拿到值,由 app.ts 的
+   render() 逐个写(.app / .mascot-backdrop / .wrap-deco)。伪元素尤其要注意,
+   它不会从宿主元素继承非继承属性,只会静默回落到 initial-value —— 漏光那两层
+   因此改挂 .wrap-deco,见下方注释。 */
+.tb-btn#btn-bookmarks {
+  display: none;
+}
+
+:where(html[data-reader-touch]) {
+  .tb-btn#btn-bookmarks:not([hidden]) {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.reader-touch-bookmark:not([hidden]) {
+  position: fixed;
+  z-index: var(--layer-transient);
+  right: max(calc(var(--reading-map-w) + 10px), env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-light);
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 0;
+  background: var(--bg-surface);
+  color: var(--text);
+  font: 600 13px/1 var(--reader-sans);
+  touch-action: manipulation;
+}
+
+.reader-touch-bookmark > svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+
+.reader-touch-bookmark:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

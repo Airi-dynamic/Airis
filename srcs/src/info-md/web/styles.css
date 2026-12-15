@@ -1,0 +1,557 @@
+/* Chrome shares docs palette. The exported document has independent, editable styles. */
+:root {
+  font-synthesis: none;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#info-md-app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+body {
+  min-width: 320px;
+  overflow: hidden;
+}
+[hidden] {
+  display: none !important;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+:is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--term-cyan);
+  outline-offset: -2px;
+}
+
+/* 终端没有系统滚动条：直角滑块、无轨道、静默时完全透明，只有 hover/focus-within
+   才显形。规则写在 * 上而不是逐个登记可滚动元素 —— 白名单一旦漏项就会掉回原生粗条，
+   以后新增任何可滚动区域都自动合规。
+   Chromium 只要在同一元素上看到 scrollbar-width / scrollbar-color，就丢掉该元素整套
+   ::-webkit-scrollbar 规则，所以两条路径必须互斥，不能只写一条。 */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  *:is(:hover, :focus-within) {
+    scrollbar-color: color-mix(in srgb, var(--term-fg) 34%, transparent) transparent;
+  }
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: transparent;
+  border: 2px solid transparent;
+  border-radius: 0;
+  background-clip: padding-box;
+}
+*:is(:hover, :focus-within)::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--term-fg) 34%, transparent);
+  background-clip: padding-box;
+}
+*:is(:hover, :focus-within)::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--term-fg) 52%, transparent);
+  background-clip: padding-box;
+}
+*:is(:hover, :focus-within)::-webkit-scrollbar-thumb:active {
+  background: color-mix(in srgb, var(--term-fg) 68%, transparent);
+  background-clip: padding-box;
+}
+
+/* The terminal app uses the shell's scrollbar-free chrome. */
+.info-md-root[data-embedded="true"],
+.info-md-root[data-embedded="true"] * {
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+.info-md-root[data-embedded="true"]::-webkit-scrollbar,
+.info-md-root[data-embedded="true"] *::-webkit-scrollbar {
+  display: none;
+}
+
+.info-md-root {
+  width: 100%;
+  height: 100%;
+  color: var(--term-fg);
+  background: var(--term-bg);
+  font:
+    14px/1.5 ui-monospace,
+    "SFMono-Regular",
+    "Cascadia Mono",
+    Menlo,
+    Consolas,
+    "Noto Sans Mono CJK SC",
+    monospace;
+  font-variant-ligatures: none;
+  --statusline-h: 34px;
+}
+/* 只有编辑区与一条底行，没有工具栏、没有面板标题栏。分页器要浮在底行之上，
+   所以 .app-shell 必须是定位祖先，否则会掉到视口底部盖住底行。 */
+.app-shell {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.mobile-tabs {
+  display: none;
+  grid-row: 1;
+}
+.workspace {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
+}
+.pane {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+.editor-pane {
+  border-right: 1px solid var(--term-line);
+}
+#editor,
+#editor .cm-editor {
+  height: 100%;
+  min-height: 0;
+  background: var(--term-bg);
+  color: var(--term-fg);
+}
+#editor .cm-scroller {
+  font:
+    15px/1.65 ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Consolas,
+    monospace;
+}
+#editor .cm-gutters {
+  background: var(--term-bg);
+  color: var(--term-faint);
+  border-color: var(--term-line-soft);
+}
+#editor .cm-activeLine,
+#editor .cm-activeLineGutter {
+  background: color-mix(in srgb, var(--term-panel-strong) 45%, transparent);
+}
+#editor .cm-cursor {
+  border-left-color: var(--term-bright);
+}
+#editor .cm-selectionBackground {
+  background: var(--term-select) !important;
+}
+#editor .cm-search-match {
+  background: color-mix(in srgb, var(--term-select) 65%, transparent);
+}
+#editor .cm-search-current {
+  background: var(--term-select);
+  color: var(--term-bright);
+}
+[data-terminal-theme="linux"] #editor .cm-cursor {
+  border-left-width: 8px;
+  opacity: 0.7;
+}
+.result-pane {
+  position: relative;
+}
+#preview,
+.source-view {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+}
+#preview {
+  background: #fff;
+}
+.source-view {
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font:
+    13px/1.65 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+  padding: 16px;
+  resize: none;
+}
+/* 诊断是「提示符上方的消息区」：贴在结果区底部，紧挨底行。 */
+.diagnostics {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  inset-inline: 0;
+  max-height: 45%;
+  overflow: auto;
+  border-top: 1px solid var(--term-red);
+  background: var(--term-panel);
+  padding: 6px 10px;
+}
+.diagnostic {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  padding: 6px 4px;
+  background: transparent;
+  color: var(--term-red);
+}
+.diagnostic.warning {
+  color: var(--term-yellow);
+}
+.diagnostic:hover {
+  background: var(--term-panel-strong);
+}
+
+/* 唯一底行：提示符 + 输入 + 短暂消息 + 右侧文本簇。背景与编辑区连成一体。 */
+.statusline {
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 34px;
+  padding: 0 12px;
+  border-top: 1px solid var(--term-line);
+  background: var(--term-bg);
+  font-size: 13px;
+}
+#prompt-label {
+  display: flex;
+  flex: 0 0 auto;
+  color: var(--term-green);
+  white-space: nowrap;
+}
+#prompt-name {
+  font-weight: 700;
+}
+#prompt-mark {
+  color: var(--term-muted);
+}
+.statusline[data-mode="search"] #prompt-mark {
+  color: var(--term-cyan);
+}
+.statusline[data-mode="option"] #prompt-mark {
+  color: var(--term-yellow);
+}
+#app-command {
+  flex: 1 1 auto;
+  min-width: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--term-fg);
+  outline: none;
+}
+#app-command::placeholder {
+  color: var(--term-faint);
+}
+#search-count {
+  flex: 0 0 auto;
+  color: var(--term-cyan);
+  white-space: nowrap;
+}
+.toast {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--term-muted);
+}
+.toast[data-tone="warning"] {
+  color: var(--term-yellow);
+}
+.toast[data-tone="error"] {
+  color: var(--term-red);
+}
+#cursor-position,
+#filename,
+#save-state,
+#result-meta {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+#cursor-position {
+  color: var(--term-muted);
+}
+#filename {
+  color: var(--term-fg);
+}
+#save-state {
+  color: var(--term-yellow);
+}
+#save-state[data-state="clean"] {
+  color: var(--term-muted);
+}
+#result-meta {
+  color: var(--term-muted);
+}
+#result-meta[data-state="pending"] {
+  color: var(--term-faint);
+}
+#result-meta[data-state="warning"] {
+  color: var(--term-yellow);
+}
+#result-meta[data-state="error"] {
+  color: var(--term-red);
+}
+/* 鼠标路径保留但不做成按钮外观：文字本身就是落点。 */
+[role="button"] {
+  cursor: pointer;
+}
+[role="button"]:hover,
+[role="button"]:focus-visible {
+  color: var(--term-bright);
+  background: var(--term-select);
+  outline: none;
+}
+#filename::before,
+.view-tabs::before {
+  content: "│";
+  color: var(--term-line);
+  margin-inline: 6px;
+}
+.view-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 2px;
+}
+.view-tabs button {
+  border: 0;
+  border-radius: 0;
+  padding: 2px 6px;
+  background: transparent;
+  color: var(--term-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.view-tabs button[aria-selected="true"] {
+  color: var(--term-bright);
+  background: var(--term-panel-strong);
+}
+
+/* 分页器：贴在底行上方，真制表符边框 ┌ ─ ┐ / └ ─ ┘ 与两侧 │ 竖轨。 */
+.completion-pager {
+  position: absolute;
+  z-index: 4;
+  left: 12px;
+  right: 12px;
+  bottom: var(--statusline-h);
+  background: var(--term-bg);
+  line-height: 20px;
+}
+.completion-border {
+  display: grid;
+  grid-template-columns: 1ch minmax(0, 1fr) 1ch;
+  color: var(--term-line);
+  user-select: none;
+}
+.completion-border > span {
+  overflow: hidden;
+  white-space: pre;
+}
+#palette-list {
+  max-height: min(240px, 42vh);
+  overflow-y: auto;
+}
+.completion-item {
+  display: grid;
+  grid-template-columns: 1ch minmax(0, 0.8fr) minmax(0, 1fr) 1ch;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--term-fg);
+  text-align: left;
+  cursor: pointer;
+  line-height: inherit;
+}
+.completion-rail {
+  color: var(--term-line);
+  background: var(--term-bg);
+  user-select: none;
+}
+.completion-item:hover,
+.completion-item.selected,
+.completion-item:focus-visible {
+  background: var(--term-select);
+  color: var(--term-bright);
+  outline: none;
+}
+.completion-label,
+.completion-description {
+  padding-inline: 1ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.completion-description {
+  color: var(--term-muted);
+}
+.completion-item.selected .completion-description,
+.completion-item:hover .completion-description,
+.completion-item:focus-visible .completion-description {
+  color: inherit;
+}
+
+/* :set 是文本选项表：一行一个 key = value，没有下拉框、取色器和滑杆。 */
+.settings {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 0 auto;
+  width: min(460px, 100vw);
+  overflow: auto;
+  padding: 16px 18px;
+  border-left: 1px solid var(--term-line);
+  background: var(--term-panel);
+}
+.settings-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.settings h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--term-bright);
+}
+.settings-head button {
+  border: 1px solid var(--term-line);
+  border-radius: 0;
+  padding: 2px 8px;
+  background: var(--term-bg);
+  color: var(--term-muted);
+  font-size: 12px;
+}
+.settings-note {
+  color: var(--term-faint);
+  font-size: 12px;
+  margin: 10px 0 6px;
+}
+.settings-list {
+  display: flex;
+  flex-direction: column;
+}
+.set-option {
+  display: grid;
+  grid-template-columns: minmax(0, 16ch) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--term-fg);
+  text-align: left;
+}
+.set-option:hover,
+.set-option:focus-visible {
+  background: var(--term-select);
+  color: var(--term-bright);
+  outline: none;
+}
+.set-key {
+  color: var(--term-cyan);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.set-value {
+  color: var(--term-bright);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.set-note {
+  color: var(--term-faint);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.set-option:hover .set-note,
+.set-option:focus-visible .set-note {
+  color: inherit;
+}
+.set-swatches {
+  display: inline-grid;
+  grid-template-columns: repeat(4, 6px);
+  gap: 2px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.set-swatches i {
+  display: block;
+  width: 6px;
+  height: 12px;
+}
+@media (max-width: 880px) {
+  .mobile-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--term-line);
+  }
+  .mobile-tabs button {
+    border: 1px solid transparent;
+    border-radius: 0;
+    padding: 5px 8px;
+    background: transparent;
+    color: var(--term-fg);
+  }
+  .mobile-tabs button[aria-selected="true"] {
+    color: var(--term-cyan);
+    border-bottom-color: var(--term-cyan);
+  }
+  .workspace {
+    display: block;
+    position: relative;
+  }
+  .pane {
+    position: absolute;
+    inset: 0;
+  }
+  .app-shell[data-mobile-panel="editor"] .result-pane,
+  .app-shell[data-mobile-panel="result"] .editor-pane {
+    display: none;
+  }
+  #save-state {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  #cursor-position,
+  #result-meta {
+    display: none;
+  }
+  .statusline {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+}

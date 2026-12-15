@@ -1,0 +1,50 @@
+--- a/internal/cache/check.go
++++ b/internal/cache/check.go
+@@ -157,1 +157,7 @@
+-func (s *Snapshot) forEachPackage(ctx context.Context, ids []PackageID, pre preTypeCheck, post postTypeCheck) error {
++func (s *Snapshot) forEachPackage(ctx context.Context, ids []PackageID, pre preTypeCheck, post postTypeCheck) error {
++	return s.forEachPackageCached(ctx, ids, nil, pre, post)
++}
++
++// A ready result needs neither a type-checking batch nor a goroutine. Only
++// inspect the current snapshot's validated keys, after checking active packages.
++func (s *Snapshot) forEachPackageCached(ctx context.Context, ids []PackageID, ready func(int, *packageHandle) bool, pre preTypeCheck, post postTypeCheck) error {
+@@ -180,1 +186,3 @@
+-			post(i, ph.pkgData.pkg)
++			post(i, ph.pkgData.pkg)
++		} else if ok && ph.state >= validKey && ready != nil && ready(i, ph) {
++			continue
+@@ -208,2 +216,4 @@
+-		if ph := handles[id]; ph.isOpen && ph.state < validPackage {
+-			// Cache open type checked packages.
++		if ph := handles[id]; (ph.isOpen || pre == nil) && ph.state < validPackage {
++			// Retain complete TypeCheck results in this frozen collection.
++			// Keep the ordinary package handle, invalidation, and isOpen bit.
++			// Do not retain index-only or diagnostic sweeps of dependencies.
+--- a/internal/cache/snapshot.go
++++ b/internal/cache/snapshot.go
+@@ -63,1 +63,6 @@
+-type Snapshot struct {
++type Snapshot struct {
++	// Concurrent implementation requests share immutable decoded method sets.
++	// Use the file cache key only after the package handle is current. Snapshot
++	// clones start empty; never promote an index to a type-checked package.
++	decodedMethodSets sync.Map // file.Hash -> *methodsets.Index
++
+@@ -611,1 +616,8 @@
+-	indexes := make([]*methodsets.Index, len(ids))
++	indexes := make([]*methodsets.Index, len(ids))
++	ready := func(i int, ph *packageHandle) bool {
++		index, ok := s.decodedMethodSets.Load(ph.key)
++		if ok {
++			indexes[i] = index.(*methodsets.Index)
++		}
++		return ok
++	}
+@@ -615,1 +627,2 @@
+-			indexes[i] = methodsets.Decode(data)
++			indexes[i] = methodsets.Decode(data)
++			s.decodedMethodSets.Store(ph.key, indexes[i])
+@@ -625,1 +638,1 @@
+-	return indexes, s.forEachPackage(ctx, ids, pre, post)
++	return indexes, s.forEachPackageCached(ctx, ids, ready, pre, post)

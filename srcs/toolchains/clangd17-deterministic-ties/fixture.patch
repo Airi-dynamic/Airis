@@ -1,0 +1,10 @@
+diff --git a/clang-tools-extra/clangd/index/dex/dexp/CMakeLists.txt b/clang-tools-extra/clangd/index/dex/dexp/CMakeLists.txt
+index 4fe42cb..5548c12 100644
+--- a/clang-tools-extra/clangd/index/dex/dexp/CMakeLists.txt
++++ b/clang-tools-extra/clangd/index/dex/dexp/CMakeLists.txt
+@@ -16,3 +16,5 @@ target_link_libraries(dexp
+   clangDaemon
+   clangdRemoteIndex
+   )
++
++include(${CMAKE_CURRENT_SOURCE_DIR}/Fixture.cmake)

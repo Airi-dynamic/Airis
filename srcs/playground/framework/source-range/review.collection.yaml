@@ -1,0 +1,8 @@
+version: 1
+description: 审查范围、双栏与折叠的人工检查资源
+symbols: off
+pipeline: review
+mode: local
+checks:
+  comments: false
+minimap: false

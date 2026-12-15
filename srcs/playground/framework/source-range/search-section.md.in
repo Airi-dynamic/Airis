@@ -1,0 +1,15 @@
+
+# 搜索范围 @@SECTION@@
+~~~section 1
+number: @@SECTION@@
+key: corpus-range-@@SECTION@@
+primary_symbol: none
+topic: 搜索范围 @@SECTION@@
+context:
+upstream:
+输入段落编号的共同前缀，沿结果列表读到第 @@SECTION@@ 组。
+overview:
+连续段落、完整召回及跨未挂载内容的定位。
+downstream:
+换成段落里的英文单词，比较切换词语前后当前命中的位置。
+~~~

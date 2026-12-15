@@ -1,0 +1,19 @@
+# 【图形范围检查】长状态机与共享端点
+
+第一块包含跨越多段布局的前进和回送关系；第二块在一个状态上保留多条自循环。使用全图、可读、图内滚动和标签详情检查每条关系，再调整字号并返回。
+
+~~~diagram statechart
+title: 跨越多个布局区域的状态转换
+direction: down
+{{states}}
+start -> state_1: 请求进入
+{{transitions}}
+state_{{last}} -> end: 请求完成
+~~~
+
+~~~diagram statechart
+title: 一个状态的多种重试路径
+direction: down
+state ready: 等待再次执行
+{{loops}}
+~~~

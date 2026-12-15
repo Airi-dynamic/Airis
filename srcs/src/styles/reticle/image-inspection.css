@@ -1,0 +1,280 @@
+.reader-image-inspection {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  font: 500 10px/1.2 var(--reader-mono, monospace);
+  container-type: inline-size;
+}
+
+.reader-image-inspection-inline {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 3;
+}
+
+.reader-image-inspection-scene,
+.reader-image-inspection-mask,
+.reader-image-inspection-corners {
+  position: absolute;
+}
+
+.reader-image-inspection-marker {
+  --inspection-color: #80edda;
+  --inspection-hue: 165;
+}
+
+.reader-image-inspection-marker[data-family="structure"] {
+  --inspection-color: #93bfff;
+  --inspection-hue: 237;
+  --inspection-ink: 0.29;
+}
+
+.reader-image-inspection-marker[data-family="person"] {
+  --inspection-color: #ffd29c;
+  --inspection-hue: 58;
+}
+
+.reader-image-inspection-marker[data-family="vegetation"] {
+  --inspection-color: #e7bdfb;
+  --inspection-hue: 310;
+}
+
+.reader-image-inspection-marker[data-family="illumination"] {
+  --inspection-color: #fcef99;
+  --inspection-hue: 98;
+}
+
+.reader-image-inspection-marker[data-family="interface"] {
+  --inspection-color: #a0d9ef;
+  --inspection-hue: 201;
+}
+
+.reader-image-inspection-marker[data-current] > .reader-image-inspection-corners {
+  filter: drop-shadow(0 0 2px currentColor);
+}
+
+.reader-image-inspection-label[data-current] {
+  color: #fff;
+  background: color-mix(in srgb, var(--inspection-color) 27%, #122029);
+  border-color: var(--inspection-color);
+}
+
+.reader-image-inspection-mask {
+  color: var(--inspection-color);
+  mask: var(--inspection-mask) 0 0 / 100% 100% no-repeat;
+  -webkit-mask: var(--inspection-mask) 0 0 / 100% 100% no-repeat;
+  background: radial-gradient(circle, currentColor 0 0.8px, transparent 1.15px) 0 0 / 5px 5px;
+  background-color: color-mix(in srgb, currentColor 9%, transparent);
+  animation: reader-image-inspection-texture 185ms ease-out calc(var(--inspection-delay) + 74ms) both;
+}
+
+.reader-image-inspection-corners {
+  --arm: clamp(2px, 0.65vw, 7px);
+  color: var(--inspection-color);
+  background:
+    linear-gradient(currentColor, currentColor) left top / var(--arm) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) left top / 1px var(--arm) no-repeat,
+    linear-gradient(currentColor, currentColor) right top / var(--arm) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) right top / 1px var(--arm) no-repeat,
+    linear-gradient(currentColor, currentColor) left bottom / var(--arm) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) left bottom / 1px var(--arm) no-repeat,
+    linear-gradient(currentColor, currentColor) right bottom / var(--arm) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) right bottom / 1px var(--arm) no-repeat;
+  filter: drop-shadow(0 0 2px #12212b);
+  animation: reader-image-inspection-lock 155ms cubic-bezier(0.2, 0.7, 0.25, 1) var(--inspection-delay) both;
+}
+
+.reader-image-inspection-label {
+  position: absolute;
+  white-space: nowrap;
+  max-inline-size: calc(100% - 4px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 2px;
+  color: var(--inspection-color);
+  background: #122029d9;
+  border-bottom: 1px solid currentColor;
+  font-size: clamp(6px, 2.25cqi, 10px);
+  animation: reader-image-inspection-readout 155ms ease-out calc(var(--inspection-delay) + 68ms) both;
+}
+
+.reader-image-inspection-leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.reader-image-inspection-leaders path {
+  fill: none;
+  stroke: var(--inspection-color);
+  stroke-width: 0.7px;
+  stroke-opacity: 0.65;
+  animation: reader-image-inspection-readout 155ms ease-out calc(var(--inspection-delay) + 68ms) both;
+}
+
+.reader-image-inspection-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.reader-image-inspection-links path {
+  fill: none;
+  stroke: #ffe1b5;
+  stroke-width: 1.2px;
+  vector-effect: non-scaling-stroke;
+  animation: reader-image-inspection-readout 135ms ease-out var(--inspection-delay) both;
+}
+
+.reader-image-inspection-relations {
+  position: absolute;
+  color: #daf3f4;
+}
+
+.reader-image-spectrum {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  color: #eff9fc;
+  font: 9px/11px var(--reader-mono, monospace);
+  text-shadow:
+    0 1px 2px #101923,
+    0 0 4px #101923;
+}
+
+.reader-image-spectrum-head {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  height: 13px;
+  gap: 0.65ch;
+  white-space: nowrap;
+}
+
+.reader-image-spectrum-phase {
+  flex: none;
+  color: var(--cv-accent, #fb7299);
+  font-weight: 700;
+}
+
+.reader-image-spectrum-noun {
+  overflow: hidden;
+  color: var(--inspection-color);
+  text-overflow: ellipsis;
+}
+
+.reader-image-spectrum-result {
+  flex: none;
+  margin-inline-start: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reader-image-spectrum-plot {
+  position: absolute;
+}
+
+.reader-image-spectrum[hidden],
+.reader-image-spectrum-plot[hidden],
+.reader-image-spectrum-result[hidden] {
+  display: none;
+}
+
+.reader-image-spectrum .rt-spectrum-key {
+  --cv-pos-color: var(--inspection-color);
+  display: block;
+  max-width: 100%;
+  padding-inline: 1px;
+  overflow: hidden;
+  box-sizing: border-box;
+  font-size: 8px;
+  text-overflow: ellipsis;
+}
+
+.reader-image-spectrum .rt-spectrum-key[data-current] {
+  color: #fff;
+}
+
+.reader-image-spectrum .rt-spectrum-bar {
+  --cv-pos-color: var(--inspection-color);
+  --rt-spectrum-lightness-cap: 0.79;
+  --rt-spectrum-peak-chroma: 0.185;
+  --rt-spectrum-hue-low: calc(var(--inspection-hue) - 29 + var(--image-spectrum-shift));
+  --rt-spectrum-hue-high: calc(var(--inspection-hue) + 36 + var(--image-spectrum-shift));
+}
+
+.reader-image-inspection-relations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+  left: 7px;
+  right: 7px;
+  bottom: 5px;
+}
+
+.reader-image-inspection-relations > span {
+  padding: 1px 4px;
+  background: #18262fe8;
+  border-left: 1px solid #82cacd;
+  animation: reader-image-inspection-readout 135ms ease-out var(--inspection-delay) both;
+}
+
+@keyframes reader-image-inspection-lock {
+  0% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.84;
+    transform: scale(1);
+  }
+}
+
+@keyframes reader-image-inspection-texture {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.68;
+  }
+  100% {
+    opacity: var(--inspection-ink, 0.45);
+  }
+}
+
+@keyframes reader-image-inspection-readout {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 700px) {
+  .reader-image-inspection {
+    font-size: 8px;
+  }
+  .reader-image-inspection-relations > span:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-image-inspection :is(span, path) {
+    animation: none;
+  }
+  .reader-image-inspection-mask {
+    opacity: var(--inspection-ink, 0.45);
+  }
+}

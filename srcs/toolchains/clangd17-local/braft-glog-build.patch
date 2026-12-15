@@ -1,0 +1,32 @@
+--- a/src/braft/node.cpp
++++ b/src/braft/node.cpp
+@@ -2852 +2852,5 @@
+-              << " change_peers from " << old_conf << " to " << new_conf << noflush;
++              << " change_peers from " << old_conf << " to " << new_conf
++#if !BRPC_WITH_GLOG
++              << noflush
++#endif
++              ;
+--- a/src/braft/snapshot_executor.cpp
++++ b/src/braft/snapshot_executor.cpp
+@@ -214 +214,5 @@
+-        LOG(INFO) << "node " << _node->node_id() << ' ' << noflush;
++        LOG(INFO) << "node " << _node->node_id() << ' '
++#if !BRPC_WITH_GLOG
++              << noflush
++#endif
++              ;
+@@ -412 +416,5 @@
+-            LOG(WARNING) << "node " << _node->node_id() << ' ' << noflush;
++            LOG(WARNING) << "node " << _node->node_id() << ' '
++#if !BRPC_WITH_GLOG
++              << noflush
++#endif
++              ;
+@@ -597 +605,5 @@
+-        LOG(INFO) << "node " << _node->node_id() << ' ' << noflush;
++        LOG(INFO) << "node " << _node->node_id() << ' '
++#if !BRPC_WITH_GLOG
++              << noflush
++#endif
++              ;

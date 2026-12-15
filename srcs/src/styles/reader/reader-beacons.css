@@ -1,0 +1,300 @@
+:root {
+  --reader-beacon-idle: #4a0b10;
+  --reader-beacon-rim: #8f1a22;
+  --reader-beacon-lit: #ff3b2e;
+  --reader-beacon-core: #fff1ec;
+  --reader-beacon-period: 2s;
+}
+
+/* FAA AC 150/5345-43J Table 3-5, L-864
+   https://www.faa.gov/documentLibrary/media/Advisory_Circular/150-5345-43J.pdf
+   30 flashes/minute. A 2 s cycle reaches full intensity at 40 ms,
+   holds until 1.12 s, then returns to idle at 1.30 s. Each frame is one group. */
+/* Animate paint layers directly. A pulse inherited from the overlay forced
+   style resolution across the reader on every frame, even at rest. */
+@keyframes reader-beacon-flash {
+  0% {
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.15, 0.8, 0.25, 1);
+  }
+  2%,
+  56% {
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  60% {
+    opacity: 0.12;
+  }
+  65%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes reader-beacon-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+    animation-timing-function: cubic-bezier(0.15, 0.8, 0.25, 1);
+  }
+  2% {
+    opacity: 0.75;
+    transform: scale(0.93);
+  }
+  7% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  56% {
+    opacity: 0.9;
+    transform: scale(0.996);
+    animation-timing-function: ease-out;
+  }
+  60% {
+    opacity: 0.25;
+    transform: scale(0.71);
+  }
+  65%,
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes reader-edge-pulse {
+  0% {
+    opacity: 0.16;
+    animation-timing-function: cubic-bezier(0.15, 0.8, 0.25, 1);
+  }
+  2%,
+  56% {
+    opacity: 0.76;
+    animation-timing-function: ease-out;
+  }
+  60% {
+    opacity: 0.232;
+  }
+  65%,
+  100% {
+    opacity: 0.16;
+  }
+}
+:is(.right-edge, .reader-explorer-edge[data-reader-panel-trigger])::before {
+  background: var(--accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 32%, transparent);
+  opacity: 0.16;
+  animation: reader-edge-pulse var(--reader-beacon-period) linear infinite;
+}
+:is(
+  .right-edge[aria-pressed="true"],
+  .reader-explorer-edge[data-reader-panel-trigger][aria-expanded="true"]
+)::before {
+  animation: none;
+  opacity: 1;
+  box-shadow: 0 0 8px var(--glow);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .right-edge:not([aria-pressed="true"]),
+    .reader-explorer-edge[data-reader-panel-trigger]:not([aria-expanded="true"])
+  )::before {
+    animation: none;
+    opacity: 0.38;
+  }
+}
+.reader-beacon-definitions {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.reader-beacon {
+  pointer-events: none;
+}
+.reader-beacon-base {
+  fill: var(--reader-beacon-idle);
+}
+.reader-beacon-lit {
+  fill: var(--reader-beacon-lit);
+  opacity: 0;
+}
+.reader-beacon-lens {
+  fill: none;
+  stroke: var(--reader-beacon-rim);
+  stroke-width: 0.8;
+}
+.reader-beacon-halo {
+  fill: url(#reader-obstruction-halo);
+  opacity: 0;
+  /* The group has already moved the circle's origin to its corner.
+     Resolving a fill-box center on each scale change triggers SVG layout. */
+  transform-origin: 0 0;
+  transform-box: view-box;
+  --reader-beacon-effect: reader-beacon-bloom;
+}
+.reader-beacon-core {
+  fill: var(--reader-beacon-core);
+  filter: drop-shadow(0 0 0.8px #ff8a78) drop-shadow(0 0 2.5px #ff3a2c) drop-shadow(0 0 5px var(--cv-beacon));
+  opacity: 0;
+}
+
+/* A flat lens sits at the meeting of the two rails. Its outer quadrant
+   follows the same radius as the frame silhouette. */
+.content
+  :is(
+    .custom-block,
+    .reader-block-shell,
+    .source-context,
+    .review-diff,
+    .section-head,
+    [data-reader-dsl-edge]
+  ):not(:where(.source-context .review-diff)) {
+  --reader-frame-corner: 3px;
+  --reader-frame-end-corner: var(--reader-frame-corner);
+  --reader-frame-end-beacons: inline;
+  --reader-frame-ink: var(--border-light);
+  --reader-frame-start-ink: var(--reader-frame-ink);
+  --reader-frame-top: linear-gradient(90deg, var(--reader-frame-ink), var(--reader-frame-ink));
+  --reader-frame-bottom: var(--reader-frame-top);
+  --reader-frame-start: linear-gradient(var(--reader-frame-start-ink), var(--reader-frame-start-ink));
+  --reader-frame-top-height: 1px;
+  --reader-frame-start-width: 1px;
+  position: relative;
+}
+:root
+  .content
+  :is(
+    .custom-block,
+    .reader-block-shell,
+    .source-context,
+    .review-diff,
+    .section-head,
+    [data-reader-dsl-edge]
+  ):not(:where(.source-context .review-diff)) {
+  border-radius: var(--reader-frame-corner) var(--reader-frame-end-corner) var(--reader-frame-end-corner)
+    var(--reader-frame-corner);
+}
+.content
+  :is(
+    .custom-block,
+    .reader-block-shell,
+    .source-context,
+    .review-diff,
+    .section-head,
+    [data-reader-dsl-edge]
+  ):not(:where(.source-context .review-diff))::after {
+  --corner: var(--reader-frame-corner);
+  --end-corner: var(--reader-frame-end-corner);
+  --line-width: calc(100% - var(--corner) - var(--end-corner));
+  --line-height: calc(100% - var(--corner) * 2);
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow-anchor: none;
+  background:
+    var(--reader-frame-top) left var(--corner) top 0 / var(--line-width) var(--reader-frame-top-height),
+    var(--reader-frame-bottom) left var(--corner) bottom 0 / var(--line-width) 1px,
+    var(--reader-frame-start) left 0 top var(--corner) / var(--reader-frame-start-width) var(--line-height),
+    linear-gradient(var(--reader-frame-ink), var(--reader-frame-ink)) right top var(--end-corner) / 1px
+      calc(100% - var(--end-corner) * 2);
+  background-repeat: no-repeat;
+  content: "";
+}
+/* A frame that meets the reading surface's right boundary keeps a straight end. */
+.content :is(.section-head, [data-reader-dsl-edge]) {
+  --reader-frame-end-corner: 0px;
+  --reader-frame-end-beacons: none;
+}
+
+/* Anchor the optics to the complete disclosure even though its summary owns
+   the corner markers. */
+.content [data-dsl-motion] > summary:has(> .reader-frame-beacons) {
+  position: static;
+}
+.reader-corner-beacons {
+  --beacon-radius: 18px;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  overflow-anchor: none;
+  pointer-events: none;
+}
+.reader-corner-beacons > svg {
+  position: absolute;
+  width: calc(2 * var(--beacon-radius));
+  height: calc(2 * var(--beacon-radius));
+  max-width: none;
+  overflow: visible;
+  will-change: var(--reader-beacon-layer, auto);
+}
+.reader-corner-beacons .reader-beacon {
+  transform: translate(var(--beacon-radius), var(--beacon-radius));
+}
+.reader-corner-beacons .is-start {
+  left: calc(var(--reader-beacon-start-offset, 0px) - var(--beacon-radius));
+}
+.reader-corner-beacons .is-end {
+  right: calc(var(--reader-beacon-end-offset, 0px) - var(--beacon-radius));
+}
+.reader-corner-beacons .is-top {
+  top: calc(var(--reader-beacon-start-offset, 0px) - var(--beacon-radius));
+}
+.reader-corner-beacons .is-bottom {
+  bottom: calc(var(--reader-beacon-start-offset, 0px) - var(--beacon-radius));
+}
+.reader-frame-beacons {
+  z-index: 7;
+  --reader-beacon-start-offset: var(--reader-frame-corner);
+  --reader-beacon-end-offset: var(--reader-frame-end-corner);
+}
+.reader-frame-beacons .is-end {
+  display: var(--reader-frame-end-beacons);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #cv-overlay[data-beacons-active]:not([data-page-hidden]) {
+    --reader-beacon-state: running;
+  }
+  html[data-dsl-ambient="on"] [data-dsl-motion="running"] > .reader-frame-beacons,
+  html[data-dsl-ambient="on"] [data-dsl-motion="running"] > summary > .reader-frame-beacons {
+    --reader-beacon-state: running;
+    --reader-beacon-layer: opacity;
+  }
+  :is(#cv-overlay[data-beacons-active], html[data-dsl-ambient="on"] .reader-frame-beacons)
+    :is(.reader-beacon-lit, .reader-beacon-core, .reader-beacon-halo) {
+    animation: var(--reader-beacon-effect, reader-beacon-flash) var(--reader-beacon-period) linear infinite
+      var(--reader-beacon-state, paused);
+    animation-delay: calc(-1 * var(--reader-beacon-period) * var(--reader-beacon-phase, 0));
+  }
+}
+
+.content
+  :is(.reader-block-shell, .review-diff, .source-context, .custom-block):not(
+    :where(.source-context .review-diff)
+  ) {
+  border-width: 0;
+}
+html[data-appearance="instrument"] .content :is(.custom-block, .source-context) {
+  border-width: 0;
+  box-shadow: none;
+}
+.content :is(.custom-block, .source-context)::before {
+  content: none;
+}
+.content .custom-block .cb-head::before {
+  background: transparent;
+  box-shadow: none;
+}
+.content .reader-block-shell > .reader-block,
+.content .reader-block-shell > .reader-block:not([open]) > .reader-block-toggle {
+  border-radius: inherit;
+}
+.content .reader-block-shell > .reader-block[open] > .reader-block-toggle {
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+}
+.content .reader-block-shell :is(.reader-block > pre, .reader-block > .airi-code-frame > pre) {
+  border-end-start-radius: var(--reader-frame-corner);
+  border-end-end-radius: var(--reader-frame-end-corner);
+}

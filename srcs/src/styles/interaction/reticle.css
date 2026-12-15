@@ -1,0 +1,703 @@
+/* reticle：取景框标注的入出场与扫描动效。 */
+
+.reticle-links {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: var(--layer-cv-links);
+  overflow: visible;
+  contain: layout style paint;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.22s ease,
+    visibility 0s linear 0.22s;
+}
+.reticle-links.on {
+  opacity: var(--reticle-link-opacity, 0.62);
+  visibility: visible;
+  transition-delay: 0s;
+}
+.reticle-links path {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-dasharray: 7 8;
+  stroke-opacity: 0.78;
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+.reticle-links.is-locked {
+  opacity: clamp(0, calc(var(--reticle-link-opacity, 0.62) + 0.18), 1);
+}
+.reticle-links:not(.viewport-pan) .rt-pan-link {
+  display: none;
+}
+.reticle-links .rt-pan-link {
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+}
+.rt-pointer-sight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+.reticle[data-cv-state="locked"] .rt-pointer-sight[data-visible] {
+  opacity: 1;
+}
+.rt-pointer-sight line {
+  stroke-dasharray: 7 8;
+  stroke-width: 1.1;
+  stroke-opacity: calc(var(--reticle-link-opacity, 0.62) * 0.55);
+}
+.rt-pointer-sight g {
+  opacity: 0.56;
+}
+.reticle[data-sight="dot"] .rt-pointer-sight path,
+.reticle:not([data-sight="dot"]) .rt-pointer-sight circle {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rt-pointer-sight {
+    transition: opacity 100ms ease-out;
+  }
+}
+.reticle-edge-indicator {
+  position: fixed;
+  z-index: var(--layer-cv);
+  height: 3px;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background: linear-gradient(90deg, transparent 0, var(--accent) 7%, var(--accent) 93%, transparent 100%);
+  box-shadow:
+    0 0 7px var(--glow),
+    0 0 14px color-mix(in srgb, var(--accent) 34%, transparent);
+  transition:
+    opacity 0.16s ease,
+    visibility 0s linear 0.16s;
+}
+.reticle-edge-indicator::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  width: 22px;
+  height: 7px;
+  translate: -50% 0;
+  background: var(--accent);
+  filter: drop-shadow(0 0 4px var(--glow));
+}
+.reticle-edge-indicator[data-edge="top"]::after {
+  top: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.reticle-edge-indicator[data-edge="bottom"]::after {
+  bottom: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.reticle-edge-indicator.on {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.reticle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: var(--layer-cv);
+  contain: layout style;
+  opacity: 0;
+  visibility: visible;
+  /* 逻辑矩形的 width/height 每次只提交最终值；几何补间仅平移四个固定尺寸
+     角标，外框本身从不 scale，避免窄标签与高卡片之间出现非等比放大帧。 */
+  transform-origin: 0 0;
+  transition:
+    opacity 0.2s ease,
+    visibility 0s;
+  will-change: transform;
+}
+.reticle.on {
+  opacity: 0.82;
+}
+.reticle.manual-lock.reticle-pan-origin {
+  opacity: 0.35;
+  will-change: auto;
+}
+.reticle.reticle-pan-origin .rt-frame::before {
+  content: none;
+}
+.reticle.target-offscreen {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+.reticle.geometry-freeze {
+  transition: none !important;
+}
+.reticle.cv-disabled {
+  opacity: 0;
+  visibility: hidden;
+}
+.reticle.cv-entering {
+  animation: reticle-enter 0.34s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+.reticle.cv-exiting {
+  animation: reticle-exit 0.26s cubic-bezier(0.4, 0, 0.7, 0.2) both;
+}
+@keyframes reticle-enter {
+  0% {
+    opacity: 0;
+  }
+  58% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.82;
+  }
+}
+@keyframes reticle-exit {
+  from {
+    opacity: 0.82;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.reticle .rt-c {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--accent);
+  opacity: 0.75;
+  filter: drop-shadow(0 0 3px var(--glow));
+  /* 几何切换只平移四个固定尺寸角标；状态变化不能再触发布局尺寸过渡。 */
+  transition:
+    opacity 0.16s ease,
+    scale 0.16s ease,
+    filter 0.16s ease;
+  will-change: transform;
+}
+.reticle .rt-tl {
+  top: 0;
+  left: 0;
+  border-right: none;
+  border-bottom: none;
+}
+.reticle .rt-tr {
+  top: 0;
+  right: 0;
+  border-left: none;
+  border-bottom: none;
+}
+.reticle .rt-bl {
+  bottom: 0;
+  left: 0;
+  border-right: none;
+  border-top: none;
+}
+.reticle .rt-br {
+  bottom: 0;
+  right: 0;
+  border-left: none;
+  border-top: none;
+}
+/* 锁定态的完整矩形边框（平时透明） */
+.reticle .rt-frame {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid transparent;
+  scale: 1 1;
+  opacity: 1;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    scale 0.18s ease,
+    opacity 0.08s linear;
+  animation: reticle-idle-pulse 3.4s ease-in-out infinite;
+}
+/* 扫描框、文字、角标和引出线在 CV 启用期间始终存在。性能优化只能作用于
+   几何计算与绘制管线，不能通过 ACQUIRING/IDLE 状态降级视觉反馈。 */
+.reticle .rt-frame::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.42;
+  animation: reticle-sweep 1.45s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+.reticle .rt-frame::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  transform: translate(-50%, -50%);
+  background:
+    linear-gradient(var(--accent), var(--accent)) center / 1.5px 100% no-repeat,
+    linear-gradient(90deg, var(--accent), var(--accent)) center / 100% 1.5px no-repeat;
+  opacity: 0.48;
+  filter: drop-shadow(0 0 3px var(--glow));
+  transition:
+    width 0.2s ease,
+    height 0.2s ease,
+    opacity 0.2s ease,
+    filter 0.2s ease,
+    border-radius 0.2s ease;
+}
+@keyframes reticle-sweep {
+  from {
+    translate: 0 -18px;
+    opacity: 0.24;
+  }
+  to {
+    translate: 0 18px;
+    opacity: 0.66;
+  }
+}
+.reticle.passive .rt-label {
+  --rt-label-low: 0.38;
+  --rt-label-high: 0.7;
+}
+.reticle.passive .rt-status {
+  --rt-status-low: 0.52;
+  --rt-status-high: 0.74;
+}
+.reticle.manual-lock {
+  opacity: 1;
+  transition: opacity 0.1s ease;
+}
+.reticle.manual-lock .rt-c {
+  opacity: 1;
+}
+.reticle.manual-lock .rt-frame {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 13px var(--glow),
+    inset 0 0 14px -9px var(--glow);
+}
+.reticle.manual-lock .rt-frame::after {
+  width: 19px;
+  height: 19px;
+  opacity: 0.9;
+  filter: drop-shadow(0 0 5px var(--glow));
+}
+.reticle.persistent-lock {
+  opacity: 1;
+}
+.reticle.persistent-lock .rt-c {
+  opacity: 1;
+  animation: none;
+  scale: 1;
+}
+.reticle.persistent-lock .rt-frame {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 16px var(--glow),
+    inset 0 0 18px -9px var(--glow);
+}
+.reticle.persistent-lock .rt-frame::after {
+  width: 21px;
+  height: 21px;
+  opacity: 0.94;
+  filter: drop-shadow(0 0 6px var(--glow));
+}
+/* 空闲路径和扫描线使用动画；四角只同步改变透明度，使每一帧仍组成
+   轴对齐矩形，并且只使用合成层属性。 */
+@keyframes reticle-idle-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.reticle.cv-entering .rt-frame {
+  animation:
+    reticle-idle-pulse 3.4s ease-in-out infinite,
+    reticle-shape-enter 0.34s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+.reticle.cv-entering .rt-c {
+  animation: reticle-shape-enter 0.34s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+.reticle.cv-exiting .rt-frame {
+  animation:
+    reticle-idle-pulse 3.4s ease-in-out infinite,
+    reticle-shape-exit 0.26s cubic-bezier(0.4, 0, 0.7, 0.2) both;
+}
+.reticle.cv-exiting .rt-c {
+  animation: reticle-shape-exit 0.26s cubic-bezier(0.4, 0, 0.7, 0.2) both;
+}
+@keyframes reticle-shape-enter {
+  0% {
+    scale: 0.38 0.28;
+    filter: blur(1.5px);
+  }
+  68% {
+    scale: 1.12 1.08;
+    filter: blur(0);
+  }
+  100% {
+    scale: 1 1;
+    filter: blur(0);
+  }
+}
+@keyframes reticle-shape-exit {
+  from {
+    scale: 1 1;
+    filter: blur(0);
+  }
+  to {
+    scale: 0.25 0.08;
+    filter: blur(1px);
+  }
+}
+.reticle.mode-auto-on .rt-frame {
+  animation:
+    reticle-idle-pulse 3.4s ease-in-out infinite,
+    reticle-mode-on 0.58s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+.reticle.mode-auto-on .rt-c {
+  animation: reticle-mode-on 0.58s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+.reticle.mode-auto-off .rt-frame {
+  animation:
+    reticle-idle-pulse 3.4s ease-in-out infinite,
+    reticle-mode-off 0.58s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+.reticle.mode-auto-off .rt-c {
+  animation: reticle-mode-off 0.58s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+@keyframes reticle-mode-on {
+  0% {
+    filter: brightness(1);
+    scale: 1;
+  }
+  35% {
+    filter: brightness(1.9) drop-shadow(0 0 8px var(--glow));
+    scale: 1.16;
+  }
+  65% {
+    filter: brightness(1.25);
+    scale: 0.94;
+  }
+  100% {
+    filter: brightness(1);
+    scale: 1;
+  }
+}
+@keyframes reticle-mode-off {
+  0% {
+    filter: brightness(1);
+    scale: 1;
+  }
+  28% {
+    filter: brightness(0.55);
+    scale: 0.82;
+  }
+  58% {
+    filter: brightness(1.5) drop-shadow(0 0 5px var(--glow));
+    scale: 1.06;
+  }
+  100% {
+    filter: brightness(1);
+    scale: 1;
+  }
+}
+.reticle .rt-label {
+  position: absolute;
+  top: -27px;
+  left: 18px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.65;
+  white-space: nowrap;
+  --rt-label-low: 0.48;
+  --rt-label-high: 0.88;
+  animation: reticle-label-scan 3.9s cubic-bezier(0.42, 0, 0.3, 1) infinite;
+}
+/* 两组引出线与框体同为连续实线：ROI 类型从左上角斜向右上，运行状态从
+   右下角斜向左下；各自的水平段按文字宽度伸长，并保留最短可读长度。 */
+.reticle .rt-callout {
+  position: absolute;
+  inset: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+.reticle .rt-callout path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 3px var(--glow));
+}
+/* 状态字样始终位于水平基线之上。 */
+.reticle .rt-status {
+  position: absolute;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px;
+  line-height: 11px;
+  letter-spacing: 0.13em;
+  color: var(--accent);
+  opacity: 0.5;
+  white-space: nowrap;
+  --rt-status-low: 0.42;
+  --rt-status-high: 0.82;
+  animation: reticle-status-pulse 2.7s steps(2, end) infinite;
+}
+/* Captions are routed inside the outer visible pane even for clipped targets. */
+@keyframes reticle-label-scan {
+  0%,
+  100% {
+    opacity: var(--rt-label-low);
+    translate: 0 0;
+  }
+  16% {
+    opacity: var(--rt-label-high);
+    translate: 3px 0;
+  }
+  37% {
+    opacity: var(--rt-label-low);
+    translate: 1px 0;
+  }
+  63% {
+    opacity: var(--rt-label-high);
+    translate: -2px 0;
+  }
+  82% {
+    opacity: var(--rt-label-low);
+    translate: 0 0;
+  }
+}
+@keyframes reticle-status-pulse {
+  0%,
+  100% {
+    opacity: var(--rt-status-low);
+  }
+  50% {
+    opacity: var(--rt-status-high);
+  }
+}
+/* 锁定态：角标撑满边、完整矩形浮现、色深光强、闪烁停止 */
+.reticle.locked {
+  opacity: 1;
+}
+.reticle.locked .rt-c {
+  opacity: 1;
+}
+.reticle:is(.locked, .manual-lock, .persistent-lock) :is(.rt-frame, .rt-c) {
+  animation: none;
+  scale: 1;
+  transition-property: opacity, border-color, box-shadow;
+}
+.reticle.locked .rt-frame {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 10px var(--glow),
+    inset 0 0 18px -12px var(--glow);
+}
+.reticle.locked .rt-frame::before {
+  animation-duration: 0.72s;
+  opacity: 0.75;
+}
+.reticle.locked .rt-frame::after {
+  opacity: 0.9;
+}
+.reticle[data-sight="dot"] .rt-frame::after {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.58;
+}
+.reticle[data-sight="dot"].locked .rt-frame::after {
+  width: 8px;
+  height: 8px;
+  opacity: 0.82;
+}
+.reticle[data-sight="dot"].manual-lock .rt-frame::after {
+  width: 9px;
+  height: 9px;
+  opacity: 0.88;
+}
+.reticle[data-sight="dot"].persistent-lock .rt-frame::after {
+  width: 10px;
+  height: 10px;
+  opacity: 0.92;
+}
+.reticle.locked .rt-label {
+  --rt-label-low: 0.76;
+  --rt-label-high: 1;
+  font-weight: 700;
+}
+.reticle.locked .rt-status {
+  --rt-status-low: 0.76;
+  --rt-status-high: 1;
+  font-weight: 700;
+  text-shadow: 0 0 6px var(--glow);
+}
+/* 主指针反馈分成三个连续阶段。动画只改变光效与透明度，不单独平移或缩放
+   某一个角，因此任意帧的四角仍严格组成同一个轴对齐矩形。 */
+.reticle.pointer-press .rt-frame::before {
+  animation-duration: 0.46s;
+  opacity: 0.88;
+}
+.reticle.pointer-press .rt-c {
+  filter: drop-shadow(0 0 5px var(--glow));
+  opacity: 1;
+}
+.reticle.pointer-hold .rt-frame {
+  animation:
+    reticle-idle-pulse 3.4s ease-in-out infinite,
+    reticle-hold-frame 0.68s ease-in-out infinite;
+}
+.reticle.pointer-hold .rt-c {
+  animation: reticle-hold-corners 0.68s ease-in-out infinite;
+}
+.reticle.pointer-drag .rt-frame {
+  animation:
+    reticle-idle-pulse 3.4s ease-in-out infinite,
+    reticle-drag-frame 0.42s linear infinite;
+}
+.reticle.pointer-drag .rt-c {
+  animation: reticle-drag-corners 0.42s linear infinite;
+}
+.reticle.pointer-drag .rt-frame::before {
+  animation-duration: 0.26s;
+  opacity: 1;
+}
+.reticle.pointer-click .rt-frame {
+  animation:
+    reticle-idle-pulse 3.4s ease-in-out infinite,
+    reticle-click-frame 0.5s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+.reticle.pointer-click .rt-frame::after {
+  animation: reticle-click-sight 0.5s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+.reticle.pointer-click .rt-c {
+  animation: reticle-click-corners 0.5s cubic-bezier(0.16, 0.82, 0.22, 1) both;
+}
+@keyframes reticle-hold-frame {
+  0%,
+  100% {
+    filter: brightness(1);
+    box-shadow:
+      0 0 10px var(--glow),
+      inset 0 0 14px -10px var(--glow);
+  }
+  50% {
+    filter: brightness(1.32);
+    box-shadow:
+      0 0 20px var(--glow),
+      inset 0 0 20px -8px var(--glow);
+  }
+}
+@keyframes reticle-hold-corners {
+  0%,
+  100% {
+    opacity: 0.76;
+    filter: drop-shadow(0 0 3px var(--glow));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px var(--glow));
+  }
+}
+@keyframes reticle-drag-frame {
+  0%,
+  100% {
+    filter: brightness(1.08);
+    box-shadow:
+      0 0 12px var(--glow),
+      inset 0 0 12px -8px var(--glow);
+  }
+  50% {
+    filter: brightness(1.55);
+    box-shadow:
+      0 0 22px var(--glow),
+      inset 0 0 24px -7px var(--glow);
+  }
+}
+@keyframes reticle-drag-corners {
+  0%,
+  100% {
+    opacity: 0.82;
+    filter: drop-shadow(0 0 4px var(--glow));
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 10px var(--glow));
+  }
+}
+@keyframes reticle-click-frame {
+  0% {
+    outline: 1px solid var(--accent);
+    outline-offset: -2px;
+    box-shadow: 0 0 4px var(--glow);
+  }
+  42% {
+    outline-color: var(--accent);
+    outline-offset: 7px;
+    box-shadow:
+      0 0 24px var(--glow),
+      inset 0 0 18px -7px var(--glow);
+  }
+  100% {
+    outline-color: transparent;
+    outline-offset: 12px;
+    box-shadow: 0 0 8px var(--glow);
+  }
+}
+@keyframes reticle-click-sight {
+  0% {
+    opacity: 1;
+    filter: brightness(2) drop-shadow(0 0 10px var(--glow));
+  }
+  55% {
+    opacity: 0.42;
+    filter: brightness(1.12) drop-shadow(0 0 3px var(--glow));
+  }
+  100% {
+    opacity: 0.9;
+    filter: brightness(1) drop-shadow(0 0 5px var(--glow));
+  }
+}
+@keyframes reticle-click-corners {
+  0% {
+    opacity: 1;
+    filter: brightness(1.8) drop-shadow(0 0 9px var(--glow));
+  }
+  55% {
+    opacity: 0.55;
+    filter: brightness(1) drop-shadow(0 0 2px var(--glow));
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1) drop-shadow(0 0 4px var(--glow));
+  }
+}
+/* reduced-motion 由上方全局规则停止动画；识别框保留为静态辅助反馈。 */
+
+/* ---- 页内搜索 ---- */

@@ -1,0 +1,36 @@
+/* The article owns the line budget, including on the native map. Never put
+   containment on content-wrap: its fixed decorations belong to the viewport.
+   Sections pass the available inset to prose, source and DSL descendants.
+   Use a local inline-size container for a component's own controls. */
+.content {
+  container: reader-column / inline-size;
+  --reader-indent-step: var(--section-indent-size, 32px);
+  --section-indent: var(--reader-indent-step);
+  --reader-inline-end-gutter: max(var(--reader-indent-step), var(--reader-edge-glow-gutter));
+  padding-inline-end: var(--reader-inline-end-gutter);
+}
+
+@media (max-width: 720px) {
+  .content {
+    --reader-indent-step: min(var(--section-indent-size, 32px), 20px);
+  }
+}
+
+/* Percentages resolve against each successive containing block. An inset
+   shrinks as nesting consumes the line, even inside a wide split window.
+   Zero and small reader preferences remain authoritative. */
+@container reader-column (max-width: 32em) {
+  .content :is(.reader-section, .context-host, .custom-block) {
+    --section-indent: min(var(--reader-indent-step), max(4px, 12% - 32px));
+    --reader-panel-inset: 10px;
+  }
+}
+@container reader-column (max-width: 22em) {
+  .content :is(.reader-section, .context-host, .custom-block) {
+    --reader-panel-inset: 6px;
+  }
+}
+html[data-section-hierarchy="off"] .content,
+html[data-section-hierarchy="off"] .content :is(.reader-section, .context-host, .custom-block) {
+  --section-indent: 0px;
+}

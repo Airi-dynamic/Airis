@@ -1,0 +1,1015 @@
+/* One scroll/row surface, shared by the document, collection and Context outlines. */
+.reader-outline-surface {
+  --bg-surface: var(--reader-outline-background);
+  --bg-secondary: var(--reader-outline-hover);
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  background: var(--reader-outline-background);
+  font: 13px/22px var(--reader-sans);
+}
+.reader-outline-surface > ul,
+.content .reader-outline-surface > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Sequential directory and its detail surfaces own their layout here. */
+:is(.pane, .reader-outline-surface) .nav-item {
+  position: relative;
+  border-radius: 0;
+  margin: 2px 8px;
+}
+.nav-item:has(> .toc-section-toggle, > a.toc-structured-section) {
+  display: grid;
+  grid-template-columns: var(--toc-fold-indent, 24px) minmax(0, 1fr) 32px;
+  align-items: start;
+  padding: 0;
+}
+.nav-item:has(> .toc-section-toggle, > a.toc-structured-section)[hidden] {
+  display: none !important;
+}
+.nav-item.lvl-1 {
+  --toc-fold-indent: 24px;
+}
+.nav-item.lvl-2 {
+  --toc-fold-indent: 32px;
+}
+.nav-item.lvl-3 {
+  --toc-fold-indent: 40px;
+}
+.nav-item.lvl-4 {
+  --toc-fold-indent: 48px;
+}
+.nav-item.lvl-5 {
+  --toc-fold-indent: 56px;
+}
+.nav-item.lvl-6 {
+  --toc-fold-indent: 64px;
+}
+:is(.pane, .reader-outline-surface) .nav-item:has(> .toc-section-toggle, > a.toc-structured-section) > a {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 6px 2px !important;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: var(--text-secondary);
+  min-width: 0;
+}
+:is(.pane, .reader-outline-surface) .nav-item > a.toc-structured-section {
+  display: block;
+  font: 13px/1.55 var(--reader-sans);
+}
+:is(.pane, .reader-outline-surface) .toc-structured-section > .toc-section-number {
+  display: inline-block;
+  flex: none;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+:is(.pane, .reader-outline-surface) .toc-section-main {
+  display: block;
+  min-width: 0;
+}
+:is(.pane, .reader-outline-surface) .toc-section-topic {
+  display: block;
+  line-height: 1.55;
+  font-weight: 500;
+  color: inherit;
+}
+:is(.pane, .reader-outline-surface) .toc-section-symbols {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 6px;
+  margin-top: 3px;
+  font-size: 11px;
+}
+:is(.pane, .reader-outline-surface) .toc-section-symbols .symbol-role-label {
+  font-size: 11px;
+  color: var(--reader-label-color, var(--reader-label-primary));
+  border: 0;
+  padding: 0;
+}
+:is(.pane, .reader-outline-surface) .toc-section-symbols code {
+  max-width: 100%;
+  font-size: 11px;
+  color: var(--reader-label-color, var(--reader-label-primary));
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+.toc-section-toggle {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  justify-content: end;
+  padding-right: 8px;
+  margin-top: 4px;
+  min-height: 24px;
+}
+.toc-section-toggle::before {
+  content: none;
+}
+:is(.pane, .reader-outline-surface) .nav-item:has(> a:is(:hover, :focus-visible)) {
+  background: var(--bg-secondary);
+}
+:is(.pane, .reader-outline-surface) .nav-item:has(> a:is(.active, [aria-current="page"])) {
+  --reader-label-primary: var(--reader-current, var(--accent));
+  background: var(--accent-soft);
+  box-shadow: inset 2px 0 var(--accent);
+}
+:is(.pane, .reader-outline-surface) .nav-item:has(> a:is(.active, [aria-current="page"])) > a {
+  color: var(--reader-current, var(--accent));
+}
+:is(.pane, .reader-outline-surface) .nav-item:has(> a:is(.active, [aria-current="page"])) .toc-section-topic {
+  font-weight: 600;
+}
+.toc-details {
+  grid-column: 2 / -1;
+  font: 12px/1.6 var(--reader-sans);
+  padding: 4px 8px 10px 2px;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-light);
+}
+.toc-details[hidden] {
+  display: none;
+}
+:is(.pane, .reader-outline-surface)
+  .toc-details
+  :is(.toc-section-summary, .toc-section-files, .toc-section-lines) {
+  display: block;
+  margin-top: 5px;
+}
+:is(.pane, .reader-outline-surface) .toc-details code:is(.toc-section-file, .toc-section-symbol) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+:is(.toc-source-locations, .toc-section-files, .toc-section-lines) > .symbol-role-label {
+  display: none;
+}
+.reader-info-preview {
+  position: fixed;
+  z-index: calc(var(--layer-popover) + 1);
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(480px, calc(100dvh - 80px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 12px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 0;
+  box-shadow: var(--reader-popover-shadow);
+  color: var(--text);
+  font: 13px/1.65 var(--reader-sans);
+}
+.reader-info-preview::before {
+  content: "";
+  position: fixed;
+  left: var(--reader-preview-bridge-left);
+  top: var(--reader-preview-bridge-top);
+  width: var(--reader-preview-bridge-width);
+  height: var(--reader-preview-bridge-height);
+}
+.reader-info-preview[hidden] {
+  display: none;
+}
+.reader-info-preview .toc-details {
+  display: block;
+  border: 0;
+  padding: 0;
+}
+.reader-info-preview code {
+  font: 12px/1.65 var(--reader-mono);
+  color: var(--text);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.reader-info-preview .toc-section-symbols code {
+  color: var(--reader-label-color, var(--reader-label-primary));
+}
+.reader-info-preview .toc-section-file {
+  color: var(--reader-label-file);
+}
+.reader-info-preview .toc-section-symbols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-block: 8px;
+}
+.reader-info-preview .toc-section-summary {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+}
+.reader-section-info {
+  display: inline-flex;
+  min-height: 28px;
+  padding: 3px 7px;
+  margin: 4px 0;
+  border: 1px solid var(--border-light);
+  border-radius: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  font: 12px/1.5 var(--reader-sans);
+  cursor: pointer;
+}
+.reader-section-info:hover,
+.reader-section-info[aria-expanded="true"] {
+  color: var(--link);
+  background: var(--bg-secondary);
+}
+
+/* A deliberate details request reveals identifiers even when their permanent
+   labels are disabled. It never changes the global visibility preference. */
+:is(.pane, .reader-outline-surface) .toc-details .toc-section-symbols {
+  flex-wrap: wrap;
+}
+:is(.pane, .reader-outline-surface) .toc-details .toc-section-symbols > code {
+  flex: 0 1 auto;
+}
+
+.reader-symbol-action {
+  border: 1px solid var(--border-light);
+  border-radius: 0;
+  padding: 3px 6px;
+  min-height: 28px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 12px/1.5 var(--reader-sans);
+  cursor: pointer;
+}
+.reader-symbol-action:hover {
+  background: var(--bg-secondary);
+  color: var(--link);
+}
+[data-reader-find-symbol] {
+  display: none;
+}
+html[data-reader-global-search="available"] [data-reader-find-symbol] {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Explorer geometry and states follow VS Code's tree/list primitives.
+ * References: vscode src/vs/base/browser/ui/tree/media/tree.css,
+ * workbench/browser/parts/views/media/views.css; Dark/Light Modern palettes.
+ * Tutorial identities remain pink; source icons/links blue; related icons purple. */
+#pane-left {
+  --explorer-background: #f8f8f8;
+  --explorer-foreground: #3b3b3b;
+  --explorer-hover: #f2f2f2;
+  --explorer-selection: #e8e8e8;
+  --explorer-border: #e5e5e5;
+  --explorer-guide: #d6d6d6;
+
+  background: var(--reader-outline-background);
+  border: 0;
+  border-right: 1px solid var(--explorer-border);
+  font: 13px/22px var(--reader-sans);
+}
+html[data-theme="dark"] #pane-left {
+  --explorer-background: #181818;
+  --explorer-foreground: #cccccc;
+  --explorer-hover: #2a2d2e;
+  --explorer-selection: #37373d;
+  --explorer-border: #2b2b2b;
+  --explorer-guide: #585858;
+}
+:is(#pane-left, .ctx-outline) .pane-title-toc {
+  min-height: 32px;
+  padding: 4px 8px;
+  gap: 8px;
+  background: var(--reader-outline-background);
+  border-bottom: 1px solid var(--border-light);
+  flex-wrap: wrap;
+}
+:is(#pane-left, .ctx-outline) .pane-title-toc::before {
+  content: none;
+}
+#pane-left .pane-title-toc:not(:has(> :not([hidden]))) {
+  display: none;
+}
+#pane-left .pane-search-launcher span {
+  display: inline;
+}
+#pane-left .pane-search-morph[data-search-state="closed"] {
+  width: 100%;
+  flex: 1 1 100%;
+}
+#pane-left .pane-search-toggle {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px 0 30px;
+  border: 1px solid var(--explorer-border);
+  background: var(--bg-secondary);
+  justify-content: flex-start;
+}
+#pane-left .pane-search-morph[data-search-state="open"] {
+  flex: 1 1 100%;
+  width: 100%;
+}
+#pane-left .toc-depth-control {
+  flex: 1 1 100%;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+#pane-left .toc-depth-control[hidden] {
+  display: none;
+}
+#pane-left .toc-depth-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+#pane-left #toc-depth-value {
+  font: 12px/22px var(--reader-sans);
+}
+.reader-sidebar-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+#pane-left .reader-sidebar-body > nav {
+  --bg-surface: var(--reader-outline-background);
+  --bg-secondary: var(--reader-outline-hover);
+  background: var(--reader-outline-background);
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  position: relative;
+  padding: 0;
+}
+.reader-explorer {
+  --bg-surface: var(--explorer-background);
+  --bg-secondary: var(--explorer-hover);
+  background: var(--explorer-background);
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+  position: relative;
+}
+.reader-tree-spacer {
+  position: relative;
+  min-width: 100%;
+}
+.reader-tree-row {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  border: 0;
+  border-radius: 0;
+}
+.reader-tree-row:hover {
+  background: var(--explorer-hover);
+}
+.reader-tree-row[aria-selected="true"] {
+  background: var(--explorer-selection);
+}
+.reader-tree-label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  text-align: start;
+  text-decoration: none;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--explorer-foreground);
+  font:
+    13px/22px -apple-system,
+    BlinkMacSystemFont,
+    "Segoe WPC",
+    "Segoe UI",
+    system-ui,
+    Ubuntu,
+    "Droid Sans",
+    sans-serif;
+  height: 22px;
+  padding: 0 4px 0 0;
+  cursor: pointer;
+}
+.reader-tree-guides {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+.reader-tree-guides > svg {
+  display: block;
+  overflow: hidden;
+}
+.reader-tree-guides > svg > path {
+  fill: none;
+  stroke: var(--reader-outline-guide);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.reader-tree-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  line-height: 22px;
+}
+.reader-tree-arrow {
+  margin-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--explorer-foreground);
+  transform-origin: center;
+  transition: transform var(--reader-feedback, 140ms);
+}
+.reader-tree-arrow svg {
+  width: 16px;
+  height: 16px;
+}
+.reader-tree-row[aria-expanded="false"] .reader-tree-arrow {
+  transform: rotate(-90deg);
+}
+.reader-tree-row[aria-expanded="true"] .reader-tree-arrow {
+  transform: none;
+}
+.reader-tree-icon {
+  width: 16px;
+  height: 22px;
+  margin-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--link);
+}
+.reader-tree-section .reader-tree-label {
+  padding-inline-start: 44px;
+}
+.reader-tree-row[aria-selected="true"] .reader-tree-text {
+  color: var(--explorer-foreground);
+}
+.reader-open-source {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  margin-inline-end: 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--explorer-foreground);
+  cursor: pointer;
+  opacity: 0;
+}
+.reader-open-source svg {
+  width: 16px;
+  height: 16px;
+}
+.reader-tree-row:hover .reader-open-source,
+.reader-tree-row:focus-within .reader-open-source {
+  opacity: 1;
+}
+.reader-open-source:hover {
+  background: var(--explorer-selection);
+}
+.reader-open-source:disabled {
+  display: none;
+}
+#pane-left .reader-tree-row:focus-within:not([aria-selected="true"]) {
+  background: var(--explorer-hover);
+}
+#pane-left .reader-tree-label:focus-visible {
+  outline: 0;
+}
+/* The inactive surface keeps its scroll geometry and logical outline window. */
+#pane-left [data-reader-sidebar] > :is(nav, .reader-explorer, .sidebar-bookmarks) {
+  position: absolute;
+  inset: 0;
+}
+.reader-sidebar-body > :is(nav, .reader-explorer)[inert] {
+  visibility: hidden;
+}
+#pane-left .toc-depth-control[inert] {
+  visibility: hidden;
+}
+#pane-left[data-bookmarks-open] > .pane-head-group,
+#pane-left[data-bookmarks-open] .reader-sidebar-body > :is(nav, .reader-explorer) {
+  display: none;
+}
+.reader-explorer-edge {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  transition: background-color var(--reader-feedback);
+}
+.reader-explorer-edge:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--accent);
+}
+#pane-left.collapsed .reader-explorer-edge {
+  visibility: hidden;
+}
+.app > .reader-explorer-edge[data-reader-panel-trigger] {
+  position: fixed;
+  inset: auto auto 0 0;
+  inline-size: var(--reader-panel-trigger-width, 24px);
+  z-index: var(--layer-chrome-restore);
+  background: transparent;
+  cursor: pointer;
+}
+.app > .reader-explorer-edge[data-reader-panel-trigger]::before {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  content: "";
+  pointer-events: none;
+}
+:where(html[data-reader-touch]) {
+  .reader-explorer-edge {
+    height: 12px;
+  }
+}
+.reader-sidebar-body > [hidden] {
+  display: none !important;
+}
+/* The sequential tutorial outline keeps its own multiline reading design. */
+:is(#pane-left, .reader-outline-surface) .nav-item > a.toc-structured-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  row-gap: 2px;
+}
+:is(#pane-left, .reader-outline-surface) .toc-structured-section > .toc-section-number {
+  display: block;
+  grid-column: 1;
+  white-space: nowrap;
+  color: var(--outline-number-color, var(--reader-current, var(--accent)));
+  font: var(--outline-number-weight, 650) var(--outline-number-size, 14px)/1.4 var(--reader-mono);
+}
+:is(#pane-left, .reader-outline-surface) .toc-structured-section > .toc-section-main {
+  grid-column: 1;
+}
+:is(#pane-left, .reader-outline-surface) .nav-item.lvl-1 {
+  --outline-number-size: 19px;
+  --outline-number-weight: 750;
+  --outline-number-color: var(--reader-current, var(--accent));
+}
+:is(#pane-left, .reader-outline-surface) .nav-item.lvl-2 {
+  --outline-number-size: 17px;
+  --outline-number-weight: 700;
+  --outline-number-color: var(--text-heading);
+}
+:is(#pane-left, .reader-outline-surface) .nav-item.lvl-3 {
+  --outline-number-size: 15px;
+  --outline-number-weight: 650;
+  --outline-number-color: var(--reader-source);
+}
+:is(#pane-left, .reader-outline-surface) .nav-item:is(.lvl-4, .lvl-5, .lvl-6) {
+  --outline-number-size: 14px;
+  --outline-number-weight: 600;
+  --outline-number-color: var(--reader-related);
+}
+.reader-tree-empty {
+  margin: 8px 12px;
+  color: var(--text-secondary);
+  font: 12px/1.6 var(--reader-sans);
+}
+.reader-sidebar-empty {
+  position: relative;
+  z-index: 1;
+  margin: 16px 12px;
+  padding: 12px;
+  border: 1px solid var(--border-light);
+  background: var(--reader-outline-background);
+  color: var(--text-secondary);
+  font: 13px/1.7 var(--reader-sans);
+}
+:where(html[data-reader-touch]) {
+  .reader-open-source {
+    opacity: 1;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-tree-guides {
+    transition: none;
+  }
+}
+
+.reader-workspace-tabs {
+  position: fixed;
+  right: 6px;
+  z-index: var(--layer-workspace-tabs);
+  display: flex;
+  height: 34px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+}
+.reader-workspace-tabs[hidden] {
+  display: none;
+}
+.reader-workspace-tab {
+  display: flex;
+  flex: none;
+  min-width: 70px;
+  max-width: 280px;
+  border-inline-end: 1px solid var(--border-light);
+  border-top: 2px solid transparent;
+}
+.reader-workspace-tab[data-active="true"] {
+  border-top-color: var(--accent);
+  background: var(--bg-secondary);
+}
+.reader-workspace-tab button {
+  border: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 12px/22px var(--reader-mono, monospace);
+}
+.reader-workspace-tab[data-active="true"] button {
+  color: var(--text);
+}
+.reader-workspace-tab button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.reader-workspace-tab .reader-tab-close {
+  flex: none;
+  padding: 4px 8px;
+}
+/* CLI 终端标签：门户整页装在工作区里，几何与源码工作区一致（inset 由 source-tabs 写）。 */
+.reader-terminal-shell {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-source-reader);
+  display: flex;
+  background: var(--bg, #0d0f11);
+}
+.reader-terminal-shell[hidden] {
+  display: none;
+}
+.reader-terminal-shell iframe {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+html[data-reader-main="terminal"] {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+html[data-reader-main="terminal"] :is(.airi-source-reader, .airi-monaco-overlays) {
+  visibility: hidden;
+}
+html[data-reader-main="terminal"] #cv-overlay {
+  display: none !important;
+}
+html[data-reader-main="terminal"] .tb-crumb {
+  display: none;
+}
+#btn-cli[aria-pressed="true"] {
+  color: var(--accent);
+}
+/* The source workspace owns Monaco's map. Sidebar hover must not paint
+   the document/outline map over the editor's minimap slot. */
+html:is([data-reader-main="source"], [data-reader-main="terminal"]) #reading-map {
+  display: none !important;
+}
+html:is([data-reader-main="source"], [data-reader-main="terminal"]) .content {
+  pointer-events: none;
+}
+
+html:is([data-reader-main="source"], [data-reader-main="terminal"]) [data-scroll-region="document"] {
+  display: none !important;
+}
+
+/* Search keeps a stable title/summary row; complete evidence stays in its preview. */
+.pane.left[data-reader-search] :is(.toc-section-symbols, .toc-row-files, .toc-symbol-match),
+.pane.left[data-reader-search] .toc-inherited-locations,
+.pane.left[data-reader-search] .toc-details {
+  display: none !important;
+}
+
+/* Compact fields obey the same preferences in outlines and source-tree projections. */
+:is(#pane-left, .reader-outline-surface) .toc-row-summary {
+  display: block;
+  font: 12px/1.6 var(--reader-sans);
+  color: var(--text-secondary);
+  margin-top: 3px;
+}
+:is(#pane-left, .reader-outline-surface) .toc-section-files.toc-row-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  margin-top: 3px;
+}
+:is(#pane-left, .reader-outline-surface) .toc-section-files.toc-row-files code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: 11px/1.5 var(--reader-mono);
+  color: var(--reader-label-file);
+}
+#pane-left.toc-summary-hidden .toc-section-summary,
+#pane-left.toc-files-hidden
+  :is(.toc-section-files, .toc-section-lines, .toc-source-locations, [data-symbol-role="source"]),
+[data-toc-sources-omitted]
+  :is(.toc-section-files, .toc-section-lines, .toc-source-locations, [data-symbol-role="source"]),
+#pane-left.toc-primary-symbols-hidden [data-symbol-role="primary"],
+#pane-left:not(.toc-secondary-symbols-visible) [data-symbol-role="secondary"],
+#pane-left .nav-item.lvl-1 :is(.toc-section-files, .toc-section-lines, .toc-source-locations),
+:is(#pane-left, .reader-outline-surface) .nav-item.has-inherited-locations > a .toc-row-files {
+  display: none;
+}
+/* The separator belongs to the inline fields and follows their visibility. */
+:is(
+    #pane-left:not(.toc-summary-hidden) .toc-section-main:has(> .toc-row-summary),
+    #pane-left:not([data-reader-search], .toc-primary-symbols-hidden)
+      .toc-section-main:has(> [data-symbol-role="primary"]),
+    #pane-left.toc-secondary-symbols-visible:not([data-reader-search])
+      .toc-section-main:has(> .toc-row-secondary),
+    #pane-left:not([data-reader-search], .toc-files-hidden)
+      .nav-item:not(.lvl-1, [data-toc-sources-omitted])
+      .toc-section-main:has(> :is(.toc-row-files, .toc-inherited-locations))
+  )
+  > .toc-section-topic {
+  margin-block-end: 4px;
+  padding-block-end: 4px;
+  border-bottom: 1px solid var(--border-light);
+}
+/* Explorer rows retain their measured height; evidence never joins their flex layout. */
+.reader-tree-row > .toc-details {
+  display: none !important;
+}
+
+:is(#pane-left, .reader-outline-surface) .nav-item:has(> .toc-section-toggle, > a.toc-structured-section) {
+  grid-template-columns: var(--toc-fold-indent, 24px) minmax(0, 1fr);
+}
+.nav-item > .reader-info-button {
+  display: none;
+}
+:is(#pane-left, .reader-outline-surface) .nav-item > a.toc-structured-section {
+  font-size: 14px;
+}
+:is(#pane-left, .reader-outline-surface) .toc-section-symbols code {
+  font-size: 12px;
+}
+.reader-tree-icon[hidden] {
+  display: none;
+}
+.reader-tree-folder[aria-level="1"] .reader-tree-text {
+  font-weight: 600;
+}
+/* A continuous rail and its fold junctions share the outline's window geometry. */
+.reader-outline-track {
+  position: absolute;
+  inset-inline-start: var(--reader-outline-inline-start, 0px);
+  width: 76px;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 0;
+}
+.reader-outline-track path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Rail: 2px solid, >=3:1 against the pane in both themes; S-curves share the width. */
+.reader-outline-track-base {
+  stroke: var(--reader-outline-guide);
+  stroke-width: 2;
+}
+.reader-outline-track-active {
+  stroke: var(--accent);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--accent) 55%, transparent));
+  transition: opacity var(--reader-feedback, 140ms);
+}
+.reader-outline-surface .nav-item {
+  z-index: 1;
+}
+.reader-outline-surface .toc-section-toggle {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  min-width: 24px;
+  min-height: 34px;
+  background: transparent;
+  justify-content: flex-end;
+  outline: 0;
+}
+.reader-outline-surface .toc-section-toggle i {
+  display: none;
+}
+/* Knots: a ring of rail thickness sits in a gap cut from the rail; the glyph rotates inside. */
+.reader-outline-fold-node {
+  color: var(--reader-outline-guide);
+  transform-box: view-box;
+  transition:
+    transform var(--reader-feedback, 140ms) cubic-bezier(0.32, 0.72, 0, 1),
+    color var(--reader-feedback, 140ms);
+}
+.reader-outline-fold-ring {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 2;
+  transition: fill var(--reader-feedback, 140ms);
+}
+.reader-outline-fold-glyph {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transform-box: view-box;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.reader-outline-fold-node:is(.is-ancestor, .is-active) {
+  color: var(--accent);
+}
+.reader-outline-fold-node.is-folded .reader-outline-fold-ring {
+  fill: color-mix(in srgb, currentColor 16%, transparent);
+}
+.reader-outline-fold-node.is-target {
+  color: var(--accent);
+  transform: scale(1.18);
+}
+/* A leaf folds only its own body: a small ring whose chevron appears when folded or targeted. */
+.reader-outline-fold-node.is-leaf .reader-outline-fold-glyph {
+  opacity: 0;
+  transition:
+    opacity var(--reader-feedback, 140ms),
+    transform 180ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.reader-outline-fold-node.is-leaf:is(.is-target, .is-folded) .reader-outline-fold-glyph {
+  opacity: 1;
+}
+.reader-outline-fold-node.is-leaf.is-target {
+  transform: scale(1.6);
+}
+.reader-outline-surface .toc-section-toggle:focus-visible {
+  outline: 1px solid var(--reader-focus);
+  outline-offset: -3px;
+}
+.reader-outline-surface [data-reader-leaf] > a.toc-structured-section {
+  grid-template-columns: minmax(0, 1fr);
+}
+.reader-outline-surface [data-reader-leaf] .toc-section-main {
+  grid-column: 1;
+}
+.reader-outline-surface
+  :is(.toc-section-topic, .toc-section-summary, .toc-section-file, .toc-section-symbol) {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+.toc-section-symbols > .symbol-role-label {
+  display: none;
+}
+.toc-detail-number {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--text-heading);
+  font-weight: 600;
+}
+:where(html[data-reader-touch]) {
+  .reader-outline-surface .toc-section-toggle {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-outline-track-active,
+  .reader-outline-fold-node,
+  .reader-outline-fold-glyph {
+    transition: none;
+  }
+  .reader-outline-fold-node:is(.is-target, .is-leaf.is-target) {
+    transform: none;
+  }
+}
+
+/* Metadata stays visibly separate even in compact directory rows. */
+:is(#pane-left, .reader-outline-surface) .toc-section-symbols > code,
+.reader-info-preview .toc-section-symbols > code {
+  padding: 1px 4px;
+  border: 1px solid color-mix(in srgb, var(--reader-label-color, var(--reader-related)) 18%, transparent);
+  border-radius: 0;
+  background: color-mix(
+    in srgb,
+    var(--reader-label-color, var(--reader-related)) 6%,
+    var(--reader-outline-background)
+  );
+}
+.reader-outline-surface .nav-item:has(> a:is(.active, [aria-current="page"])) {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  box-shadow: none;
+}
+.reader-outline-surface .nav-item:has(> a:is(:hover, :focus-visible)) {
+  background: color-mix(in srgb, var(--reader-outline-hover) 65%, transparent);
+}
+/* The hover tint darkens the row; the pink number keeps 4.5:1 with current-position ink. */
+:is(#pane-left, .reader-outline-surface) .nav-item:has(> a:is(:hover, :focus-visible)) .toc-section-number {
+  color: var(--reader-current, var(--accent));
+}
+
+:where(html[data-reader-touch]) {
+  .reader-tree-label {
+    height: 44px;
+  }
+}
+
+/* Explanation titles are reading entries, not fixed-height resource names. */
+.reader-tree-section {
+  align-items: flex-start;
+}
+.reader-tree-section .reader-tree-label {
+  height: auto;
+  min-height: 22px;
+  align-items: flex-start;
+  white-space: normal;
+}
+.reader-tree-section .reader-tree-text {
+  display: block;
+  line-height: 1.55;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  padding-block: 2px;
+}
+.reader-tree-text .toc-section-number {
+  display: block;
+  color: var(--reader-current, var(--accent));
+  margin-inline-end: 0;
+  font: 650 14px/1.45 var(--reader-mono);
+  white-space: nowrap;
+}
+.reader-tree-text .toc-section-topic {
+  color: var(--explorer-foreground);
+}
+
+.reader-outline-surface .toc-section-toggle {
+  min-width: 32px;
+}
+/* Local explanation branches remain legible even when search omits siblings. */
+.reader-tree-section {
+  padding-block: 4px;
+}
+.reader-info-preview {
+  inset: auto;
+  margin: 0;
+}
+.reader-info-preview .toc-section-files,
+.reader-info-preview .toc-section-lines {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.reader-info-preview .toc-section-line {
+  color: color-mix(in srgb, var(--reader-label-line) 82%, var(--text-heading));
+}
+[data-reader-guide-floating] {
+  inset: auto;
+  margin: 0;
+}
+
+.reader-info-preview code.toc-section-symbol,
+:is(.pane, .reader-outline-surface) .toc-details code.toc-section-symbol {
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+:is(.toc-section-main, .reader-tree-text) > .toc-symbol-match[hidden] {
+  display: none;
+}

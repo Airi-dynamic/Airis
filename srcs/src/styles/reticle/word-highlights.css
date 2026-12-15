@@ -1,0 +1,390 @@
+:root {
+  --cv-word-ink: 39%;
+  --cv-word-ink-soft: 27%;
+  --rt-spectrum-lightness-cap: 0.685;
+  --cv-pos-noun: #70dee8;
+  --cv-pos-verb: #ffb673;
+  --cv-pos-auxiliary: #e9c1a0;
+  --cv-pos-adjective: #9cde77;
+  --cv-pos-adverb: #c7a3fb;
+  --cv-pos-pronoun: #f3a0c9;
+  --cv-pos-determiner: #a5d59a;
+  --cv-pos-conjunction: #83b5ff;
+  --cv-pos-adposition: #fa9697;
+  --cv-pos-numeral: #e9d772;
+  --cv-pos-classifier: #82d7b2;
+  --cv-pos-particle: #b9c6d0;
+
+  /* Marks share one baseline. Line patterns and the chart palette identify the class. */
+  --cv-pos-mark-noun: solid 1.35px;
+  --cv-pos-mark-verb: dashed 1.35px;
+  --cv-pos-mark-auxiliary: dashed 1px;
+  --cv-pos-mark-adjective: wavy 1px;
+  --cv-pos-mark-adverb: wavy 1.2px;
+  --cv-pos-mark-pronoun: solid 1px;
+  --cv-pos-mark-determiner: dotted 1.2px;
+  --cv-pos-mark-conjunction: dotted 1.1px;
+  --cv-pos-mark-adposition: dotted 1.3px;
+  --cv-pos-mark-numeral: double 1px;
+  --cv-pos-mark-classifier: double 0.85px;
+  --cv-pos-mark-particle: dotted 0.9px;
+}
+
+html[data-theme="light"] {
+  --cv-word-ink: 32%;
+  --cv-word-ink-soft: 21%;
+  --rt-spectrum-lightness-cap: 0.495;
+  --cv-pos-noun: #0a7192;
+  --cv-pos-verb: #9d4214;
+  --cv-pos-auxiliary: #75562f;
+  --cv-pos-adjective: #456a1b;
+  --cv-pos-adverb: #753c9c;
+  --cv-pos-pronoun: #95386b;
+  --cv-pos-determiner: #396b36;
+  --cv-pos-conjunction: #2c5ba4;
+  --cv-pos-adposition: #a6393b;
+  --cv-pos-numeral: #77610b;
+  --cv-pos-classifier: #1f7153;
+  --cv-pos-particle: #5b6475;
+}
+
+/* A scan includes inline code and other nested text in the same target.
+ * Unrelated nodes should not resolve one highlight style per palette entry. */
+:where([data-cv-word-source], [data-cv-word-source] *) {
+  /* Alternate tint strength while stepping through the color band. */
+  &::highlight(airi-cv-word-tone-0) {
+    background-color: color-mix(in srgb, #5779e4 var(--cv-word-ink), transparent);
+  }
+  &::highlight(airi-cv-word-tone-1) {
+    background-color: color-mix(in srgb, #489edc var(--cv-word-ink-soft), transparent);
+  }
+  &::highlight(airi-cv-word-tone-2) {
+    background-color: color-mix(in srgb, #3ab7bd var(--cv-word-ink), transparent);
+  }
+  &::highlight(airi-cv-word-tone-3) {
+    background-color: color-mix(in srgb, #4eb790 var(--cv-word-ink-soft), transparent);
+  }
+  &::highlight(airi-cv-word-tone-4) {
+    background-color: color-mix(in srgb, #8cb861 var(--cv-word-ink), transparent);
+  }
+  &::highlight(airi-cv-word-tone-5) {
+    background-color: color-mix(in srgb, #bcb85b var(--cv-word-ink-soft), transparent);
+  }
+  &::highlight(airi-cv-word-tone-6) {
+    background-color: color-mix(in srgb, #e4b05a var(--cv-word-ink), transparent);
+  }
+  &::highlight(airi-cv-word-tone-7) {
+    background-color: color-mix(in srgb, #e58d65 var(--cv-word-ink-soft), transparent);
+  }
+  &::highlight(airi-cv-word-tone-8) {
+    background-color: color-mix(in srgb, #d97572 var(--cv-word-ink), transparent);
+  }
+  &::highlight(airi-cv-word-tone-9) {
+    background-color: color-mix(in srgb, #bd7197 var(--cv-word-ink-soft), transparent);
+  }
+  &::highlight(airi-cv-word-tone-10) {
+    background-color: color-mix(in srgb, #a476be var(--cv-word-ink), transparent);
+  }
+  &::highlight(airi-cv-word-tone-11) {
+    background-color: color-mix(in srgb, #7b79dd var(--cv-word-ink-soft), transparent);
+  }
+
+  &::highlight(airi-cv-word-leading) {
+    background-color: color-mix(in srgb, #b4ecff 40%, transparent);
+  }
+
+  &::highlight(airi-cv-pos-noun) {
+    text-decoration: underline var(--cv-pos-mark-noun) var(--cv-pos-noun);
+  }
+  &::highlight(airi-cv-pos-verb) {
+    text-decoration: underline var(--cv-pos-mark-verb) var(--cv-pos-verb);
+  }
+  &::highlight(airi-cv-pos-auxiliary) {
+    text-decoration: underline var(--cv-pos-mark-auxiliary) var(--cv-pos-auxiliary);
+  }
+  &::highlight(airi-cv-pos-adjective) {
+    text-decoration: underline var(--cv-pos-mark-adjective) var(--cv-pos-adjective);
+  }
+  &::highlight(airi-cv-pos-adverb) {
+    text-decoration: underline var(--cv-pos-mark-adverb) var(--cv-pos-adverb);
+  }
+  &::highlight(airi-cv-pos-pronoun) {
+    text-decoration: underline var(--cv-pos-mark-pronoun) var(--cv-pos-pronoun);
+  }
+  &::highlight(airi-cv-pos-determiner) {
+    text-decoration: underline var(--cv-pos-mark-determiner) var(--cv-pos-determiner);
+  }
+  &::highlight(airi-cv-pos-conjunction) {
+    text-decoration: underline var(--cv-pos-mark-conjunction) var(--cv-pos-conjunction);
+  }
+  &::highlight(airi-cv-pos-adposition) {
+    text-decoration: underline var(--cv-pos-mark-adposition) var(--cv-pos-adposition);
+  }
+  &::highlight(airi-cv-pos-numeral) {
+    text-decoration: underline var(--cv-pos-mark-numeral) var(--cv-pos-numeral);
+  }
+  &::highlight(airi-cv-pos-classifier) {
+    text-decoration: underline var(--cv-pos-mark-classifier) var(--cv-pos-classifier);
+  }
+  &::highlight(airi-cv-pos-particle) {
+    text-decoration: underline var(--cv-pos-mark-particle) var(--cv-pos-particle);
+  }
+}
+
+.reticle .rt-token-status {
+  position: absolute;
+  color: var(--cv-accent);
+  font: 10px/12px var(--reader-mono);
+}
+
+.reticle .rt-token-status[data-muted] {
+  text-shadow: 0 1px 2px var(--reader-chrome);
+}
+
+.reticle:is(
+    [data-token-scan="running"],
+    [data-token-scan="analyzing"],
+    [data-token-scan="pairing"],
+    [data-pos-scanning]
+  )
+  .rt-token-status:not([data-muted]) {
+  text-shadow: 0 0 6px color-mix(in srgb, var(--cv-accent) 72%, transparent);
+}
+
+.rt-token-status[hidden],
+.rt-token-status[data-unplaced],
+.rt-token-spectrum[hidden] {
+  display: none;
+}
+
+.rt-token-spectrum {
+  position: absolute;
+  pointer-events: none;
+}
+
+.rt-spectrum-bands,
+.rt-spectrum-labels {
+  display: grid;
+  grid-template-columns: var(--rt-spectrum-columns);
+}
+
+.rt-spectrum-bands {
+  align-items: end;
+  height: calc(100% - var(--rt-spectrum-key-height, 11px));
+  overflow: hidden;
+  opacity: var(--rt-spectrum-bands-opacity, 1);
+}
+
+.rt-spectrum-labels {
+  height: var(--rt-spectrum-key-height, 11px);
+  align-items: center;
+  opacity: var(--rt-spectrum-labels-opacity, 1);
+}
+
+.rt-spectrum-key {
+  --rt-spectrum-key-size: 9px;
+
+  justify-self: center;
+  color: var(--cv-pos-color);
+  font: var(--rt-spectrum-key-size)/9px var(--reader-mono, monospace);
+  white-space: nowrap;
+}
+
+.rt-token-spectrum[data-narrow-labels] .rt-spectrum-key {
+  font-size: 8px;
+}
+
+.rt-token-spectrum[data-mode="subdued"] .rt-spectrum-key {
+  text-shadow: 0 1px 2px var(--reader-chrome);
+}
+
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="noun"] {
+  --cv-pos-color: var(--cv-pos-noun);
+  --rt-spectrum-hue-low: 162;
+  --rt-spectrum-hue-high: 273;
+  --rt-spectrum-peak-chroma: 0.245;
+}
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="verb"] {
+  --cv-pos-color: var(--cv-pos-verb);
+  --rt-spectrum-hue-low: 24;
+  --rt-spectrum-hue-high: 94;
+}
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="auxiliary"] {
+  --cv-pos-color: var(--cv-pos-auxiliary);
+  --rt-spectrum-hue-low: 39;
+  --rt-spectrum-hue-high: 98;
+  --rt-spectrum-peak-chroma: 0.15;
+}
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="adjective"] {
+  --cv-pos-color: var(--cv-pos-adjective);
+  --rt-spectrum-hue-low: 102;
+  --rt-spectrum-hue-high: 165;
+}
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="adverb"] {
+  --cv-pos-color: var(--cv-pos-adverb);
+  --rt-spectrum-hue-low: 267;
+  --rt-spectrum-hue-high: 332;
+}
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="pronoun"] {
+  --cv-pos-color: var(--cv-pos-pronoun);
+  --rt-spectrum-hue-low: 315;
+  --rt-spectrum-hue-high: 376;
+}
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="determiner"] {
+  --cv-pos-color: var(--cv-pos-determiner);
+  --rt-spectrum-hue-low: 111;
+  --rt-spectrum-hue-high: 172;
+}
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="conjunction"] {
+  --cv-pos-color: var(--cv-pos-conjunction);
+  --rt-spectrum-hue-low: 216;
+  --rt-spectrum-hue-high: 287;
+}
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="adposition"] {
+  --cv-pos-color: var(--cv-pos-adposition);
+  --rt-spectrum-hue-low: 350;
+  --rt-spectrum-hue-high: 415;
+}
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="numeral"] {
+  --cv-pos-color: var(--cv-pos-numeral);
+  --rt-spectrum-hue-low: 66;
+  --rt-spectrum-hue-high: 119;
+}
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="classifier"] {
+  --cv-pos-color: var(--cv-pos-classifier);
+  --rt-spectrum-hue-low: 140;
+  --rt-spectrum-hue-high: 203;
+}
+:is(.rt-spectrum-key, .rt-spectrum-bar, .rt-word-links)[data-word-class="particle"] {
+  --cv-pos-color: var(--cv-pos-particle);
+  --rt-spectrum-hue-low: 193;
+  --rt-spectrum-hue-high: 280;
+  --rt-spectrum-peak-chroma: 0.115;
+}
+
+.rt-spectrum-bar {
+  display: grid;
+  grid-template-columns: repeat(var(--rt-spectrum-cells-per-row), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rt-spectrum-rows), minmax(0, 1fr));
+  height: 100%;
+  transform: scaleY(-1);
+}
+
+@property --rt-spectrum-scan-hue {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+.rt-spectrum-cell {
+  --rt-spectrum-lightness: min(l, var(--rt-spectrum-lightness-cap));
+  --rt-spectrum-chroma: calc(
+    var(--rt-spectrum-peak-chroma, 0.225) * (0.8 + var(--rt-spectrum-frequency) * 0.2)
+  );
+  --rt-spectrum-hue: calc(
+    var(--rt-spectrum-hue-low) + (var(--rt-spectrum-hue-high) - var(--rt-spectrum-hue-low)) *
+      var(--rt-spectrum-tone) + var(--rt-spectrum-scan-hue, 0)
+  );
+  --rt-spectrum-hue-start: clamp(
+    var(--rt-spectrum-hue-low),
+    var(--rt-spectrum-hue) - 4,
+    var(--rt-spectrum-hue-high)
+  );
+  --rt-spectrum-hue-end: clamp(
+    var(--rt-spectrum-hue-low),
+    var(--rt-spectrum-hue) + 4,
+    var(--rt-spectrum-hue-high)
+  );
+  background-color: var(--cv-pos-color);
+  background-image: linear-gradient(
+    to right in oklch,
+    oklch(
+      from var(--cv-pos-color) var(--rt-spectrum-lightness) var(--rt-spectrum-chroma)
+        var(--rt-spectrum-hue-start)
+    ),
+    oklch(
+      from var(--cv-pos-color) var(--rt-spectrum-lightness) var(--rt-spectrum-chroma)
+        var(--rt-spectrum-hue-end)
+    )
+  );
+  animation: rt-spectrum-reveal-cell 200ms ease-out;
+}
+
+.rt-spectrum-cell:last-child {
+  border-end-end-radius: 1.5px;
+}
+
+.rt-spectrum-cell[data-current] {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cv-pos-color) 60%, white);
+}
+
+@keyframes rt-spectrum-reveal-cell {
+  from {
+    --rt-spectrum-scan-hue: -12;
+  }
+  to {
+    --rt-spectrum-scan-hue: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-spectrum-cell {
+    animation: none;
+  }
+}
+
+.rt-word-links {
+  position: absolute;
+  inset: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Word-to-cell and delimiter-to-arc leaders share the CV pen. */
+.rt-word-links path,
+.rt-pair-links path {
+  fill: none;
+  stroke: var(--cv-pos-color, currentColor);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.rt-word-links .rt-word-leaders path,
+.rt-pair-links .rt-pair-leaders {
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+  opacity: 0.88;
+  filter: drop-shadow(0 0 1px color-mix(in srgb, var(--cv-pos-color, currentColor) 58%, transparent));
+}
+
+.rt-word-links .rt-word-marks path,
+.rt-pair-links .rt-pair-ticks {
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--cv-pos-color, currentColor) 65%, transparent));
+}
+
+.reticle .rt-callout .rt-token-leader {
+  opacity: calc(0.38 * var(--rt-token-rail-opacity, 1));
+}
+
+.reticle .rt-callout .rt-token-progress {
+  opacity: var(--rt-token-rail-opacity, 1);
+  stroke-dasharray: var(--cv-token-progress, 0) 2;
+  stroke-linecap: butt;
+}
+
+.reticle:is(
+    [data-token-scan="running"],
+    [data-token-scan="analyzing"],
+    [data-token-scan="pairing"],
+    [data-pos-scanning]
+  )
+  .rt-callout
+  .rt-token-progress {
+  stroke-width: 1.75;
+  filter: drop-shadow(0 0 2px color-mix(in srgb, var(--cv-accent) 65%, transparent));
+}

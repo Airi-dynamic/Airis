@@ -1,0 +1,43 @@
+# 【正文范围】任务列表与条目内段落
+
+任务列表的勾选状态由文档作者给出。复选框保持禁用，阅读时仍可选择文字、进入嵌套项并复制完整正文。
+
+~~~section 1
+number: 1
+key: tasks-flat
+primary_symbol: none
+topic: 原生任务列表
+summary: 读取完成与未完成状态、嵌套任务和长列表中的条目。
+~~~
+
+- [ ] TaskReading_Open，尚未完成的任务。
+- [x] TaskReading_Done，作者已经完成的任务。
+- [ ] TaskReading_Parent，含有嵌套任务。
+  - [x] TaskReading_ChildDone，已完成的子任务。
+  - [ ] TaskReading_ChildOpen，尚未完成的子任务。
+<!-- TASK_ROWS -->
+
+~~~section 1
+number: 2
+key: tasks-paragraphs
+primary_symbol: none
+topic: 一个任务中的多段正文
+summary: 保留从第七项开始的编号；首段复选框不会被移动到后面的段落。
+~~~
+
+7. [ ] TaskParagraphReading_Head，编号为七的任务的第一段。
+
+   第一段之后仍属于同一个任务；复选框只属于首段。
+<!-- TASK_PARAGRAPHS -->
+
+8. [x] TaskParagraphReading_Next，完成的下一个任务。
+
+~~~section 1
+number: 3
+key: tasks-after
+primary_symbol: none
+topic: 任务之后
+summary: 任务列表之后的正文继续使用相同的导航、选择和复制操作。
+~~~
+
+TaskReading_End，任务列表之后的正文。

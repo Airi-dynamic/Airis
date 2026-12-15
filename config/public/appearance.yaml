@@ -1,0 +1,57 @@
+cv:
+  accent: "#FB7299"
+  arrowPx: 8
+  callout:
+    elbowPx: 18
+    minLengthPx: 70
+    offsetPx: 14
+    safeInsetPx: 4
+  calloutOpacity: 0.95
+  keyline: "#25292D"
+  paddingPx: 3
+  ruler:
+    majorPx: 50
+    maxTicks: 24
+    minorPx: 10
+  search:
+    cycles: 3
+    fadeMs: 150
+    holdMs: 450
+    inset: 8
+    minHeight: 64
+    minWidth: 128
+    padX: 24
+    padY: 18
+    periodMs: 500
+  strokePx: 1.5
+dark:
+  failure: "#F58087"
+  inlineCode: "#F1A779"
+  link: "#82D1EE"
+  operation: "#FB7299"
+  overview: "#B79BD8"
+  source: "#FF6F9D"
+  structure: "#DB82B7"
+  success: "#6AC48B"
+  warning: "#EAC06A"
+light:
+  failure: "#B72F41"
+  inlineCode: "#995020"
+  link: "#06698D"
+  operation: "#A93667"
+  overview: "#65508F"
+  source: "#B12D63"
+  structure: "#843B72"
+  success: "#226E3F"
+  warning: "#835900"
+motion:
+  confirmMs: 240
+  enterMs: 180
+  exitMs: 150
+  feedbackMs: 140
+  travelPx: 3
+surface:
+  headingMinorPercent: 5
+  headingPrimaryPercent: 10
+  headingSecondaryPercent: 7
+  semanticPercent: 8

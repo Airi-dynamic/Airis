@@ -1,0 +1,32 @@
+diff --git a/clang-tools-extra/clangd/index/dex/Dex.cpp b/clang-tools-extra/clangd/index/dex/Dex.cpp
+index 8f504fb..d281335 100644
+--- a/clang-tools-extra/clangd/index/dex/Dex.cpp
++++ b/clang-tools-extra/clangd/index/dex/Dex.cpp
+@@ -132,7 +132,13 @@ void Dex::buildIndex() {
+ 
+   // Symbols are sorted by symbol qualities so that items in the posting lists
+   // are stored in the descending order of symbol quality.
+-  llvm::sort(ScoredSymbols, std::greater<std::pair<float, const Symbol *>>());
++  // Equal quality must not rank by an allocation address. This order also
++  // determines the candidates considered by the bounded posting iterator.
++  llvm::sort(ScoredSymbols, [](const auto &LHS, const auto &RHS) {
++    if (LHS.first != RHS.first)
++      return LHS.first > RHS.first;
++    return LHS.second->ID < RHS.second->ID;
++  });
+ 
+   // SymbolQuality was empty up until now.
+   SymbolQuality.resize(Symbols.size());
+@@ -260,8 +266,10 @@ bool Dex::fuzzyFind(const FuzzyFindRequest &Req,
+   using IDAndScore = std::pair<DocID, float>;
+   std::vector<IDAndScore> IDAndScores = consume(*Root);
+ 
+-  auto Compare = [](const IDAndScore &LHS, const IDAndScore &RHS) {
+-    return LHS.second > RHS.second;
++  auto Compare = [this](const IDAndScore &LHS, const IDAndScore &RHS) {
++    if (LHS.second != RHS.second)
++      return LHS.second > RHS.second;
++    return Symbols[LHS.first]->ID < Symbols[RHS.first]->ID;
+   };
+   TopN<IDAndScore, decltype(Compare)> Top(
+       Req.Limit ? *Req.Limit : std::numeric_limits<size_t>::max(), Compare);

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "title": "DSL 检查 · Diagram 原生交互",
+  "prepare": "dsl-resources",
+  "retainedOutput": ".cache/site/playground/dsl/native-diagrams/source-html",
+  "sources": ["srcs/playground/dsl/graph-range/interaction.md"],
+  "sourceDocuments": {
+    "srcs/playground/dsl/graph-range/interaction.md": "docs/playground/dsl/native/02-【图形范围检查】跨组关系与焦点.md"
+  }
+}

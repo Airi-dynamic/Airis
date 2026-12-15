@@ -1,0 +1,7 @@
+kind: local
+path: srcs/playground/examples/rust-reader
+include:
+  - "src/**/*.rs"
+  - "Cargo.toml"
+  - "Cargo.lock"
+exclude: []

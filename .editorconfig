@@ -1,0 +1,28 @@
+# 编辑器与各语言格式化器的共同基线，具体排版通过 make format 统一。
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.py]
+indent_size = 4
+
+[Makefile]
+indent_style = tab
+
+[*.mk]
+indent_style = tab
+
+[*.{awk,go}]
+indent_style = tab
+
+# 正文与技能文档是内容不是源码：行尾两个空格是硬换行，且正文会被按原文比对，
+# 不能被编辑器顺手裁掉或补上。
+[*.md]
+trim_trailing_whitespace = false
+insert_final_newline = unset

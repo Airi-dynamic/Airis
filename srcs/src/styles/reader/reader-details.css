@@ -1,0 +1,171 @@
+/* Shared DSL detail presentation: one owner, independent of graph layouts. */
+.dsl-detail-description {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.dsl-detail-data {
+  display: none !important;
+}
+.dsl-detail-popover {
+  box-sizing: border-box;
+  position: fixed;
+  z-index: var(--layer-detail-popover);
+  display: grid;
+  gap: 7px;
+  width: max-content;
+  min-width: min(210px, calc(100vw - 24px));
+  max-width: min(430px, calc(100vw - 24px));
+  max-height: min(440px, calc(100vh - 24px));
+  padding: 9px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid color-mix(in srgb, var(--link) 48%, var(--border));
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--bg-code) 96%, var(--link));
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--shadow) 88%, transparent);
+  font-family: var(--reader-sans);
+  font-size: var(--dsl-support-size);
+  line-height: 1.55;
+  animation: dsl-detail-in var(--motion-enter, 180ms) ease both;
+}
+.dsl-detail-popover[hidden] {
+  display: none;
+}
+.dsl-detail-popover .dsl-detail-row {
+  --reader-align-role: row;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 8px;
+  align-items: start;
+}
+.dsl-detail-popover .dsl-detail-row + .dsl-detail-row {
+  padding-top: 7px;
+  border-top: 1px solid var(--border-light);
+}
+.dsl-detail-popover b {
+  color: var(--accent);
+  font-size: var(--dsl-control-size);
+}
+.dsl-detail-popover code {
+  min-width: 0;
+  color: var(--text-heading);
+  font-size: inherit;
+  overflow-wrap: anywhere;
+}
+.dsl-detail-popover .dsl-detail-row > span {
+  grid-column: 2;
+  color: var(--text-secondary);
+}
+.dsl-detail-popover .dsl-detail-row > [data-dsl-text-role="comment"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--code-comment, #6a9955);
+}
+.dsl-detail-popover .dsl-detail-value::before {
+  content: "// ";
+  font-family: var(--reader-mono);
+  opacity: 0.6;
+}
+.dsl-detail-demo {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-secondary);
+}
+.dsl-detail-popover[data-touch="true"] {
+  border-radius: 0;
+}
+
+.dsl-detail-pin {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--reader-source);
+  font: 12px/1.4 var(--reader-sans);
+  cursor: default;
+  opacity: 0.78;
+  transition:
+    color var(--motion-feedback, 140ms) ease,
+    opacity var(--motion-feedback, 140ms) ease;
+}
+.dsl-detail-pin > svg {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+.dsl-detail-pin:hover,
+.dsl-detail-pin:focus-visible {
+  opacity: 1;
+  color: var(--reader-source);
+  background: color-mix(in srgb, var(--reader-source) 6%, transparent);
+}
+.dsl-detail-pin:focus-visible {
+  outline: 1px solid var(--reader-focus);
+  outline-offset: 1px;
+}
+.dsl-detail-popover {
+  background: var(--reader-floating);
+  border-radius: 0;
+}
+.dsl-detail-popover [data-dsl-detail-kind] > b {
+  display: inline;
+  font: 500 12px/1.5 var(--reader-sans);
+}
+.dsl-detail-popover [data-dsl-detail-kind="source"] > b {
+  color: var(--reader-source);
+}
+.dsl-detail-popover [data-dsl-detail-kind="source"] > b::before {
+  content: none;
+}
+:where(html[data-reader-touch]) {
+  .dsl-detail-pin {
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dsl-detail-pin {
+    transition: none;
+  }
+}
+
+.dsl-detail-popover .dsl-source-location {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25em 0.65em;
+  min-width: 0;
+  max-width: 100%;
+}
+.dsl-detail-popover .dsl-source-file {
+  min-width: 0;
+  max-width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--reader-source);
+  font: inherit;
+  font-family: var(--reader-mono);
+  overflow-wrap: anywhere;
+}
+.dsl-detail-popover .dsl-source-lines {
+  flex: 0 0 auto;
+  color: var(--code-comment, #6a9955);
+  font: inherit;
+  font-family: var(--reader-mono);
+  white-space: nowrap;
+}

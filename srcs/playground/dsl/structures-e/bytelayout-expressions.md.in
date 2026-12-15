@@ -1,0 +1,14 @@
+# 【结构范围】符号表达式的深度与长度
+
+符号偏移与长度保持原文，不在文档构建时求值。括号与函数调用的深度、运算项数量不应受到 JavaScript 调用栈的限制。
+
+~~~bytelayout 小表达式的运算与调用
+mode bytes
+field 0 max(header_bytes,2)*(-payload_bytes+4) ByteExpressionReading_Small => 保留函数、括号与一元符号
+field max(header_bytes,2)*(-payload_bytes+4) 4 ByteExpressionReading_Tail => 后续字段
+total max(header_bytes,2)*(-payload_bytes+4)+4 byte
+~~~
+
+<!-- BYTE_EXPRESSIONS -->
+
+ByteExpressionReading_End，表达式之后仍可搜索、复制与继续阅读。

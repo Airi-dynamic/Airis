@@ -1,0 +1,7 @@
+version: 1
+description: 统一 DSL 检查的原生交互资源；无外部业务源码摘抄。
+symbols: optional
+search:
+  includeInSite: false
+mode: local
+minimap: false

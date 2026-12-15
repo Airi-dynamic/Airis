@@ -1,0 +1,181 @@
+/* Labels share the reader palette; syntax token foregrounds remain independent. */
+:root {
+  --reader-label-primary: var(--accent);
+  --reader-label-secondary: var(--reader-related);
+  --reader-label-file: var(--reader-source);
+  --reader-label-line: #267f45;
+}
+html[data-theme="dark"] {
+  --reader-label-line: #89b86b;
+}
+[data-symbol-role="primary"] {
+  --reader-label-color: var(--reader-label-primary);
+}
+[data-symbol-role="secondary"] {
+  --reader-label-color: var(--reader-label-secondary);
+}
+.reader-metadata-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.reader-metadata-label--primary {
+  --reader-metadata-color: var(--reader-label-primary);
+}
+.reader-metadata-label--secondary {
+  --reader-metadata-color: var(--reader-label-secondary);
+}
+.reader-metadata-label--file {
+  --reader-metadata-color: var(--reader-label-file);
+}
+.reader-metadata-label > .reader-metadata-glyph {
+  display: block;
+  width: calc(28px * var(--font-scale, 1));
+  height: calc(28px * var(--font-scale, 1));
+  color: var(--reader-metadata-color);
+}
+.reader-metadata-label > .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.context-host .ctx-source {
+  column-gap: 12px;
+  row-gap: 8px;
+}
+.context-host .ctx-symbol {
+  min-width: 0;
+  max-width: 100%;
+}
+.context-host .ctx-symbol-related {
+  min-width: 0;
+  max-width: 100%;
+}
+.dsl-detail-popover [data-dsl-detail-kind="source"] > code {
+  color: var(--reader-label-file);
+}
+/* Preserve lexical colours, but let long names and paths use every
+   line in their field. Never change wrapping inside an actual code editor. */
+@container (max-width: 35em) {
+  :is(.section-metadata, .ctx-source, .section-title-line)
+    :is(.section-symbols, .section-files, .ctx-path, .ctx-symbol-name, .section-topic)
+    :is(.code-sem, .code-sem-part) {
+    display: inline;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container reader-column (max-width: 32em) {
+  .context-host .ctx-source {
+    padding-inline: 12px var(--reader-panel-inset, 10px);
+    gap: 6px;
+  }
+  .context-host :is(.ctx-locations, .ctx-location) {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .context-host .ctx-source :is(code.ctx-path, code.ctx-symbol-name) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+.context-host .ctx-symbols {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+.context-host .ctx-source-label {
+  justify-self: start;
+  color: var(--reader-label-file);
+  border-color: color-mix(in srgb, var(--reader-label-file) 40%, var(--border));
+  background: color-mix(in srgb, var(--reader-label-file) 8%, var(--bg-code));
+}
+
+/* Directory identities wrap; precise text remains visible and selectable. */
+.pane .toc-section-symbols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pane .toc-section-symbols > code {
+  flex: 0 1 auto;
+}
+.pane code:is(.toc-section-symbol, .toc-section-file) {
+  display: block;
+  min-width: 0;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+}
+
+/* Prefer identity boundaries over filling a line with all but its last letter.
+   Only a single segment wider than the whole column needs an emergency split. */
+.symbol-group,
+.symbol-part {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  vertical-align: baseline;
+}
+
+/* Identity fields keep their semantic role even when the inline highlighter adds tokens. */
+
+.context-host .ctx-source code.ctx-path {
+  color: var(--reader-source);
+}
+
+/* Pink identities vary toward the reader's violet family. Keep lightness and
+   distinct lexical hues without rotating type names into unrelated orange. */
+[data-symbol-role] {
+  --code-sem-function: var(--reader-label-color);
+  --code-sem-type: oklch(from var(--reader-label-color) l calc(c * 0.9) calc(h - 30));
+  --code-sem-namespace: oklch(from var(--reader-label-color) l c calc(h - 55));
+  --code-sem-keyword: oklch(from var(--reader-label-color) l calc(c * 1.05) calc(h - 42));
+  --code-sem-constant: var(--code-sem-type);
+  --code-sem-property: oklch(from var(--reader-label-color) l calc(c * 0.8) calc(h - 12));
+  --code-sem-symbol: var(--reader-label-color);
+  --code-sem-string: var(--code-sem-type);
+  --code-sem-number: var(--code-sem-property);
+  --code-sem-operator: color-mix(in oklch, var(--reader-label-color) 35%, var(--text-secondary));
+}
+[data-symbol-role] .code-sem-namespace {
+  color: var(--code-sem-namespace);
+}
+/* Unclassified syntax wrappers inherit the identity family. Recognized
+   lexical roles keep their deliberate hue variation within that family. */
+[data-symbol-role] :where(span:not([class*="code-sem-"])) {
+  color: inherit !important;
+}
+[data-symbol-role] .code-sem-operator {
+  font-weight: 400;
+}
+
+/* Related identities keep lexical cues within violet rather than borrowing
+   the primary identity's broader pink-to-blue rotation. */
+[data-symbol-role="secondary"] {
+  --code-sem-function: var(--reader-label-secondary);
+  --code-sem-type: oklch(from var(--reader-label-secondary) l calc(c * 0.9) calc(h - 8));
+  --code-sem-namespace: oklch(from var(--reader-label-secondary) calc(l + 0.025) c calc(h + 8));
+  --code-sem-keyword: oklch(from var(--reader-label-secondary) l calc(c * 1.05) calc(h + 14));
+  --code-sem-property: oklch(from var(--reader-label-secondary) l calc(c * 0.8) calc(h - 12));
+  --code-sem-constant: var(--code-sem-type);
+  --code-sem-string: var(--code-sem-type);
+  --code-sem-number: var(--code-sem-property);
+  --code-sem-symbol: var(--reader-label-secondary);
+  --code-sem-operator: oklch(from var(--reader-label-secondary) l calc(c * 0.45) h);
+}

@@ -1,0 +1,23 @@
+# 【图形范围检查】密集象限与原始坐标
+
+在散布点和重合点之间切换，查看外置标签、原始坐标说明、聚簇计数、图内滚动与字号变化。材料中的编号只用于辨认各条原文。
+
+~~~section 1
+number: 1
+key: graph-quadrant-dense
+primary_symbol: none
+topic: 散布点与重合点的完整阅读
+summary: 保留所有点及说明，用实际图内操作检查标签放置和聚簇。
+~~~
+
+~~~quadrant 散布点的标签与簇
+x-axis: 横向坐标 · 0 → 1
+y-axis: 纵向坐标 · 0 → 1
+$GRID_ITEMS
+~~~
+
+~~~quadrant 同一坐标上的独立记录
+x-axis: 横向坐标 · 0 → 1
+y-axis: 纵向坐标 · 0 → 1
+$DENSE_ITEMS
+~~~

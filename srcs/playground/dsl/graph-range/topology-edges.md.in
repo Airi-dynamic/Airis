@@ -1,0 +1,4 @@
+input_{{group}} -> execute_{{group}}: 区域 {{group}} 的请求上下文
+execute_{{group}} => output_{{group}}: 区域 {{group}} 的执行结果
+output_{{group}} -> input_{{next}}: 交给区域 {{next}}
+output_{{group}} --> input_{{previous}}: 回送到区域 {{previous}}

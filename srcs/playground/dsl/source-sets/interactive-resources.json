@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "title": "DSL 检查 · 原生交互资源",
+  "prepare": "dsl-resources",
+  "retainedOutput": ".cache/site/playground/dsl/interactive-resources/source-html",
+  "resourceDirectories": {
+    "srcs/playground/dsl/graph-range": "docs/playground/dsl/native"
+  },
+  "sources": [
+    "srcs/playground/dsl/catalog.md",
+    "srcs/playground/dsl/inline-app-instances.md",
+    "srcs/playground/dsl/review.md",
+    "srcs/playground/dsl/graph-range/interaction.md",
+    "srcs/playground/dsl/graph-range/chain-interaction.md",
+    "srcs/playground/dsl/graph-range/gantt-interaction.md",
+    "srcs/playground/dsl/reader-models.md"
+  ],
+  "sourceDocuments": {
+    "srcs/playground/dsl/catalog.md": "docs/playground/dsl/native/00-【DSL资源】原生图块与演示.md",
+    "srcs/playground/dsl/inline-app-instances.md": "docs/playground/dsl/native/01-【DSL资源】独立应用实例.md",
+    "srcs/playground/dsl/review.md": "docs/playground/dsl/review/00-【DSL资源】变更阅读与独立源码.md",
+    "srcs/playground/dsl/graph-range/interaction.md": "docs/playground/dsl/native/02-【图形范围检查】跨组关系与焦点.md",
+    "srcs/playground/dsl/graph-range/chain-interaction.md": "docs/playground/dsl/native/03-【图形范围检查】长链的原生分行.md",
+    "srcs/playground/dsl/graph-range/gantt-interaction.md": "docs/playground/dsl/native/04-【图形范围检查】甘特图时间窗口与采样.md",
+    "srcs/playground/dsl/reader-models.md": "docs/playground/dsl/native/05-【DSL资源】状态、结构与数据检查.md"
+  }
+}

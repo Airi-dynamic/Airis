@@ -1,0 +1,13 @@
+audits:
+  coverage:
+    externalSourcePrefixes: [".external/"]
+site:
+  portal:
+    brand: Airis
+    repository: https://github.com/Airi-dynamic/Airis
+  assets:
+    logo: logo.png
+    mascot: mascot.webp
+s3:
+  endpoint: http://127.0.0.1:9000
+  bucket: example-docs

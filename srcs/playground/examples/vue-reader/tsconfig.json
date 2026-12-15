@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": [],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "vue": ["vendor/vue/vue.d.ts"],
+      "@vue/runtime-dom": ["vendor/vue/runtime-dom.d.ts"],
+      "@vue/runtime-core": ["vendor/vue/runtime-core.d.ts"],
+      "@vue/reactivity": ["vendor/vue/reactivity.d.ts"],
+      "@vue/shared": ["vendor/vue/shared.d.ts"],
+      "@vue/compiler-dom": ["vendor/vue/compiler-dom.d.ts"],
+      "@vue/compiler-core": ["vendor/vue/compiler-core.d.ts"],
+      "@babel/types": ["vendor/babel/types.d.ts"],
+      "@babel/parser": ["vendor/babel/parser.d.ts"],
+      "csstype": ["vendor/csstype/index.d.ts"]
+    }
+  },
+  "include": ["App.vue"]
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{BLOG_TITLE}}</title>
+    <style>
+      :root {
+        color-scheme: dark light;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+      }
+      main {
+        box-sizing: border-box;
+        max-width: 32rem;
+        margin: 12vh auto;
+        padding: 1.25rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1.5rem;
+      }
+      nav a {
+        padding-block: 0.5rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>{{BLOG_TITLE}}</h1>
+      <nav aria-label="博客入口">{{BLOG_LINKS}}</nav>
+    </main>
+    <script>
+      for (const link of document.querySelectorAll("nav a")) {
+        const target = new URL(link.href);
+        target.search = location.search;
+        target.hash = location.hash;
+        link.href = target.href;
+      }
+    </script>
+  </body>
+</html>

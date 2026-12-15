@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "language": "scss",
+  "syntaxVersion": "Dart Sass 1.93.2 / PostCSS SCSS 4.0.9 historical subset",
+  "guides": {
+    "variable": {"titleZh": "Sass 变量与覆盖顺序", "bodyZh": "以 `$` 开头的声明在 Sass 编译阶段保存值，而不是浏览器运行时的 CSS 自定义属性。当前主题文件先给主色和字体路径赋值，再导入 Element UI 的主题；被导入文件中带 `!default` 的变量通常仅在尚未赋值时设默认值。最终样式受确切导入版本、作用域和编译器影响；历史依赖未锁定时不能把公开替代版本冒充原安装版本。", "sources": [{"title": "Sass Variables", "url": "https://sass-lang.com/documentation/variables/"}]},
+    "import": {"titleZh": "Sass 旧式 @import 与依赖闭包", "bodyZh": "`@import` 在编译时读取指定样式源，把变量、混入和规则纳入当前编译环境；它与浏览器下载 CSS 的 `@import` 不同。当前主题导入 Element UI 源码需要解析整个实际使用的导入闭包。历史只给出 `^2.8.2` 范围，公开 `v2.8.2` 只是经声明的替代输入；缺失文件、版本变化或编译失败都会阻止成功审计。", "sources": [{"title": "Sass @import", "url": "https://sass-lang.com/documentation/at-rules/import/"}]},
+    "nested": {"titleZh": "SCSS 嵌套选择器", "bodyZh": "SCSS 允许把子选择器写在父规则内部，编译器会组合上下文并产生普通 CSS 规则。`&` 可显式插入父选择器；嵌套结构只规定生成规则的关系，不证明浏览器页面存在某个固定 DOM 节点。索引保留原始源码位置，选择器对实际节点的匹配仍取决于页面结构、脚本和运行状态。", "sources": [{"title": "Sass Style Rules", "url": "https://sass-lang.com/documentation/style-rules/"}]},
+    "declaration": {"titleZh": "SCSS 属性声明与输出样式", "bodyZh": "SCSS 属性和值会在编译时经过变量替换、计算及导入处理，再成为浏览器可读的 CSS 声明。同一属性在不同规则中是否生效还取决于 CSS 层叠、媒体条件和 DOM 状态。本索引给出冻结源码中的声明位置及编译所需输入，不把最终屏幕颜色或布局误判为静态定义。", "sources": [{"title": "Sass Property Declarations", "url": "https://sass-lang.com/documentation/style-rules/declarations/"}]}
+  }
+}

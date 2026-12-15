@@ -1,0 +1,64 @@
+# 【正文范围】列表的编号与连续阅读
+
+以下列表检查原生 Markdown 的编号、缩进、行内标签、宽行换行与复制文本。条目仍属于同一篇连续文档。
+
+~~~section 1
+number: 1
+key: list-seven
+primary_symbol: none
+topic: 从第七项开始
+summary: 检查同一篇文档中列表的编号、缩进、选择和连续阅读。
+~~~
+
+7. ListReading_Seven，先读取逻辑地址。地址字面量 id="ListReading_LexicalAlias" 与 data-id="ListReading_DataAlias" 保持原文。
+8. ListReading_Eight，准备 `ReadWindow()` 以及必要祖先。
+9. ListReading_Nine，提交原生内容，并继续阅读。
+10. ListReading_Ten，较长说明应当在同一条目内自然换行；字号改变以后，编号仍属于同一个逻辑条目，复制也应保留读者实际看到的文字。
+11. ListReading_Eleven，释放已经离开的资源。
+<!-- LIST_ROWS -->
+
+~~~section 1
+number: 2
+key: list-nested
+primary_symbol: none
+topic: 无序与嵌套
+summary: 检查同一篇文档中列表的编号、缩进、选择和连续阅读。
+~~~
+
+- 外层第一项，包含两个子项。
+  1. 内层编号第一项。
+  2. 内层编号第二项，包含 `NestedItem()`。
+<!-- NESTED_LIST_ROWS -->
+- 外层第二项。
+  - 内层无序第一项。
+  - 内层无序第二项。
+- 外层第三项。
+
+~~~section 1
+number: 3
+key: list-loose
+primary_symbol: none
+topic: 宽松列表
+summary: 检查同一篇文档中列表的编号、缩进、选择和连续阅读。
+~~~
+
+1. 第一项的第一段。
+
+   第一项的第二段，属于同一个条目；两个段落之间保留原生间距。
+<!-- LIST_PARAGRAPHS -->
+
+2. 第二项带有说明。
+
+   > 引用仍属于第二项，进入范围时需要保留所属项。
+
+3. 第三项恢复正常段落。
+
+~~~section 1
+number: 4
+key: list-after
+primary_symbol: none
+topic: 列表之后
+summary: 检查同一篇文档中列表的编号、缩进、选择和连续阅读。
+~~~
+
+ListReading_End，列表之后的正文可以继续选择、复制和导航。

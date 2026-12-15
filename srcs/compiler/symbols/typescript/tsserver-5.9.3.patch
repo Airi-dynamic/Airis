@@ -1,0 +1,205 @@
+--- a/typescript.js
++++ b/typescript.js
+@@ -172200,7 +172200,16 @@
+   }
+   return refs;
+ }
++// In a read-only tsserver project the import graph belongs to the checker
++// and its ordered input files. Publish only after a complete traversal.
++const importTables = new WeakMap();
+ function getDirectImportsMap(sourceFiles, checker, cancellationToken) {
++  let tables = importTables.get(checker);
++  if (!tables) importTables.set(checker, tables = new WeakMap());
++  if (tables.has(sourceFiles)) {
++    if (cancellationToken) cancellationToken.throwIfCancellationRequested();
++    return tables.get(sourceFiles);
++  }
+   const map2 = /* @__PURE__ */ new Map();
+   for (const sourceFile of sourceFiles) {
+     if (cancellationToken) cancellationToken.throwIfCancellationRequested();
+@@ -172216,6 +172225,7 @@
+       }
+     });
+   }
++  tables.set(sourceFiles, map2);
+   return map2;
+ }
+ function forEachPossibleImportOrExportStatement(sourceFileLike, action) {
+@@ -172578,7 +172588,19 @@
+   const checker = program.getTypeChecker();
+   return map(referenceEntries, (entry) => toImplementationLocation(entry, checker));
+ }
++// Each caller still starts at its own offset. The traversal below revisits
++// implementation nodes at node.pos, regardless of which path reached them.
++const implementationEdges = new WeakMap();
+ function getImplementationReferenceEntries(program, cancellationToken, sourceFiles, node, position) {
++  if (position !== node.pos || sourceFiles !== program.getSourceFiles())
++    return computeImplementationEdges(program, cancellationToken, sourceFiles, node, position);
++  let edges = implementationEdges.get(program);
++  if (!edges) implementationEdges.set(program, edges = new WeakMap());
++  cancellationToken.throwIfCancellationRequested();
++  if (!edges.has(node)) edges.set(node, computeImplementationEdges(program, cancellationToken, sourceFiles, node, position));
++  return edges.get(node);
++}
++function computeImplementationEdges(program, cancellationToken, sourceFiles, node, position) {
+   if (node.kind === 308 /* SourceFile */) {
+     return void 0;
+   }
+@@ -172597,7 +172619,12 @@
+ function findReferenceOrRenameEntries(program, cancellationToken, sourceFiles, node, position, options, convertEntry) {
+   return map(flattenEntries(Core.getReferencedSymbolsForNode(position, node, program, sourceFiles, cancellationToken, options)), (entry) => convertEntry(entry, node, program.getTypeChecker()));
+ }
+-function getReferenceEntriesForNode(position, node, program, sourceFiles, cancellationToken, options = {}, sourceFilesSet = new Set(sourceFiles.map((f) => f.fileName))) {
++const referenceFileSets = new WeakMap();
++function referenceFileSet(files) {
++  if (!referenceFileSets.has(files)) referenceFileSets.set(files, new Set(files.map((f) => f.fileName)));
++  return referenceFileSets.get(files);
++}
++function getReferenceEntriesForNode(position, node, program, sourceFiles, cancellationToken, options = {}, sourceFilesSet = referenceFileSet(sourceFiles)) {
+   return flattenEntries(Core.getReferencedSymbolsForNode(position, node, program, sourceFiles, cancellationToken, options, sourceFilesSet));
+ }
+ function flattenEntries(referenceSymbols) {
+@@ -172889,7 +172916,7 @@
+ }
+ var Core;
+ ((Core2) => {
+-  function getReferencedSymbolsForNode(position, node, program, sourceFiles, cancellationToken, options = {}, sourceFilesSet = new Set(sourceFiles.map((f) => f.fileName))) {
++  function getReferencedSymbolsForNode(position, node, program, sourceFiles, cancellationToken, options = {}, sourceFilesSet = referenceFileSet(sourceFiles)) {
+     var _a, _b;
+     node = getAdjustedNode2(node, options);
+     if (isSourceFile(node)) {
+@@ -173205,10 +173232,58 @@
+         void 0,
+         { allSearchSymbols: node ? populateSearchSymbolSet(symbol, node, checker, options.use === 2 /* Rename */, !!options.providePrefixAndSuffixTextForRename, !!options.implementations) : [symbol] }
+       );
+-      getReferencesInContainerOrFiles(symbol, state, search);
++      // Cache only the inner walk, after TS has computed the adjusted target,
++      // meaning, search symbols and possible receiver parents. Callers still
++      // project declaration flags and merge module results for this location.
++      // mergeReferences may append to the returned array.
++      if (options.use === 1 /* References */ && !options.findInStrings && !options.findInComments &&
++          sourceFilesSet === referenceFileSets.get(sourceFiles)) {
++        cancellationToken.throwIfCancellationRequested();
++        const entries = findSearches(symbol, state);
++        for (const e of entries) {
++          if (e.meaning === state.searchMeaning && e.special === state.specialSearchKind &&
++              e.implementation === options.implementations && e.text === search.text &&
++              arrayIsEqualTo(e.parents, search.parents) && arrayIsEqualTo(e.symbols, search.allSearchSymbols))
++            return e.entries.slice();
++        }
++        getReferencesInContainerOrFiles(symbol, state, search);
++        entries.push({ meaning: state.searchMeaning, special: state.specialSearchKind,
++          implementation: options.implementations, text: search.text, parents: search.parents,
++          symbols: search.allSearchSymbols, entries: result.slice() });
++      } else getReferencesInContainerOrFiles(symbol, state, search);
+     }
+     return result;
+   }
++  const completedSearches = new WeakMap();
++  function findSearches(symbol, state) {
++    let sources = completedSearches.get(state.checker);
++    if (!sources) completedSearches.set(state.checker, sources = new WeakMap());
++    let symbols = sources.get(state.sourceFiles);
++    if (!symbols) sources.set(state.sourceFiles, symbols = new WeakMap());
++    let entries = symbols.get(symbol);
++    if (!entries) symbols.set(symbol, entries = []);
++    return entries;
++  }
++  // Invert the native name tables exactly once, preserving source order
++  // and TypeScript's escaping of private names, literals and identifiers.
++  const filesByName = new WeakMap();
++  function matchingFiles(state, name) {
++    let table = filesByName.get(state.sourceFiles);
++    if (!table) {
++      table = new Map();
++      for (const file of state.sourceFiles) {
++        state.cancellationToken.throwIfCancellationRequested();
++        for (const [key, pos] of getNameTable(file)) {
++          if (pos === void 0) continue;
++          let files = table.get(key);
++          if (!files) table.set(key, files = []);
++          files.push(file);
++        }
++      }
++      filesByName.set(state.sourceFiles, table);
++    }
++    return table.get(name) || emptyArray;
++  }
+   function getReferencesInContainerOrFiles(symbol, state, search) {
+     const scope = getSymbolScope(symbol);
+     if (scope) {
+@@ -173221,9 +173296,9 @@
+         !(isSourceFile(scope) && !contains(state.sourceFiles, scope))
+       );
+     } else {
+-      for (const sourceFile of state.sourceFiles) {
++      for (const sourceFile of matchingFiles(state, search.escapedText)) {
+         state.cancellationToken.throwIfCancellationRequested();
+-        searchForName(sourceFile, search, state);
++        getReferencesInSourceFile(sourceFile, search, state);
+       }
+     }
+   }
+@@ -173612,26 +173687,56 @@
+     state.cancellationToken.throwIfCancellationRequested();
+     return getReferencesInContainer(sourceFile, sourceFile, search, state, addReferencesHere);
+   }
++  // Retain the native substring and boundary rules, including the initial
++  // container offset. Reuse only syntax here, never a symbol by spelling.
++  const positionsByContainer = new WeakMap();
++  const touchingByFile = new WeakMap();
++  function referencePositions(sourceFile, text, container) {
++    let table = positionsByContainer.get(container);
++    if (!table || table.source !== sourceFile || table.text !== sourceFile.text)
++      positionsByContainer.set(container, table = { source: sourceFile, text: sourceFile.text, names: new Map() });
++    if (!table.names.has(text)) {
++      // Cache only the syntax of this spelling in this immutable container.
++      // Meaning is a bitmask derived from the node and its syntax parents.
++      // Keep invalid hits for native string/comment searches. Resolution
++      // still goes through the current TypeChecker and search every time.
++      const facts = [];
++      for (const position of getPossibleSymbolReferencePositions(sourceFile, text, container)) {
++        const location = referenceNode(sourceFile, position);
++        const valid = isValidReferencePosition(location, text);
++        facts.push({ position, location, valid, meaning: valid ? getMeaningFromLocation(location) : 0 });
++      }
++      table.names.set(text, facts);
++    }
++    return table.names.get(text);
++  }
++  function referenceNode(sourceFile, position) {
++    let nodes = touchingByFile.get(sourceFile);
++    if (!nodes || nodes.text !== sourceFile.text)
++      touchingByFile.set(sourceFile, nodes = { text: sourceFile.text, byPosition: new Map() });
++    if (!nodes.byPosition.has(position)) nodes.byPosition.set(position, getTouchingPropertyName(sourceFile, position));
++    return nodes.byPosition.get(position);
++  }
+   function getReferencesInContainer(container, sourceFile, search, state, addReferencesHere) {
+     if (!state.markSearchedSymbols(sourceFile, search.allSearchSymbols)) {
+       return;
+     }
+-    for (const position of getPossibleSymbolReferencePositions(sourceFile, search.text, container)) {
+-      getReferencesAtLocation(sourceFile, position, search, state, addReferencesHere);
++    for (const fact of referencePositions(sourceFile, search.text, container)) {
++      if (fact.valid ? fact.meaning & state.searchMeaning : state.options.findInStrings || state.options.findInComments)
++        getReferencesAtLocation(sourceFile, fact, search, state, addReferencesHere);
+     }
+   }
+   function hasMatchingMeaning(referenceLocation, state) {
+     return !!(getMeaningFromLocation(referenceLocation) & state.searchMeaning);
+   }
+-  function getReferencesAtLocation(sourceFile, position, search, state, addReferencesHere) {
+-    const referenceLocation = getTouchingPropertyName(sourceFile, position);
+-    if (!isValidReferencePosition(referenceLocation, search.text)) {
++  function getReferencesAtLocation(sourceFile, fact, search, state, addReferencesHere) {
++    const { position, location: referenceLocation } = fact;
++    if (!fact.valid) {
+       if (!state.options.implementations && (state.options.findInStrings && isInString(sourceFile, position) || state.options.findInComments && isInNonReferenceComment(sourceFile, position))) {
+         state.addStringOrCommentReference(sourceFile.fileName, createTextSpan(position, search.text.length));
+       }
+       return;
+     }
+-    if (!hasMatchingMeaning(referenceLocation, state)) return;
+     let referenceSymbol = state.checker.getSymbolAtLocation(referenceLocation);
+     if (!referenceSymbol) {
+       return;

@@ -1,0 +1,32 @@
+--- a/src/cmd/asm/internal/asm/parse.go
++++ b/src/cmd/asm/internal/asm/parse.go
+@@ -7,7 +7,9 @@
+ package asm
+ 
+ import (
++	"encoding/json"
+ 	"fmt"
++	"path/filepath"
+ 	"io"
+ 	"log"
+ 	"os"
+@@ -323,6 +325,19 @@
+ 			p.start(operands[0])
+ 			if name, abi, ok := p.funcAddress(); ok {
+ 				fmt.Fprintf(w, "def %s %s\n", name, abi)
++				if os.Getenv("DOCS_ASM_FACTS") == "1" {
++					filename, err := filepath.Abs(p.lex.File())
++					if err != nil { p.errorf("cannot resolve native assembler origin: %v", err); return }
++					record := struct {
++						Symbol string `json:"symbol"`
++						ABI string `json:"abi"`
++						File string `json:"file"`
++						Line int `json:"line"`
++					}{name, abi.String(), filename, p.lineNum}
++					if err := json.NewEncoder(os.Stdout).Encode(record); err != nil {
++						p.errorf("cannot write native assembler facts: %v", err)
++					}
++				}
+ 			}
+ 		}
+ 		return

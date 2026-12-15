@@ -1,0 +1,351 @@
+/* Annotation overlay: brand pink is independent of all reader semantic colors. */
+html[data-appearance="instrument"] :is(.reticle, .reticle-links, .reticle-edge-indicator) {
+  --accent: var(--cv-accent);
+  --glow: transparent;
+}
+html[data-appearance="instrument"] :is(.reticle, .reticle-links, .reticle-edge-indicator) {
+  --cv-accent: #fb7299;
+}
+html[data-appearance="instrument"] .reticle {
+  text-shadow: none;
+}
+html[data-appearance="instrument"] .reticle .cv-motion-skin {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* The frame shares the annotation rectangle. Deforming only this skin leaves
+     the ruler, captions and corner links attached to different visible edges. */
+}
+html[data-appearance="instrument"] .reticle :is(.rt-frame, .rt-c, .rt-label, .rt-status, .rt-token-status) {
+  animation: none;
+  transition:
+    opacity var(--motion-feedback),
+    border-color var(--motion-feedback);
+}
+html[data-appearance="instrument"] .reticle .rt-frame::before {
+  content: none;
+  animation: none;
+}
+html[data-appearance="instrument"] .reticle :is(.rt-c, .rt-frame) {
+  border-width: var(--cv-stroke);
+  scale: 1;
+}
+html[data-appearance="instrument"] .reticle .rt-c {
+  opacity: 1;
+}
+html[data-appearance="instrument"] .reticle :is(.rt-label, .rt-status, .rt-token-status) {
+  font: 10px/12px var(--reader-mono);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cv-accent);
+  background: transparent;
+  opacity: 1;
+  padding: 0;
+  border: 0;
+  box-sizing: border-box;
+}
+/* A one-pixel glyph keyline keeps transparent annotation text legible over
+ * document ink without introducing a label card, glow or opaque rectangle. */
+html[data-appearance="instrument"] .reticle :is(.rt-label, .rt-status, .rt-token-status) {
+  text-shadow:
+    -1px 0 var(--bg-surface),
+    1px 0 var(--bg-surface),
+    0 -1px var(--bg-surface),
+    0 1px var(--bg-surface) !important;
+}
+html[data-appearance="instrument"] .reticle[data-cv-state="acquiring"] .rt-c {
+  animation: cv-acquire var(--motion-enter) ease-out both;
+}
+html[data-appearance="instrument"] .reticle[data-cv-state="acquiring"] :is(.rt-label, .rt-status) {
+  animation: cv-label-in var(--motion-enter) ease-out both;
+}
+html[data-appearance="instrument"] .reticle:is([data-cv-state="locked"], [data-cv-state="pinned"]) .rt-frame {
+  border-color: var(--cv-accent);
+  animation: none;
+  scale: 1;
+}
+html[data-appearance="instrument"]
+  .reticle:is([data-cv-state="locked"], [data-cv-state="pinned"])
+  :is(.rt-label, .rt-status, .rt-token-status) {
+  color: var(--cv-accent);
+  font-weight: 600;
+}
+html[data-appearance="instrument"] .reticle:is([data-cv-state="locked"], [data-cv-state="pinned"]) .rt-c {
+  animation: none;
+  scale: 1;
+}
+/* Keep open L corners; a border-style shorthand would recreate four tiny boxes. */
+html[data-appearance="instrument"] .reticle .rt-tl {
+  border-right: 0;
+  border-bottom: 0;
+}
+html[data-appearance="instrument"] .reticle .rt-tr {
+  border-left: 0;
+  border-bottom: 0;
+}
+html[data-appearance="instrument"] .reticle .rt-bl {
+  border-right: 0;
+  border-top: 0;
+}
+html[data-appearance="instrument"] .reticle .rt-br {
+  border-left: 0;
+  border-top: 0;
+}
+html[data-appearance="instrument"] .reticle.cv-entering {
+  animation: cv-visibility var(--motion-enter) ease-out both;
+}
+html[data-appearance="instrument"] .reticle.cv-exiting {
+  animation: cv-visibility var(--motion-exit) ease-in reverse both;
+}
+html[data-appearance="instrument"] .reticle.pointer-click .rt-c {
+  animation: cv-confirm var(--motion-confirm) ease-out both;
+}
+html[data-appearance="instrument"] .reticle.pointer-hold .rt-c,
+html[data-appearance="instrument"] .reticle.pointer-drag .rt-c {
+  border-width: 2px;
+}
+/* Finite action feedback changes ink only. Position and size, including motion
+ * between targets, belong to the shared JS rectangle and its corner links. */
+html[data-appearance="instrument"] .reticle[data-cv-behavior="follow"] .rt-c {
+  animation: cv-action-chase 280ms cubic-bezier(0.18, 0.9, 0.2, 1) both;
+}
+html[data-appearance="instrument"] .reticle[data-cv-behavior="brake"] .rt-frame {
+  animation: cv-action-brake 620ms cubic-bezier(0.16, 0.84, 0.25, 1) both;
+}
+html[data-appearance="instrument"] .reticle[data-cv-behavior="scroll"] .rt-frame {
+  animation: cv-action-scroll 420ms cubic-bezier(0.16, 0.84, 0.22, 1) both;
+}
+html[data-appearance="instrument"] .reticle[data-cv-behavior="select"] .rt-frame {
+  animation: cv-action-select 520ms cubic-bezier(0.2, 0.85, 0.2, 1) both;
+}
+html[data-appearance="instrument"] .reticle[data-cv-behavior="reacquire"] :is(.rt-frame, .rt-c) {
+  animation: cv-action-reacquire 480ms cubic-bezier(0.12, 0.9, 0.2, 1) both;
+}
+html[data-appearance="instrument"]
+  .reticle:is(.mode-auto-on, .mode-auto-off, .mode-sight)
+  :is(.rt-frame, .rt-c) {
+  animation: cv-action-mode 660ms cubic-bezier(0.16, 0.9, 0.2, 1) both;
+}
+html[data-appearance="instrument"] .reticle.pointer-hold :is(.rt-frame, .rt-c) {
+  animation: cv-action-hold 720ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+html[data-appearance="instrument"] .reticle.pointer-drag :is(.rt-frame, .rt-c) {
+  animation: cv-action-drag 440ms cubic-bezier(0.15, 0.85, 0.2, 1) both;
+}
+html[data-appearance="instrument"] .reticle.pointer-click .rt-frame {
+  animation: cv-action-click 520ms cubic-bezier(0.12, 0.9, 0.18, 1) both;
+}
+/* Lock ownership is geometrically monotonic and visually rigid. Stale finite
+ * feedback classes must never reintroduce a scale/elastic animation. */
+html[data-appearance="instrument"]
+  .reticle:is(.locked, .manual-lock, .persistent-lock)
+  :is(.rt-frame, .rt-c) {
+  animation: none !important;
+  scale: 1 !important;
+}
+html[data-appearance="instrument"]
+  .reticle:is([data-cv-state="idle"], [data-cv-state="offscreen"], [data-cv-state="disabled"])
+  .rt-frame {
+  border-color: transparent;
+}
+html[data-appearance="instrument"] .reticle-edge-indicator,
+html[data-appearance="instrument"] .reticle-edge-indicator::after {
+  background: var(--cv-accent);
+  box-shadow: none;
+}
+html[data-appearance="instrument"][data-theme="light"] .reticle .rt-c::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: inherit;
+  border-color: var(--cv-keyline);
+  border-width: 1px;
+}
+html[data-appearance="instrument"][data-theme="light"] .reticle.locked .rt-frame,
+html[data-appearance="instrument"][data-theme="light"] .reticle-edge-indicator {
+  outline: 1px solid var(--cv-keyline);
+  outline-offset: 1px;
+}
+@keyframes cv-acquire {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cv-confirm {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cv-visibility {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cv-label-in {
+  from {
+    opacity: 0;
+    translate: 0 2px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes cv-action-chase {
+  0% {
+    opacity: 0.5;
+  }
+  58% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes cv-action-brake {
+  0% {
+    opacity: 1;
+  }
+  24% {
+    opacity: 0.6;
+  }
+  52% {
+    opacity: 1;
+  }
+  74% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes cv-action-scroll {
+  0% {
+    opacity: 1;
+  }
+  28% {
+    opacity: 0.55;
+  }
+  62% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes cv-action-select {
+  0% {
+    outline: 0 solid transparent;
+    outline-offset: -4px;
+  }
+  35% {
+    outline: 2px solid var(--cv-accent);
+    outline-offset: 6px;
+  }
+  68% {
+    outline: 1px solid color-mix(in srgb, var(--cv-accent) 55%, transparent);
+    outline-offset: 2px;
+  }
+  100% {
+    outline: 0 solid transparent;
+    outline-offset: 0;
+  }
+}
+@keyframes cv-action-reacquire {
+  0% {
+    opacity: 0.18;
+    filter: brightness(1.8);
+  }
+  54% {
+    opacity: 1;
+    filter: brightness(1.35);
+  }
+  78% {
+    filter: brightness(1.1);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+}
+@keyframes cv-action-mode {
+  0% {
+    filter: none;
+  }
+  22% {
+    filter: brightness(1.8);
+  }
+  48% {
+    filter: brightness(1.35);
+  }
+  72% {
+    filter: brightness(1.1);
+  }
+  100% {
+    filter: none;
+  }
+}
+@keyframes cv-action-hold {
+  0% {
+    filter: none;
+  }
+  35% {
+    filter: brightness(1.7);
+  }
+  62% {
+    filter: brightness(1.25);
+  }
+  100% {
+    filter: none;
+  }
+}
+@keyframes cv-action-drag {
+  0% {
+    filter: brightness(1.65);
+  }
+  46% {
+    filter: brightness(1.35);
+  }
+  72% {
+    filter: brightness(1.1);
+  }
+  100% {
+    filter: none;
+  }
+}
+@keyframes cv-action-click {
+  0% {
+    opacity: 0.6;
+    filter: brightness(2);
+  }
+  42% {
+    opacity: 1;
+    filter: brightness(1.45);
+  }
+  70% {
+    filter: brightness(1.1);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-appearance="instrument"] .reticle,
+  html[data-appearance="instrument"] .reticle *,
+  html[data-appearance="instrument"] .reticle *::before,
+  html[data-appearance="instrument"] .reticle *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

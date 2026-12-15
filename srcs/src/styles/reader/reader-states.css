@@ -1,0 +1,115 @@
+/* Reading states: one contract for chapters, prose blocks and DSL blocks.
+ *
+ *            idle  hover  focus  current  landed  error
+ *   chapter   ·     ·      ·       ·        ·       –
+ *   prose     ·     –      –       –        ·       –
+ *   DSL       ·     ·      ·       ·        ·       ·
+ *
+ * reading-state.ts writes only data-reading=current|landed; hover, focus and
+ * error stay native. Entering a state uses --motion-enter, decaying out of
+ * landed uses --reading-decay; reduced motion zeroes both through --motion-*. */
+:root {
+  --reading-decay: calc(var(--motion-confirm, 240ms) * 2.5);
+}
+
+/* Chapter: the head is the surface. Current is a faint lasting tint, landed brightens it once. */
+.content .section-head {
+  transition: background-color var(--reading-decay) ease;
+}
+.content .section-head:hover {
+  --reader-frame-start-ink: color-mix(in srgb, var(--section-boundary) 70%, var(--border-light));
+}
+.content [data-reader-section][data-reading] > .section-head {
+  --section-wash-boost: 2%;
+}
+.content [data-reader-section][data-reading="landed"] > .section-head {
+  --section-wash-boost: 6%;
+  --reader-frame-start-ink: var(--section-boundary);
+  transition-duration: var(--motion-enter, 180ms);
+}
+/* A 2px accent strip just outside the body's start edge: painted, never laid out. */
+.content [data-reader-section] > .section-body {
+  box-shadow: -10px 0 0 -8px transparent;
+  transition: box-shadow var(--reading-decay) ease;
+}
+.content [data-reader-section][data-reading="landed"] > .section-body {
+  box-shadow: -10px 0 0 -8px color-mix(in srgb, var(--accent) 72%, transparent);
+  transition-duration: var(--motion-enter, 180ms);
+}
+.content [data-reader-section] > .section-body > p:first-of-type {
+  transition: color var(--reading-decay) ease;
+}
+.content [data-reader-section][data-reading="landed"] > .section-body > p:first-of-type {
+  color: var(--text-heading);
+  transition-duration: var(--motion-enter, 180ms);
+}
+
+/* Prose block: a search hit or deep link lights only the block it landed on. */
+.content .section-body > :is(p, ul, ol, blockquote) {
+  transition:
+    background-color var(--reading-decay) ease,
+    box-shadow var(--reading-decay) ease;
+}
+.content .section-body > [data-reading="landed"]:not(.custom-block, [data-reader-section]) {
+  background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: -10px 0 0 -8px var(--accent);
+  transition-duration: var(--motion-enter, 180ms);
+}
+
+/* DSL block: hover already lifts the frame; current and landed share its language, error replaces the accent. */
+.content .custom-block {
+  transition: box-shadow var(--motion-enter, 180ms) ease;
+}
+.content .custom-block:hover {
+  --reader-frame-ink: color-mix(in srgb, var(--text-heading) 45%, var(--instrument-line-strong));
+}
+.content .custom-block[data-reading="current"] {
+  --reader-frame-ink: var(--instrument-line-strong);
+  --reader-frame-start-ink: color-mix(in srgb, var(--accent) 55%, var(--reader-frame-ink));
+  transition-duration: var(--reading-decay);
+}
+.content .custom-block[data-reading="landed"] {
+  --reader-frame-ink: color-mix(in srgb, var(--accent) 55%, var(--instrument-line-strong));
+  --reader-frame-start-ink: var(--accent);
+}
+.content .custom-block:is(.has-runtime-error, [data-visual-layout-failed="true"]) {
+  --reader-frame-ink: color-mix(in srgb, var(--ctx-failure, #b33939) 65%, var(--instrument-line));
+  --reader-frame-start-ink: var(--ctx-failure, #b33939);
+}
+/* Standalone participants have no frame of their own: the state is an offset outline. */
+.content :is(.gauge, .bl-bit-layout, [data-chain], .own-canvas, [data-diagram]):not(.custom-block) {
+  outline: 1px solid transparent;
+  outline-offset: 4px;
+  transition: outline-color var(--reading-decay) ease;
+}
+.content
+  :is(.gauge, .bl-bit-layout, [data-chain], .own-canvas, [data-diagram]):not(
+    .custom-block
+  )[data-reading="current"] {
+  outline-color: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.content
+  :is(.gauge, .bl-bit-layout, [data-chain], .own-canvas, [data-diagram]):not(
+    .custom-block
+  )[data-reading="landed"] {
+  outline-color: var(--accent);
+  transition-duration: var(--motion-enter, 180ms);
+}
+
+/* The actual CV target owns the feedback; ancestors do not all light at once. */
+.content [data-cv-target="text"] {
+  background-color: color-mix(in srgb, var(--accent) 5%, transparent);
+  box-shadow: -8px 0 0 -6px var(--accent);
+  transition:
+    background-color var(--motion-feedback, 140ms),
+    box-shadow var(--motion-feedback, 140ms);
+}
+.content :is(kbd, samp, strong, em)[data-cv-target] {
+  outline: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+  transition: outline-color var(--motion-feedback, 140ms);
+}
+
+.content code:not(pre code)[data-cv-target] {
+  background-color: color-mix(in srgb, var(--accent) 10%, var(--inline-code-bg));
+}

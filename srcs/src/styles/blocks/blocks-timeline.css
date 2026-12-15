@@ -1,0 +1,599 @@
+/* timeline：时间轴。 */
+
+.timeline .tl-moment > .tl-t.is-list-item {
+  border-color: transparent;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+}
+
+.timeline .tl-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.timeline .tl-body {
+  padding: 12px 18px 14px;
+  position: relative;
+  box-sizing: border-box;
+  width: var(--tl-content-width, 100%);
+  min-width: 0;
+}
+.timeline.is-tree-source-visible .tl-body {
+  width: calc(var(--tl-content-width, 100%) + var(--tl-source-width, 0px));
+}
+/* 垂直时间干线：贴左,贯穿全部时刻 */
+.timeline .tl-body::before {
+  /* An independent time axis runs behind the differently coloured moment labels. */
+  --reader-connector-open-ends: both;
+  content: "";
+  position: absolute;
+  left: calc(18px + var(--tl-label-width, 52px) + 6px);
+  top: 16px;
+  bottom: 12px;
+  border-left: 1.5px solid var(--xt-line);
+}
+.timeline .tl-moment {
+  display: grid;
+  grid-template-columns: var(--tl-label-width, 52px) minmax(0, 1fr);
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+  width: calc(var(--tl-content-width, 100%) - 36px);
+  box-sizing: border-box;
+}
+.timeline .tl-moment.is-hot > .tl-main > :is(.tl-head, .tl-details) {
+  background: var(--accent-soft);
+  border-radius: 3px;
+}
+/* `> ` prose 行:整行说明,不做时刻标签切分;文字排在垂直干线右侧 */
+.timeline .tl-moment.tl-prose {
+  display: block;
+  padding: 3px 0 3px calc(var(--tl-label-width, 52px) + 12px);
+  line-height: 20px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-family: var(--reader-sans);
+}
+.timeline .tl-prose .tl-details {
+  margin-top: 2px;
+}
+.timeline .tl-t {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-size: 11px;
+  line-height: 17px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--bg-secondary);
+  border: 1.5px solid var(--accent);
+  border-radius: 0;
+  padding: 0 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin-top: 1.5px;
+}
+.timeline .tl-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.timeline .tl-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px 18px;
+  align-items: start;
+  width: 100%;
+}
+/* Read one event as operation → outcome → explanation. Only populated
+   explanation cells get a second column; idle space is not an empty table. */
+.timeline .tl-grid > .tl-operation {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+.timeline .tl-grid > .tl-note:not(:empty) {
+  grid-column: 1;
+  padding: 1px 0;
+}
+.timeline:not(.is-tree-source-visible) .tl-scroll :is(.tl-sources, .tl-files, .tl-locs, .xt-file, .xt-loc) {
+  display: none;
+}
+.timeline .tl-head {
+  line-height: 20px;
+}
+.timeline .tl-cell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-width: 0;
+  align-items: baseline;
+  max-width: 100%;
+  overflow-wrap: normal;
+}
+.timeline .tl-cell:empty {
+  display: none;
+}
+.timeline .tl-text {
+  display: block;
+  flex: 0 1 auto;
+}
+.timeline .tl-text > .xt-hot {
+  float: left;
+  margin-right: 6px;
+  line-height: 1.5;
+}
+.timeline .tl-sources {
+  position: absolute;
+  left: var(--tl-source-offset, calc(100% + 12px));
+  top: 0;
+  width: max-content;
+  max-width: var(--tl-source-width, 420px);
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  white-space: nowrap;
+  line-height: 20px;
+}
+.timeline .tl-scroll .xt-code {
+  white-space: normal;
+  overflow-wrap: normal;
+}
+.timeline .tl-sources:empty {
+  display: none;
+}
+.timeline .tl-cell > :is(.xt-code, .xt-prose, .xt-cond) {
+  min-width: 0;
+}
+.timeline .tl-files .xt-file {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.timeline .tl-result .xt-ret,
+.timeline .tl-note .xt-note {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.timeline .tl-details {
+  margin-top: 1px;
+}
+.timeline .tl-detail {
+  line-height: 19px;
+  padding: 1px 4px;
+  border-left: 1.5px dotted var(--xt-line);
+  margin-left: 2px;
+  padding-left: 12px;
+}
+.timeline .tl-detail.is-hot {
+  background: var(--accent-soft);
+  border-radius: 3px;
+}
+.timeline .tl-sub {
+  margin-left: 18px;
+}
+.timeline :is(.tl-phase, .tl-multi-phase) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding: 2px 12px;
+  font: 600 var(--dsl-text-size) / 1.58 var(--reader-sans);
+  color: var(--text-heading);
+  border-left: 3px solid var(--accent);
+  width: fit-content;
+}
+.timeline .tl-phase {
+  position: relative;
+  z-index: 1;
+  margin: 8px 0 4px calc(var(--tl-label-width, 52px) + 12px);
+  max-width: calc(var(--tl-content-width, 100%) - var(--tl-label-width, 52px) - 48px);
+}
+.timeline .tl-branch {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-items: flex-start;
+  width: fit-content;
+  max-width: calc(var(--tl-content-width, 100%) - 36px - var(--tl-label-width, 52px) - 12px);
+  box-sizing: border-box;
+  margin: 6px 0 2px calc(var(--tl-label-width, 52px) + 12px);
+  padding: 8px 0 12px 16px;
+  border: 0;
+  border-left: 1px solid var(--link);
+  border-radius: 0;
+  background: transparent;
+}
+.timeline .tl-phase-details {
+  width: calc(var(--tl-content-width, 100%) - 36px - var(--tl-label-width, 52px) - 12px);
+  margin-left: calc(var(--tl-label-width, 52px) + 12px);
+}
+/* Branches use the same stable text canvas, never the wider source gutter. */
+.timeline .tl-branch-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.timeline .tl-branch-line {
+  position: relative;
+  min-width: 0;
+  line-height: 20px;
+}
+.timeline .tl-branch-line > :is(.xt-code, .xt-prose, .xt-cond) {
+  min-width: 0;
+}
+.timeline .tl-branch-line.is-hot {
+  background: var(--accent-soft);
+  border-radius: 3px;
+}
+.timeline .tl-branch-kids {
+  margin-left: 14px;
+  padding-left: 10px;
+  border-left: 1.5px dotted var(--xt-line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cb-guide .tl-t {
+  display: inline-block;
+}
+
+/* 多轨时间轴：源码顺序决定纵向时间，lane 决定横向归属。生命线位于卡片
+   下层；跨轨事件是一张真实横跨多个网格列的卡片，不复制文字也不画假括号。 */
+.timeline .tl-multi-shell {
+  box-sizing: border-box;
+  width: var(--tl-content-width, 100%);
+  min-width: var(--tl-multi-width, 640px);
+  padding: 12px 18px 16px;
+}
+.timeline.is-tree-source-visible .tl-multi-shell {
+  width: calc(var(--tl-content-width, 100%) + var(--tl-source-width, 0px));
+}
+.timeline :is(.tl-lane-heads, .tl-multi-body) {
+  width: calc(var(--tl-content-width, 100%) - 36px);
+}
+.timeline .tl-multi-flow {
+  position: relative;
+}
+/* Keep emphasis with the first text line. A max-content flex basis otherwise
+ * wraps a long event after the star before text gets a chance to shrink. */
+.timeline .tl-multi-flow .tl-text > .xt-hot + :is(.xt-code, .xt-prose, .xt-cond) {
+  flex: 1 1 0;
+  min-width: 0;
+}
+:is(.timeline, .dsl-pinned-timeline) :is(.tl-lane-heads, .tl-multi-row, .tl-multi-lifelines) {
+  display: grid;
+  grid-template-columns: var(--tl-label-width, 52px) repeat(var(--tl-lanes), minmax(0, 1fr));
+  column-gap: 12px;
+}
+:is(.timeline, .dsl-pinned-timeline) .tl-lane-heads {
+  align-items: stretch;
+  margin-bottom: 5px;
+  position: relative;
+  z-index: 2;
+}
+:is(.timeline, .dsl-pinned-timeline) .tl-lane-time-head {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+  padding-bottom: 6px;
+  background: var(--instrument-surface-deep);
+  color: var(--text-muted);
+  font:
+    600 10px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  letter-spacing: 0.14em;
+}
+.timeline .tl-lane-heads > .tl-lane-time-head {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+}
+.dsl-pinned-timeline .tl-lane-time-head {
+  position: relative;
+  z-index: 3;
+}
+:is(.timeline, .dsl-pinned-timeline) .tl-lane-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-top: 2px solid var(--accent);
+  border-radius: 0;
+  background: var(--instrument-surface-deep);
+  color: var(--text-heading);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-heading) 8%, transparent);
+}
+:is(.timeline, .dsl-pinned-timeline) .tl-lane-head code {
+  color: var(--accent);
+  font-family: var(--reader-mono);
+  font-size: 10px;
+  white-space: nowrap;
+}
+:is(.timeline, .dsl-pinned-timeline) .tl-lane-head span {
+  min-width: 0;
+  font: 600 12px/1.35 var(--reader-sans);
+  overflow-wrap: anywhere;
+}
+:is(.timeline, .dsl-pinned-timeline) .tl-lane-head .temporal-lane-note {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-dim);
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 1.55;
+}
+.timeline .tl-multi-body {
+  position: relative;
+}
+.timeline .tl-multi-lifelines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.timeline .tl-multi-lifelines i {
+  position: relative;
+}
+.timeline .tl-multi-lifelines i::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1.5px solid var(--xt-line);
+}
+.timeline .tl-multi-row {
+  position: relative;
+  z-index: 1;
+  align-items: start;
+  padding: 5px 0;
+}
+.timeline .tl-multi-t {
+  grid-column: 1;
+}
+.timeline .tl-multi-event {
+  position: relative;
+  min-width: 0;
+  padding: var(--tl-event-padding-block) 10px;
+  border: 1px solid var(--instrument-line-strong);
+  border-left: 3px solid var(--link);
+  border-radius: 0;
+  background: var(--instrument-surface);
+  color: var(--text-primary);
+}
+.timeline .tl-multi-event.is-shared {
+  border-color: var(--accent);
+  border-top: 1px solid var(--accent);
+}
+.timeline .tl-multi-event.is-shared::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -1px;
+  height: 6px;
+  border-right: 1px solid var(--accent);
+}
+.timeline .tl-multi-event.is-hot {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.timeline .tl-shared-badge {
+  display: block;
+  width: fit-content;
+  margin: -3px 0 4px;
+  color: var(--accent);
+  font:
+    700 10px/15px ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.timeline :is(.tl-multi-main, .tl-multi-detail) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+.timeline .tl-multi-main > :is(.xt-code, .xt-prose, .xt-cond) {
+  min-width: 0;
+}
+.timeline .tl-multi-details {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px dotted var(--xt-line);
+}
+.timeline .tl-multi-detail {
+  padding: 1px 3px;
+}
+.timeline .tl-multi-detail.is-hot {
+  border-radius: 3px;
+  background: var(--accent-soft);
+}
+.timeline .tl-multi-sub {
+  margin-left: 14px;
+  padding-left: 9px;
+  border-left: 1px dotted var(--xt-line);
+}
+.timeline .tl-multi-global {
+  grid-column: 2 / -1;
+  min-width: 0;
+  position: relative;
+}
+.timeline .tl-multi-phase {
+  margin: 4px 0 1px;
+  background: var(--instrument-surface);
+}
+.timeline .tl-multi-prose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 5px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 12px/20px var(--reader-sans);
+}
+.timeline .tl-legend-lane,
+.timeline .tl-legend-event,
+.timeline .tl-legend-shared {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.timeline .tl-legend-lane i {
+  /* Legend glyph: its ends intentionally remain free of neighbouring rows. */
+  --reader-connector-open-ends: both;
+  height: 20px;
+  border-left: 1.5px solid var(--xt-line);
+}
+.timeline .tl-legend-event,
+.timeline .tl-legend-shared {
+  padding: 1px 6px;
+  border: 0;
+  border-left: 2px solid var(--link);
+  background: var(--bg-secondary);
+  font-size: 11px;
+}
+.timeline .tl-legend-shared {
+  border-color: var(--accent);
+  border-top: 1px solid var(--accent);
+}
+
+/* 图例样品 */
+.cb-guide .lg-row-demo {
+  font-size: 11px;
+  color: var(--text-secondary);
+  border: 1px dashed var(--border);
+  border-radius: 2px;
+  padding: 0 6px;
+}
+
+/* Keep grid frames on the same row boundaries during text alignment. */
+.timeline .tl-time-region {
+  --reader-align-role: columns;
+  --tl-event-padding-block: 10px;
+  align-items: stretch;
+}
+.timeline .tl-time-region > :is(.tl-t, .tl-multi-event) {
+  --reader-align-role: baseline;
+}
+.timeline .tl-time-region > .tl-t {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: color-mix(in srgb, var(--link) 14%, var(--instrument-surface-deep));
+  border-block: 1px solid color-mix(in srgb, var(--link) 40%, var(--instrument-line));
+  border-inline-start: 3px solid var(--link);
+  margin: 0;
+  padding: var(--tl-event-padding-block) 6px;
+  min-height: 40px;
+  font-variant-numeric: tabular-nums;
+  line-height: calc(var(--dsl-text-size) * 1.58);
+  text-box: normal;
+  text-align: center;
+  color: var(--text-heading);
+}
+.timeline .tl-time-region > .tl-t::after {
+  content: "";
+  position: absolute;
+  right: -9px;
+  top: calc(var(--tl-event-padding-block) + 0.5lh);
+  transform: translateY(-50%);
+  width: 5px;
+  height: 5px;
+  background: var(--link);
+  border: 1px solid var(--bg-surface);
+}
+.timeline .tl-time-region > .tl-main {
+  padding: var(--tl-event-padding-block) 12px;
+  border: 1px solid var(--instrument-line-strong);
+  background: var(--instrument-surface);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--text-heading) 5%, transparent);
+}
+.timeline .tl-multi-body::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  left: calc(var(--tl-label-width, 52px) + 6px);
+  border-left: 1px solid var(--instrument-line-strong);
+  pointer-events: none;
+}
+.timeline .tl-multi-row.tl-time-region {
+  padding-block: 4px;
+}
+.timeline .tl-multi-row > .tl-multi-t {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+}
+
+/* Tie local feedback to one event and its time mark. These paint-only
+   transitions keep the ruler and the reader's line positions stationary. */
+.timeline :is(.tl-t, .tl-main, .tl-multi-event) {
+  transition:
+    background-color var(--motion-feedback, 140ms) ease,
+    color var(--motion-feedback, 140ms) ease,
+    border-color var(--motion-feedback, 140ms) ease;
+}
+.timeline .tl-moment:is(:hover, :focus-within) > .tl-t,
+.timeline .tl-multi-row:has(.tl-multi-event:is(:hover, :focus-within)) > .tl-t,
+.timeline[data-reading="landed"] .tl-t {
+  color: var(--text-heading);
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.timeline .tl-multi-row:has(.tl-multi-event:is(:hover, :focus-within)) > .tl-multi-t,
+.timeline[data-reading="landed"] .tl-multi-t {
+  background-color: color-mix(in srgb, var(--accent) 12%, var(--instrument-surface-deep));
+}
+.timeline .tl-moment:is(:hover, :focus-within) > .tl-main,
+.timeline .tl-multi-event:is(:hover, :focus-within) {
+  background-color: color-mix(in srgb, var(--accent) 5%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .timeline :is(.tl-t, .tl-main, .tl-multi-event) {
+    transition: none;
+  }
+}
+
+.timeline .tl-branch::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 0;
+  width: 7px;
+  border-top: 1px solid var(--link);
+}
+.timeline .tl-branch-event {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  gap: 14px;
+  padding-block: 6px;
+}
+.timeline .tl-branch-time {
+  color: var(--link);
+  font: 500 0.8em/1.5 var(--reader-mono);
+  white-space: nowrap;
+}

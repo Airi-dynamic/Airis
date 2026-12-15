@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="240" viewBox="0 0 960 240">
+  <title>Reading surface: navigation, document, and source</title>
+  <rect width="960" height="240" fill="#e9ecef"/>
+  <g stroke="#64717e" stroke-width="2" fill="none">
+    <path d="M16 16h928v208H16zM208 16v208M736 16v208M16 62h928"/>
+    <path d="M40 92h136M40 124h112M40 156h136M40 188h88"/>
+    <path d="M240 94h440M240 126h384M240 158h416M240 190h304"/>
+    <path d="M768 94h144M768 126h112M768 158h144M768 190h96"/>
+  </g>
+  <g fill="#292929" font-family="sans-serif" font-size="20">
+    <text x="40" y="46">NAVIGATION</text>
+    <text x="240" y="46">CONTINUOUS DOCUMENT</text>
+    <text x="768" y="46">SOURCE</text>
+  </g>
+  <path d="M208 63v160M736 63v160" stroke="#bb4174" stroke-width="4"/>
+</svg>

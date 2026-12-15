@@ -1,0 +1,214 @@
+/* ══ chain：按实测宽度反复 S 形绕行的线性路径 ══ */
+.chain .ch-body {
+  padding: 10px 16px 14px;
+}
+.chain .ch-path + .ch-path {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--instrument-line);
+}
+.chain .ch-path-title {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  margin: 0 0 7px;
+  padding: 2px 9px;
+  border-left: 2px solid var(--accent);
+  border-bottom: 1px solid var(--instrument-line);
+  color: var(--text-heading);
+  background: var(--instrument-surface-deep);
+  font-size: 12px;
+  font-weight: 760;
+}
+.chain .ch-viewport {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  container-type: inline-size;
+}
+.chain .ch-canvas {
+  position: relative;
+  display: block;
+  max-width: none;
+  min-height: 74px;
+  margin-inline: auto;
+  isolation: isolate;
+}
+.chain[data-ch-ready="false"] .ch-canvas {
+  position: absolute;
+  width: 1px !important;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+.chain[data-ch-ready="true"] .ch-fallback {
+  display: none;
+}
+.chain .ch-fallback {
+  margin: 4px 0 8px 22px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+.chain .ch-fallback li + li {
+  margin-top: 4px;
+}
+.chain .ch-fallback span {
+  color: var(--link);
+}
+.chain .ch-svg,
+.chain .ch-node-layer,
+.chain .ch-label-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.chain .ch-svg {
+  z-index: 1;
+  pointer-events: auto;
+}
+.chain .ch-node-layer {
+  z-index: 3;
+  pointer-events: none;
+}
+.chain .ch-label-layer {
+  z-index: 4;
+  pointer-events: none;
+}
+.chain .ch-step,
+.chain .ch-link-label,
+.chain .ch-span-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  pointer-events: auto;
+}
+.chain .ch-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: max-content;
+  min-width: min-content;
+  max-width: min(360px, calc(100cqw - 62px));
+  min-height: 34px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--instrument-line-strong);
+  color: var(--text);
+  background: var(--instrument-surface-deep);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--link) 30%, transparent);
+  font-size: 13px;
+  line-height: 1.45;
+  overflow-wrap: normal;
+  word-break: normal;
+  transition:
+    border-color 0.14s ease,
+    background 0.14s ease,
+    box-shadow 0.14s ease;
+}
+.chain .ch-step > span:first-child {
+  min-width: 0;
+}
+.chain :is(.ch-step, .ch-link-label, .ch-span-label):is(.is-hot, .is-active, .is-related, :focus-visible) {
+  border-color: var(--accent);
+  outline: none;
+  background-color: var(--accent-soft);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent),
+    0 0 12px var(--glow);
+}
+.chain .ch-link-label,
+.chain .ch-span-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  min-width: min-content;
+  max-width: min(260px, calc(100cqw - 74px));
+  min-height: 21px;
+  padding: 2px 6px;
+  border: 1px solid var(--instrument-line);
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--bg-surface) 95%, transparent);
+  box-shadow: 0 2px 7px var(--shadow);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: normal;
+}
+.chain .ch-link-label.ch-link-emphasis {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--instrument-line));
+}
+.chain .ch-link-label.ch-link-weak {
+  border-style: dashed;
+}
+.chain .ch-span-label {
+  color: var(--text-secondary);
+  font-weight: 680;
+}
+.chain .ch-link,
+.chain .ch-span-segment {
+  fill: none;
+  stroke: var(--xt-line);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.chain .ch-link.ch-link-emphasis {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.chain .ch-link.ch-link-weak {
+  stroke-dasharray: 6 5;
+}
+.chain .ch-link:is(.is-hot, .is-active),
+.chain .ch-span-segment:is(.is-hot, .is-active) {
+  stroke: var(--accent);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 3px var(--glow));
+}
+.chain .ch-link-hit,
+.chain .ch-span-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14;
+  pointer-events: stroke;
+  vector-effect: non-scaling-stroke;
+}
+.chain .ch-svg marker path {
+  fill: var(--xt-line);
+}
+.chain .ch-relations,
+.chain .dsl-detail-description {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.chain .ch-span-demo {
+  color: var(--text-secondary);
+  font-size: 11px;
+  letter-spacing: -1px;
+}
+
+.chain .ch-span-continuation {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1;
+}
+.chain .ch-span-segment:not(.is-hot, .is-active) {
+  stroke-opacity: 0.5;
+  stroke-width: 1;
+}

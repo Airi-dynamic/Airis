@@ -1,0 +1,31 @@
+# 【图形范围检查】离开图形后继续原读点
+
+先改变首个图形的相机位置和缩放，再阅读到文末的第二个图形；回到开头后继续检查原来的节点、标签和相机位置。原生焦点和文本选择会保护其附近内容，翻页前可先点击普通正文。
+
+~~~section 1
+number: 1
+key: graph-first
+primary_symbol: none
+topic: 第一张图
+summary: 改变相机，跳走后继续同一读点。
+~~~
+
+[跳到第二张图](#graph-second)。改变相机后可立即跳转，再用浏览器后退继续阅读，以检查历史是否保留刚才的选择。
+
+{{diagram}}
+
+{{paragraphs}}
+
+~~~section 1
+number: 2
+key: graph-second
+primary_symbol: none
+topic: 第二张图
+summary: 通过真实锚点跳转和浏览历史返回首图。
+~~~
+
+[返回第一张图](#graph-first)。也可使用浏览器前进、后退检查两个读点。
+
+{{diagram}}
+
+这里是生命周期材料的末尾。回到开头，继续检查第一个图形。

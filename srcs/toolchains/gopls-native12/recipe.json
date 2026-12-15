@@ -1,0 +1,21 @@
+{
+  "schema": "gopls-source-recipe/1",
+  "version": "v0.17.1+docs.error-method.12",
+  "upstream": {
+    "module": "golang.org/x/tools/gopls",
+    "version": "v0.17.1",
+    "sum": "h1:Mt/DSfnnSe3dyf6MH/dZZ0iww+viHNhAFc4rEYDiOAw=",
+    "zipSha256": "009b9bfed486e1f6d388dc8b8bf8aae88dfa03b7a41643d897f02c69cffe0df0"
+  },
+  "goVersion": "go1.23.4",
+  "goSourceSha256": "ad345ac421e90814293a9699cca19dd5238251c3f687980bbcae28495b263531",
+  "patches": {
+    "gopls.patch": "e3dd7ad6344c80d370bdec4fc028972e4198e22cf22c6ba95d7269ddcbbbba27",
+    "assembler.patch": "8ae171fed4b0d0265676126a10614d3825936b02f9d37ae5bd47a3303be30ea5"
+  },
+  "assembler": {
+    "sourceSha256": "09cf85b700ca14866a243968c9356d685d3a68a292cd7684a41671644234ce67",
+    "derivedSha256": "359f8082980771c375f513b904ce043d273803165917e891be389ddd38bbedd8"
+  },
+  "productionSourceDigest": "35aefd9c1e74570c4d419fadaf90839f652d8ca0253aeb1e06ac758654f42f1a"
+}

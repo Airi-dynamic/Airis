@@ -1,0 +1,29 @@
+{
+  "family": "Chill Round Gothic",
+  "license": "OFL-1.1",
+  "source": {
+    "url": "https://github.com/Warren2060/ChillRoundGothic/releases/download/v3.750/ChillRoundGothic.v3.75.zip",
+    "sha256": "41a19d998d59948e5045278bec224b0e541b88ab4a054beb5b3ba5fe1b639917"
+  },
+  "subset": "Regular and Bold WOFF2. Common characters from Reader Noto Sans SC subsets 112–119, Latin and punctuation, and Chinese characters used by the blog samples and reader controls.",
+  "assets": [
+    {
+      "file": "blog-chill-round-regular.woff2",
+      "sha256": "5a2675c6338afc8ccb37a16459f70cd595497a4adc1137842c196b2fd300f55d",
+      "bytes": 400480,
+      "kind": "font"
+    },
+    {
+      "file": "blog-chill-round-bold.woff2",
+      "sha256": "fccb0b32f6567a1297e4537f836035827e1827089084c736d0e2a4fadbcc6de9",
+      "bytes": 416708,
+      "kind": "font"
+    },
+    {
+      "file": "blog-chill-round-OFL.txt",
+      "sha256": "bdefa7c6496762298804550255762c4532124282910e976db960b24d04665ad4",
+      "bytes": 4355,
+      "kind": "license"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+---
+import PortalTerminal from "../components/PortalTerminal";
+import type { PortalDocument, PortalSystem } from "../shared/terminal/portal-types";
+import { projectConfig } from "../../scripts/project-config.mjs";
+import { portalProfile } from "../../scripts/portal/portal-profile.mjs";
+import "../styles/controls.css";
+import "../styles/scrollbars.css";
+import "../styles/terminal/terminal.css";
+import "../styles/terminal/portal.css";
+import "../styles/terminal/terminal-themes.css";
+
+interface Props {
+  buildDigest: string;
+  intro?: PortalDocument;
+  systems: PortalSystem[];
+}
+
+const { buildDigest, intro, systems } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/u, "");
+---
+
+<!doctype html>
+<html lang="zh-CN" data-page-kind="portal" data-page-version={buildDigest}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{portalProfile.title}</title>
+  </head>
+  <body>
+    <PortalTerminal systems={systems} version={projectConfig.site.portal.version} intro={intro} />
+    {import.meta.env.DEV ? (
+      <script is:inline type="module" src={`${base}/src/client/portal/portal.ts`}></script>
+    ) : (
+      <script is:inline data-airi-portal-client-placeholder></script>
+    )}
+  </body>
+</html>

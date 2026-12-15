@@ -1,0 +1,3 @@
+# Major versions are advanced by make version ACTION=major.
+# Minor counts framework commits since the major-version anchor.
+major: 3

@@ -1,0 +1,210 @@
+/* 方形滚动条只接管已声明的滚动表面；新表面可使用 data-native-scroll。
+   一份选择器同时定义 WebKit 与标准路径，避免新增浮层只覆盖部分状态。
+   不使用 * / html 的 WebKit 规则，也不在运行时遍历全文：巨页普通 token
+   不应参与滚动条伪元素计算。组件的隐藏轨道和 Monaco 自有轨道继续优先。
+   标准属性仅在无 WebKit 伪元素的浏览器启用；Chromium 的非 auto 标准值
+   会使自定义 WebKit 轨道失效。新增 overflow:auto/scroll 时在这里登记。 */
+:root {
+  --sb-thumb: #8892a0;
+  --sb-thumb-hover: #9aa5b3;
+  --sb-thumb-active: #b3bec9;
+  --region-scroll-hit-width: var(--rail-w, 10px);
+  --document-scroll-hit-width: var(--region-scroll-hit-width);
+}
+:where(
+  pre,
+  textarea,
+  [style*="overflow"],
+  .pane > nav,
+  .gs-results,
+  .page-search-results,
+  .pane-search-field-menu,
+  .terminal-scroll,
+  .bookmark-list,
+  .tl-scroll,
+  .ft-scroll,
+  .gg-wrap,
+  .gm-body,
+  .mx-scroll,
+  .sw-scroll,
+  .ch-viewport,
+  .bl-layout-scroll,
+  .bl-bit-canvas,
+  .bl-body,
+  .xt-scroll,
+  .dsl-detail-popover,
+  .dsl-inspection-panel,
+  .search-filter-documents,
+  .dg-viewport,
+  .dg-relation-browser,
+  .reader-media-viewport,
+  .content table:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+  .content :is(ul, ol)[data-native-structure="list"]:not([data-native-structure="list"] *):has(
+    [data-native-structure="list"]
+  ),
+  .rd-cell > code,
+  .rd-scrolltrack,
+  .cb-guide-panel,
+  .wargames-dialogue,
+  .toy-help-body,
+  .scene-source,
+  .scene-diagnostics,
+  .completion-grid,
+  .toy-completions,
+  .airi-source-trail,
+  .airi-peek-trail,
+  .airi-cold-code-menu,
+  .section-symbol-row,
+  .section-metadata[data-section-related] > .section-evidence,
+  .reader-info-preview,
+  .reader-outline-surface,
+  .reader-sidebar-body > nav,
+  .reader-explorer,
+  .reader-workspace-tabs,
+  .tb-display-pop,
+  .tb-help-pop,
+  .af-scroll,
+  .gt-scroll
+):not(:where(.monaco-editor *, .airi-monaco-overlays *, .cm-editor *)),
+/* Airi panels can be hosted by the IDE overlay root without becoming Monaco
+   widgets. Explicitly opted-in surfaces keep their reader-owned rails there. */
+:where([data-native-scroll], .airi-reader-feature-pane) {
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--sb-thumb) 76%, transparent) transparent;
+  }
+  &::-webkit-scrollbar {
+    width: var(--rail-w, 10px);
+    height: var(--rail-w, 10px);
+  }
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--sb-thumb) 76%, transparent);
+    border: 0;
+    border-radius: 0;
+    min-height: var(--thumb-min, 28px);
+    min-width: var(--thumb-min, 28px);
+  }
+  &:is(:hover, :focus-within) {
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-color: var(--sb-thumb) transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--sb-thumb);
+    }
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--sb-thumb-hover);
+  }
+  &::-webkit-scrollbar-thumb:active {
+    background: var(--sb-thumb-active);
+  }
+}
+:is(html.has-region-scrollbars [data-region-scroller], .pane > nav, .gs-results) {
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+  -ms-overflow-style: none;
+}
+:is(html.has-region-scrollbars [data-region-scroller], .pane > nav, .gs-results)::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+[data-region-scroller="left"],
+[data-region-scroller="explorer"] {
+  padding-inline-end: var(--region-scroll-hit-width) !important;
+  box-sizing: border-box;
+}
+[data-region-scroller="right"] {
+  --reader-outline-inline-start: calc(var(--rail-w, 8px) + 8px);
+  padding-inline-start: var(--reader-outline-inline-start) !important;
+  padding-inline-end: var(--region-scroll-hit-width) !important;
+  box-sizing: border-box;
+}
+html.has-region-scrollbars,
+html.has-region-scrollbars > body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html.has-region-scrollbars::-webkit-scrollbar,
+html.has-region-scrollbars > body::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.region-scrollbar {
+  position: fixed;
+  z-index: var(--layer-pane-scrollbar);
+  width: var(--region-scroll-hit-width);
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  outline: none;
+  background: transparent;
+}
+.region-scrollbar[data-scroll-region="document"] {
+  width: var(--document-scroll-hit-width);
+}
+.region-scrollbar.is-scrollable {
+  opacity: 0.76;
+  pointer-events: auto;
+}
+.region-scrollbar.is-scrollable:is(:focus-visible, .is-dragging) {
+  opacity: 1;
+}
+.region-scrollbar-thumb {
+  position: absolute;
+  inset: 0 0 auto auto;
+  width: var(--rail-w);
+  min-height: var(--thumb-min);
+  border: 0;
+  border-radius: 0;
+  background: var(--sb-thumb);
+  cursor: default;
+}
+.region-scrollbar:focus-visible .region-scrollbar-thumb {
+  background: var(--sb-thumb-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .region-scrollbar {
+    transition: opacity var(--reader-feedback, 120ms) ease;
+  }
+  .region-scrollbar.is-scrollable:hover {
+    opacity: 1;
+  }
+  .region-scrollbar:hover .region-scrollbar-thumb {
+    background: var(--sb-thumb-hover);
+  }
+}
+:root[data-reader-touch] {
+  --region-scroll-hit-width: 24px;
+  .region-scrollbar {
+    -webkit-tap-highlight-color: transparent;
+  }
+  .region-scrollbar[data-scroll-region="document"] {
+    background: color-mix(in srgb, var(--sb-thumb) 7%, transparent);
+  }
+}
+/* On touch layouts an active map already carries the document's progress rail. */
+:root[data-reader-touch]:not(
+    [data-reading-map-disabled="1"],
+    [data-reader-main="source"],
+    [data-reader-main="terminal"]
+  ):has(#reading-map[data-map-state="ready"])
+  .region-scrollbar[data-scroll-region="document"] {
+  display: none;
+}
+.region-scrollbar.is-dragging .region-scrollbar-thumb {
+  background: var(--sb-thumb-active);
+  cursor: ns-resize;
+}

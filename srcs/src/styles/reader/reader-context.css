@@ -1,0 +1,942 @@
+/* Continuous reading stages; semantic phase bodies retain their own colors. */
+.ctx-stage-nav {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  isolation: isolate;
+}
+.ctx-stage-nav::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1px;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--reader-hierarchy-start), var(--reader-hierarchy-end));
+  opacity: 0.38;
+}
+.ctx-stage-nav button {
+  position: relative;
+  z-index: 1;
+  color: var(--ctx-tone, var(--text-secondary));
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 5px 8px;
+  font: 12px/1.5 var(--reader-sans);
+  cursor: pointer;
+}
+.ctx-stage-nav button:hover {
+  background: color-mix(in srgb, var(--ctx-tone, var(--reader-source)) 7%, transparent);
+}
+.ctx-stage-nav button:focus-visible {
+  outline: 1px solid var(--reader-focus);
+  outline-offset: -1px;
+}
+.ctx-stage-nav [aria-current] {
+  color: var(--ctx-tone, var(--accent));
+}
+.ctx-stage-nav [data-context-collapse] {
+  margin-left: auto;
+}
+.ctx-stage-indicator {
+  position: absolute;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--ctx-tone) 14%, transparent),
+    color-mix(in srgb, var(--ctx-tone) 5%, transparent)
+  );
+  border-bottom: 2px solid var(--ctx-tone);
+}
+.ctx-stage-nav[data-stage-ready] .ctx-stage-indicator {
+  transition:
+    left 180ms cubic-bezier(0.32, 0.72, 0, 1),
+    top 180ms cubic-bezier(0.32, 0.72, 0, 1),
+    width 180ms cubic-bezier(0.32, 0.72, 0, 1),
+    height 180ms ease;
+}
+.ctx-context:has(.ctx-body[hidden]) .ctx-stage-nav {
+  display: none;
+}
+.context-host .ctx-context:has(.ctx-stage-nav):has(.ctx-body:not([hidden])) > .ctx-toolbar,
+.context-host .ctx-context > .ctx-body:not([hidden]) > .ctx-toolbar {
+  position: sticky;
+  top: var(--context-sticky-top, var(--topbar-h));
+  z-index: 10;
+  background: var(--reader-dsl-header);
+}
+.ctx-toolbar .ctx-stage-nav {
+  flex: 1 1 100%;
+}
+.context-host .ctx-symbol-label {
+  font: 500 calc(13px * var(--font-scale, 1))/1.5 var(--reader-sans);
+  white-space: nowrap;
+  color: var(--reader-label-color, var(--text-secondary));
+}
+.context-host .ctx-symbol {
+  --reader-align-role: bar;
+}
+.context-host :is(.ctx-source, .ctx-location) {
+  --reader-align-role: bar;
+  align-items: center;
+}
+.context-host :is(.ctx-symbols, .ctx-locations) {
+  --reader-align-role: columns;
+}
+.context-host .ctx-source code.ctx-symbol-name {
+  color: var(--reader-label-color, var(--reader-related));
+  border-radius: 0;
+  background: color-mix(
+    in srgb,
+    var(--reader-label-color, var(--reader-related)) 7%,
+    var(--reader-dsl-header)
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .ctx-stage-nav[data-stage-ready] .ctx-stage-indicator {
+    transition: none;
+  }
+}
+
+/* Each disclosure body steps inward from the heading that owns it, using the
+   same reader preference as section bodies. Native cards keep their borders. */
+.context-host .ctx-context {
+  container-type: inline-size;
+}
+.context-host .ctx-phase-content--semantic > .ctx-case-list {
+  gap: 12px 20px;
+}
+@container (max-width:60em) {
+  .context-host .ctx-phase-content--semantic > .ctx-case-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.context-host .ctx-phase-index {
+  color: color-mix(in srgb, var(--ctx-tone) 80%, var(--text-heading));
+}
+.context-host .ctx-phase-title {
+  color: color-mix(in srgb, var(--ctx-tone) 80%, var(--text-heading));
+  font-size: 16px;
+  font-weight: 700;
+}
+.context-host .ctx-phase-content,
+.context-host .ctx-phase-content--semantic {
+  min-width: 0;
+  padding: 10px var(--ctx-phase-inset, 12px) 12px;
+  padding-inline-start: calc(var(--ctx-phase-inset, 12px) + var(--section-indent, 16px));
+}
+.context-host .ctx-phase-content--semantic > :is(.ctx-collection-list, .ctx-case-list) {
+  margin: 0;
+  padding: 0;
+}
+.context-host :is(.ctx-phase-head, .ctx-card-summary) {
+  transition:
+    background-color var(--motion-feedback, 140ms) ease,
+    color var(--motion-feedback, 140ms) ease;
+}
+.context-host .ctx-card-summary > .dsl-detail-pin {
+  opacity: 0.78;
+}
+.context-host .ctx-card-summary:is(:hover, :focus-within) > .dsl-detail-pin {
+  opacity: 1;
+}
+.context-host .ctx-phase-head {
+  grid-template-columns: 24px minmax(0, 1fr) 16px;
+}
+.context-host [data-dsl-detail-owner] > .ctx-phase-head {
+  grid-template-columns: 24px minmax(0, 1fr) 32px 16px;
+}
+.context-host .ctx-phase-head > :is(.dsl-detail-pin, .ctx-phase-chevron) {
+  grid-row: 1;
+}
+.context-host .ctx-phase-head > .dsl-detail-pin {
+  grid-column: -3 / -2;
+}
+.context-host .ctx-phase-head > .ctx-phase-chevron {
+  grid-column: -2 / -1;
+}
+.context-host .ctx-card-summary {
+  --reader-align-role: row;
+  align-items: start;
+  column-gap: 10px;
+  padding-inline: 10px;
+}
+.context-host .ctx-card-summary > .dsl-detail-pin {
+  grid-column: -3 / -2;
+  align-self: start;
+}
+.context-host .ctx-card-summary > .ctx-card-chevron {
+  grid-column: -2 / -1;
+  align-self: start;
+}
+.context-host :is(.ctx-context-item-body, .ctx-case-body, .ctx-common-body, .ctx-overview-body) {
+  padding-inline: 10px;
+  padding-inline-start: calc(10px + var(--section-indent, 16px));
+}
+.context-host :is(.ctx-overview-head, .ctx-common-head) {
+  grid-template-columns: minmax(0, 1fr) 16px;
+}
+.context-host :is(.ctx-overview-head, .ctx-common-head):has(> .dsl-detail-pin) {
+  grid-template-columns: minmax(0, 1fr) 32px 16px;
+}
+.context-host :is(.ctx-context-item-head, .ctx-case-head) {
+  grid-template-columns: max-content minmax(0, 1fr) 16px;
+}
+.context-host :is(.ctx-context-item-head, .ctx-case-head):has(> .dsl-detail-pin) {
+  grid-template-columns: max-content minmax(0, 1fr) 32px 16px;
+}
+/* Keep the title gutter and its prose inset on the same scale. Paragraphs
+   enter one reader-selected step beyond their own title, not the stage edge. */
+.context-host .ctx-collection-list {
+  --ctx-item-marker-width: 20px;
+  --ctx-item-title-gap: 10px;
+}
+.context-host .ctx-collection-list--facets {
+  --ctx-item-marker-width: 20px;
+}
+.context-host .ctx-context-item-head {
+  grid-template-columns: var(--ctx-item-marker-width) minmax(0, 1fr) 16px;
+  column-gap: var(--ctx-item-title-gap);
+}
+.context-host .ctx-context-item-head:has(> .dsl-detail-pin) {
+  grid-template-columns: var(--ctx-item-marker-width) minmax(0, 1fr) 32px 16px;
+}
+.context-host .ctx-context-item-body {
+  padding: 6px 0 8px;
+  padding-inline-start: calc(
+    var(--ctx-item-marker-width) + var(--ctx-item-title-gap) + var(--section-indent, 16px)
+  );
+}
+.context-host .ctx-phase-content li::marker {
+  color: var(--text-secondary);
+  font-size: 1em;
+  font-weight: 400;
+}
+.context-host :is(.ctx-context-item-title, .ctx-case-title) {
+  grid-column: 2;
+}
+.context-host :is(.ctx-case-kind, .ctx-context-item-marker) {
+  grid-column: 1;
+  align-self: start;
+}
+.context-host .ctx-context-item-marker {
+  display: grid;
+  align-items: center;
+  min-height: calc(16px * var(--font-scale, 1) * 1.5);
+  font-size: calc(16px * var(--font-scale, 1));
+  color: var(--text-secondary);
+}
+.context-host :is(.ctx-card-chevron, .ctx-phase-chevron) {
+  margin: 0;
+}
+.context-host
+  .ctx-card-summary
+  > :is(
+    .ctx-context-item-marker,
+    .ctx-case-kind,
+    .ctx-context-item-title,
+    .ctx-case-title,
+    .ctx-overview-title,
+    .ctx-common-title,
+    .dsl-detail-pin,
+    .ctx-card-chevron
+  ) {
+  grid-row: 1;
+}
+:where(html[data-reader-touch]) {
+  .context-host [data-dsl-detail-owner] > .ctx-phase-head {
+    grid-template-columns: 24px minmax(0, 1fr) 44px 16px;
+  }
+  .context-host :is(.ctx-context-item-head, .ctx-case-head):has(> .dsl-detail-pin) {
+    grid-template-columns: max-content minmax(0, 1fr) 44px 16px;
+  }
+  .context-host :is(.ctx-overview-head, .ctx-common-head):has(> .dsl-detail-pin) {
+    grid-template-columns: minmax(0, 1fr) 44px 16px;
+  }
+}
+.context-host .ctx-collapse:focus-visible {
+  outline: 1px solid var(--reader-focus);
+  outline-offset: 4px;
+}
+/* Context entry points belong to their frame, with one shared lineage mark. */
+.ctx-collapse.ctx-entry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 44px;
+  min-width: 0;
+  height: 36px;
+  gap: 3px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--section-boundary, var(--accent));
+  opacity: 1;
+  font: inherit;
+  letter-spacing: 0;
+  cursor: pointer;
+  transition:
+    color var(--motion-feedback, 140ms),
+    opacity var(--motion-feedback, 140ms),
+    background-color var(--motion-feedback, 140ms);
+}
+.context-host .ctx-entry::before,
+.ctx-entry::before {
+  content: none;
+}
+.ctx-entry:hover,
+.ctx-entry:focus-visible,
+.ctx-entry[aria-expanded="true"] {
+  opacity: 1;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.ctx-lineage-icon {
+  display: block;
+  flex: none;
+  width: 23px;
+  height: 23px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='4' r='2'/%3E%3Ccircle cx='6' cy='16' r='2'/%3E%3Ccircle cx='15' cy='5' r='2'/%3E%3Cpath d='M6 6v8m9-7v1c0 3-9 1-9 4'/%3E%3C/g%3E%3C/svg%3E")
+    center/contain no-repeat;
+  transition: transform var(--motion-enter, 180ms) ease;
+}
+.context-host .ctx-context:has(> .ctx-body[hidden]) {
+  background: transparent;
+  border-bottom: 0;
+}
+.context-host .ctx-context--section > .ctx-toolbar {
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  background: transparent;
+  border: 0;
+}
+.ctx-context--section > .ctx-toolbar .ctx-stage-nav {
+  flex: 1 1 auto;
+}
+.context-host .ctx-body {
+  interpolate-size: allow-keywords;
+}
+.context-host .ctx-body[data-context-animating] {
+  overflow: clip;
+}
+.content .section-head > .section-context,
+.content .section-head > .content-shard > .section-context {
+  margin-block-start: 0;
+}
+:where(html[data-reader-touch]) {
+  .ctx-collapse.ctx-entry {
+    min-height: 44px;
+  }
+}
+/* Nested cards enter gently; outer height animation belongs to the controller. */
+@keyframes ctx-disclose {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.context-host
+  details[open]
+  > :is(.ctx-phase-content, .ctx-context-item-body, .ctx-overview-body, .ctx-case-body, .ctx-common-body) {
+  animation: ctx-disclose var(--motion-enter, 180ms) ease-out;
+}
+@media (max-width: 700px) {
+  .context-host .ctx-phase {
+    --ctx-phase-inset: 10px;
+  }
+  .context-host .ctx-phase-content,
+  .context-host .ctx-phase-content--semantic {
+    padding-inline: 10px;
+    padding-inline-start: calc(10px + var(--section-indent, 16px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .context-host .ctx-body,
+  .context-host details[open] > * {
+    animation: none !important;
+  }
+  .context-host .ctx-entry,
+  .ctx-lineage-icon {
+    transition: none;
+  }
+}
+
+/* The same drawn disclosure stroke is shared by headings and Context stages. */
+html[data-appearance="instrument"]
+  :is(
+    .context-host .ctx-chevron,
+    .context-host .ctx-phase-chevron,
+    .context-host .ctx-card-chevron,
+    .section-fold-toggle i
+  ) {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.3' stroke-linecap='square' d='m4 6 4 4 4-4'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+  transform: none;
+  flex: none;
+  transition: transform var(--motion-feedback, 140ms) ease;
+}
+html[data-appearance="instrument"]
+  :is(
+    .context-host .ctx-collapse[aria-expanded="false"] .ctx-chevron,
+    .context-host .ctx-phase:not([open]) > .ctx-phase-head .ctx-phase-chevron,
+    .context-host details:not([open]) > .ctx-card-summary .ctx-card-chevron,
+    .section-fold-toggle[aria-expanded="false"] i
+  ) {
+  transform: rotate(-90deg);
+}
+html[data-appearance="instrument"] .context-host .ctx-foot .ctx-chevron--fold {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-appearance="instrument"]
+    :is(
+      .context-host .ctx-chevron,
+      .context-host .ctx-phase-chevron,
+      .context-host .ctx-card-chevron,
+      .section-fold-toggle i
+    ) {
+    transition: none;
+  }
+}
+
+html .ctx-entry.ctx-collapse .ctx-chevron {
+  display: block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 0;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='square' d='m4 6 4 4 4-4'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+  transform: none;
+  transition: transform var(--motion-enter, 180ms) ease;
+}
+html .ctx-entry.ctx-collapse[aria-expanded="false"] .ctx-chevron {
+  transform: rotate(-90deg);
+}
+.ctx-entry:focus-visible {
+  outline: 1px solid var(--reader-focus);
+  outline-offset: -2px;
+}
+.content .section-context-entry {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: end;
+  position: relative;
+  inline-size: 0;
+  min-inline-size: 0;
+  block-size: 36px;
+}
+.content .section-context-entry > .ctx-entry {
+  color: var(--section-boundary);
+}
+
+/* Hierarchy accents never change heuristic code or semantic result colors. */
+html[data-appearance="instrument"] {
+  --ctx-stage-external_entry: var(--reader-hierarchy-start);
+  --ctx-stage-upstream: color-mix(in oklab, var(--reader-hierarchy-start) 75%, var(--reader-hierarchy-end));
+  --ctx-stage-overview: color-mix(in oklab, var(--reader-hierarchy-start), var(--reader-hierarchy-end));
+  --ctx-stage-downstream: color-mix(in oklab, var(--reader-hierarchy-start) 25%, var(--reader-hierarchy-end));
+  --ctx-stage-external_exit: var(--reader-hierarchy-end);
+  --ctx-icon-item: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M3%203v14m0-7h12m-4-4%204%204-4%204%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+  --ctx-icon-outline: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M3%203v14M3%205h4m-4%205h4m-4%205h4M10%205h7m-7%205h7m-7%205h7%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+}
+.ctx-phase--external_entry,
+[data-context-phase="external_entry"] {
+  --ctx-tone: var(--ctx-stage-external_entry);
+  --ctx-phase-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M4%203H2v14h2M7%2010h11m-4-4%204%204-4%204%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+}
+.ctx-phase--upstream,
+[data-context-phase="upstream"] {
+  --ctx-tone: var(--ctx-stage-upstream);
+  --ctx-phase-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M2%202h4v4H2zM2%208h4v4H2zM2%2014h4v4H2zM6%204h3v12H6M6%2010h12m-3-3%203%203-3%203%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22square%22%20stroke-linejoin%3D%22miter%22%2F%3E%3C%2Fsvg%3E");
+}
+.ctx-phase--overview,
+[data-context-phase="overview"] {
+  --ctx-tone: var(--ctx-stage-overview);
+  --ctx-phase-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M6%204%201%2010l5%206m8-12%205%206-5%206M12%202%208%2018%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22square%22%20stroke-linejoin%3D%22miter%22%2F%3E%3C%2Fsvg%3E");
+}
+.ctx-phase--downstream,
+[data-context-phase="downstream"] {
+  --ctx-tone: var(--ctx-stage-downstream);
+  --ctx-phase-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M2%2010h9M11%204v12M11%204h3m-3%206h3m-3%206h3M14%202h4v4h-4zM14%208h4v4h-4zM14%2014h4v4h-4z%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22square%22%20stroke-linejoin%3D%22miter%22%2F%3E%3C%2Fsvg%3E");
+}
+.ctx-phase--external_exit,
+[data-context-phase="external_exit"] {
+  --ctx-tone: var(--ctx-stage-external_exit);
+  --ctx-phase-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M16%203h2v14h-2M2%2010h11m-4-4%204%204-4%204%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.ctx-stage-nav button[data-context-stage] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 9px;
+  font-size: 12px;
+  letter-spacing: 0.015em;
+}
+.ctx-stage-icon {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: var(--ctx-phase-icon) center/contain no-repeat;
+}
+html[data-appearance="instrument"] .context-host .ctx-prose--structured {
+  padding: 0;
+  gap: 12px;
+}
+html[data-appearance="instrument"] .context-host .ctx-phase {
+  min-width: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  --ctx-heading-tone: var(--ctx-tone);
+}
+html[data-appearance="instrument"] .context-host .ctx-phase--external_entry {
+  --ctx-tone: var(--ctx-stage-external_entry);
+}
+html[data-appearance="instrument"] .context-host .ctx-phase--upstream {
+  --ctx-tone: var(--ctx-stage-upstream);
+}
+html[data-appearance="instrument"] .context-host .ctx-phase--overview {
+  --ctx-tone: var(--ctx-stage-overview);
+}
+html[data-appearance="instrument"] .context-host .ctx-phase--downstream {
+  --ctx-tone: var(--ctx-stage-downstream);
+}
+html[data-appearance="instrument"] .context-host .ctx-phase--external_exit {
+  --ctx-tone: var(--ctx-stage-external_exit);
+}
+html[data-appearance="instrument"] .context-host .ctx-phase-index {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 0;
+  background: currentColor;
+  mask: var(--ctx-phase-icon) center/contain no-repeat;
+}
+html[data-appearance="instrument"] .context-host .ctx-context-item-marker {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  font-size: 0;
+  color: var(--ctx-heading-tone);
+  background: currentColor;
+  mask: var(--ctx-icon-item) center/contain no-repeat;
+}
+/* Reserve the same prose width in native offscreen measurement and live DOM.
+   Adding or folding navigation never invalidates the logical reading geometry. */
+.context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(156px, 20cqw, 212px);
+  column-gap: 12px;
+  align-items: start;
+}
+.context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body > .ctx-toolbar {
+  grid-column: 1/-1;
+  grid-row: 1;
+}
+.context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body > .ctx-prose {
+  grid-column: 1;
+  grid-row: 2;
+}
+.context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body > .ctx-foot {
+  grid-column: 1/-1;
+  grid-row: 3;
+}
+@container (max-width:640px) {
+  .context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+  }
+  .context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body > .ctx-prose {
+    grid-column: 1;
+  }
+}
+/* Context supplies ownership/geometry; Section owns every surface and stroke. */
+html[data-appearance="instrument"] .context-host .ctx-prose--structured {
+  padding: 0 0 0 12px;
+  gap: 14px;
+}
+html[data-appearance="instrument"] .context-host .ctx-phase-head {
+  --section-boundary: var(--ctx-tone);
+  --section-band: 2px;
+  --section-wash: 6%;
+  --section-side-width: 3px;
+  padding: 14px 16px 16px;
+  min-height: 44px;
+  column-gap: 12px;
+  font: 650 calc(20px * var(--font-scale, 1))/1.35 var(--reader-sans);
+}
+html[data-appearance="instrument"] .context-host .ctx-card-summary {
+  --section-boundary: var(--ctx-heading-tone);
+  --section-band: 1.5px;
+  --section-wash: 4%;
+  --section-side-width: 2px;
+  margin-inline: 0;
+  padding: 14px 16px 16px;
+  column-gap: 12px;
+  font: 650 calc(18px * var(--font-scale, 1))/1.35 var(--reader-sans);
+}
+html[data-appearance="instrument"]
+  .context-host
+  :is(.ctx-phase-title, .ctx-context-item-title, .ctx-case-title, .ctx-common-title, .ctx-overview-title) {
+  font: inherit;
+}
+html[data-appearance="instrument"] .context-host .ctx-phase-title {
+  color: inherit;
+}
+html[data-appearance="instrument"] .context-host :is(.ctx-phase-content, .ctx-phase-content--semantic) {
+  padding: 10px 0 12px var(--section-indent, 16px);
+}
+html[data-appearance="instrument"] .context-host .ctx-collection-list {
+  --ctx-item-title-gap: 12px;
+}
+html[data-appearance="instrument"] .context-host .ctx-context-item-body {
+  padding-inline-start: calc(
+    16px + var(--ctx-item-marker-width) + var(--ctx-item-title-gap) + var(--section-indent, 16px)
+  );
+}
+html[data-appearance="instrument"] .context-host :is(.ctx-overview-body, .ctx-common-body) {
+  padding-inline-start: calc(16px + var(--section-indent, 16px));
+}
+html[data-appearance="instrument"] .context-host .ctx-phase-content--semantic > .ctx-case-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-appearance="instrument"] .context-host .ctx-case-head {
+  grid-template-columns: 20px minmax(0, 1fr) 16px;
+}
+html[data-appearance="instrument"] .context-host .ctx-case-head:has(> .dsl-detail-pin) {
+  grid-template-columns: 20px minmax(0, 1fr) 32px 16px;
+}
+html[data-appearance="instrument"] .context-host .ctx-case-kind {
+  display: block;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: currentColor;
+  font-size: 0;
+  color: var(--ctx-case-tone);
+  mask: var(--ctx-case-icon) center/contain no-repeat;
+}
+.ctx-case-label {
+  color: var(--ctx-case-tone);
+  margin-inline-end: 8px;
+  font-weight: 600;
+}
+html[data-appearance="instrument"] .context-host .ctx-case-body {
+  padding-inline-start: calc(16px + 20px + 12px + var(--section-indent, 16px));
+}
+/* Expanded prose shares the section inset. It must not pay the widths
+   of the marker and tool icons again on every nested card. */
+@container (max-width: 32em) {
+  html[data-appearance="instrument"]
+    .context-host
+    :is(.ctx-context-item-body, .ctx-case-body, .ctx-overview-body, .ctx-common-body) {
+    padding-inline-start: var(--section-indent, 10px);
+  }
+}
+/* The source Context has one directory. Published old toolbars retain their
+   native child addresses while staying out of the rendered layout. */
+.context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body > .ctx-toolbar {
+  display: none;
+}
+.context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body:not([hidden]) {
+  grid-template-columns: minmax(0, 1fr) clamp(208px, 26cqw, 264px);
+  column-gap: 0;
+}
+.context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body > .ctx-prose {
+  grid-row: 1;
+}
+.context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body > .ctx-foot {
+  grid-row: 2;
+  grid-column: 1;
+  min-height: 36px;
+  padding: 4px 12px;
+}
+.ctx-outline {
+  position: sticky;
+  top: var(--ctx-outline-top, var(--context-sticky-top, var(--topbar-h)));
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  min-width: 0;
+  height: var(--ctx-outline-height, 0px);
+  max-height: var(--ctx-outline-height, calc(100dvh - 80px));
+  margin: 0;
+  border-inline-start: 1px solid var(--border-light);
+  background: var(--reader-outline-background);
+  z-index: 4;
+}
+.ctx-outline[data-collapsed] {
+  height: auto;
+}
+.ctx-outline-scroll {
+  flex: 1;
+  min-height: 0;
+  scrollbar-gutter: stable;
+}
+.ctx-outline [hidden] {
+  display: none;
+}
+.ctx-outline button:focus-visible {
+  outline: 1px solid var(--reader-focus);
+  outline-offset: -2px;
+}
+@container (max-width:640px) {
+  .context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ctx-outline {
+    grid-column: 1;
+    justify-self: end;
+    width: min(var(--ctx-outline-width, 240px), 85cqw);
+    box-shadow: 0 4px 18px var(--shadow);
+  }
+  .ctx-outline[data-collapsed] {
+    width: auto;
+  }
+}
+/* The same one-step ownership/guide model as ordinary sections. Marker width
+   belongs to the heading grid and never gets added to prose indentation. */
+html[data-appearance="instrument"] .context-host .ctx-prose--structured {
+  padding-inline-start: 0;
+}
+html[data-appearance="instrument"] .context-host .ctx-phase {
+  --section-guide-color: var(--ctx-tone);
+}
+html[data-appearance="instrument"]
+  .context-host
+  :is(.ctx-context-item-card, .ctx-overview-card, .ctx-case, .ctx-common) {
+  --section-guide-color: var(--ctx-heading-tone);
+}
+html[data-appearance="instrument"] .context-host .ctx-collection-list {
+  --ctx-item-marker-width: calc(var(--ctx-number-columns, 1) * 1ch);
+}
+html[data-appearance="instrument"] .context-host .ctx-card-summary {
+  --ctx-item-marker-width: calc(var(--ctx-number-columns, 1) * 1ch);
+  grid-template-columns: var(--ctx-item-marker-width) minmax(0, 1fr) 16px;
+  font-family: var(--reader-mono);
+  align-items: start;
+}
+html[data-appearance="instrument"] .context-host .ctx-card-summary:has(> .dsl-detail-pin) {
+  grid-template-columns: var(--ctx-item-marker-width) minmax(0, 1fr) 32px 16px;
+}
+html[data-appearance="instrument"]
+  .context-host
+  :is(.ctx-context-item-title, .ctx-case-title, .ctx-overview-title, .ctx-common-title) {
+  font-family: var(--reader-sans);
+}
+html[data-appearance="instrument"] .context-host .ctx-context-item-marker {
+  display: block;
+  grid-column: 1;
+  grid-row: 1;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  mask: none;
+  background: transparent;
+  color: var(--ctx-heading-tone);
+  font: 600 calc(18px * var(--font-scale, 1))/1.35 var(--reader-mono);
+  text-align: end;
+}
+html[data-appearance="instrument"] .context-host :is(.ctx-overview-title, .ctx-common-title) {
+  grid-column: 2;
+  grid-row: 1;
+}
+html[data-appearance="instrument"] .context-host .ctx-case-head {
+  grid-template-columns: var(--ctx-item-marker-width, 2.5em) max-content minmax(0, 1fr) 16px;
+}
+html[data-appearance="instrument"] .context-host .ctx-case-head:has(> .dsl-detail-pin) {
+  grid-template-columns: var(--ctx-item-marker-width, 2.5em) max-content minmax(0, 1fr) 32px 16px;
+}
+html[data-appearance="instrument"] .context-host .ctx-case-kind {
+  grid-column: 2;
+  grid-row: 1;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  mask: none;
+  background: transparent;
+  color: var(--ctx-case-tone);
+  font: inherit;
+  font-family: var(--reader-sans);
+  letter-spacing: 0;
+}
+html[data-appearance="instrument"] .context-host .ctx-case-title {
+  grid-column: 3;
+}
+html[data-appearance="instrument"]
+  .context-host
+  :is(.ctx-context-item-body, .ctx-case-body, .ctx-common-body, .ctx-overview-body) {
+  padding-inline-start: var(--section-indent, 16px);
+}
+/* A persistent, framework sash replaces the directory's mini header. */
+.context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body:not([hidden]) {
+  --ctx-outline-column: clamp(140px, var(--ctx-outline-width, 26cqw), min(420px, 45cqw));
+  grid-template-columns: minmax(0, 1fr) var(--ctx-outline-column);
+}
+html[data-context-outline-disabled] .context-host .ctx-context--source > .ctx-body:not([hidden]) {
+  --ctx-outline-column: 0px;
+}
+.ctx-outline {
+  border: 0;
+  width: 100%;
+  overflow: visible;
+}
+.ctx-outline[data-collapsed] {
+  height: var(--ctx-outline-height, 44px);
+}
+.ctx-outline-sash {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -5px;
+  width: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  cursor: col-resize;
+  z-index: 5;
+}
+.ctx-outline-scroll {
+  margin-inline-start: 0;
+}
+.ctx-outline > .ctx-outline-sash::before {
+  background: transparent;
+}
+.ctx-outline > .ctx-outline-sash:is(:hover, :focus-visible, .active)::before {
+  background: var(--accent);
+  box-shadow: 0 0 5px var(--glow);
+}
+.ctx-outline-sash.active::after {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+/* The source formatting context paints the reserved column too. Native map
+   mirrors omit live navigation controls but retain this same dark backdrop. */
+.context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body:not([hidden])::after {
+  content: "";
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: stretch;
+  box-sizing: border-box;
+  border-inline-start: 1px solid var(--border);
+  background: var(--reader-outline-background);
+  pointer-events: none;
+}
+html[data-context-outline-disabled] .context-host .ctx-context--source > .ctx-body::after {
+  content: none;
+}
+@container (max-width:640px) {
+  .context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .context-host :is(.ctx-context--source, .ctx-context--section) > .ctx-body::after {
+    content: none;
+  }
+  .ctx-outline {
+    width: min(var(--ctx-outline-width, 240px), 85cqw);
+  }
+  .ctx-outline[data-collapsed] {
+    width: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}
+
+.ctx-outline {
+  box-sizing: border-box;
+  border-inline-start: 1px solid var(--border);
+  background: transparent;
+}
+.ctx-outline[data-collapsed] {
+  border: 0;
+}
+@container (max-width:640px) {
+  .ctx-outline:not([data-collapsed]) {
+    background: var(--reader-outline-background);
+    border-inline-start: 1px solid var(--border);
+  }
+}
+.ctx-outline > .ctx-outline-sash {
+  position: absolute;
+  inset-block-start: var(--ctx-sash-top, 0px);
+  inset-block-end: auto;
+  height: var(--ctx-sash-height, 100%);
+}
+.ctx-outline[data-collapsed] > .ctx-outline-sash {
+  inset-inline-start: -10px;
+}
+/* Chapter background Contexts share the same adapter and surface. Their
+   directory stays at the sash until the reader explicitly enables it. */
+.context-host .ctx-context--section > .ctx-body:not([hidden]) {
+  --ctx-outline-column: 0px;
+}
+html[data-section-outline-enabled] .context-host .ctx-context--section > .ctx-body:not([hidden]) {
+  --ctx-outline-column: clamp(140px, var(--ctx-outline-width, 26cqw), min(420px, 45cqw));
+}
+.context-host .ctx-context--section > .ctx-body::after {
+  content: none;
+}
+html[data-section-outline-enabled] .context-host .ctx-context--section > .ctx-body:not([hidden])::after {
+  content: "";
+}
+@container (width > 640px) {
+  /* The inline directory shares the chapter head's surface and edge glow.
+     Only the narrow directory overlays prose and needs its own backdrop. */
+  .content .section-head .ctx-context--section > .ctx-body:not([hidden])::after,
+  .content .section-head .ctx-context--section > .ctx-body > .ctx-outline > .ctx-outline-scroll {
+    background: transparent;
+  }
+}
+/* In the article map only the prose has pixels. The nested scroll surface
+   keeps its width and is drawn separately when the reader points at it. */
+[data-minimap-root] .content .ctx-outline {
+  display: none;
+}
+[data-minimap-root]
+  .content
+  .context-host
+  :is(.ctx-context--source, .ctx-context--section)
+  > .ctx-body::after {
+  background: color-mix(in oklab, var(--bg-surface) 84%, var(--text-secondary));
+  border-inline-start-color: var(--border-light);
+}
+html[data-appearance="instrument"] .ctx-context--section .ctx-phase-head {
+  --section-band: 1.5px;
+  --section-wash: 4%;
+  font-size: calc(18px * var(--font-scale, 1));
+}

@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["astro/client", "node"]
+  },
+  "include": [
+    "compiler/**/*.ts",
+    "compiler/**/*.tsx",
+    "src/client/**/*",
+    "src/shared/**/*",
+    "src/components/**/*",
+    "src/render-doc.tsx"
+  ],
+  "exclude": ["node_modules", "dist"]
+}

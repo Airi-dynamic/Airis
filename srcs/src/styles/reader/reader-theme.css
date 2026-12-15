@@ -1,0 +1,139 @@
+/* Reading surfaces and typography have one owner. Brand/semantic colors are
+   supplied by publicConfigCss; Shiki and Monaco syntax keep their own palette. */
+:root {
+  --reader-sans:
+    "Reader Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "PingFang SC",
+    "Microsoft YaHei", sans-serif;
+  --reader-mono:
+    ui-monospace, "SFMono-Regular", "Cascadia Mono", Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+  --reader-edge-glow-gutter: 24px;
+  --reader-inline-gutter: var(--reader-edge-glow-gutter);
+  /* Aliases of the configured motion tokens (appearance.yaml motion). */
+  --reader-motion: var(--motion-enter, 180ms);
+  --reader-feedback: var(--motion-feedback, 140ms);
+  --reader-heading-edge-glow: inset -48px 0 64px -52px;
+  --reader-radius: 0px;
+  --reader-progress-gradient: linear-gradient(90deg, var(--link), var(--accent));
+  --cv-beacon: #ed182b;
+  /* Color communicates identity and structure, not only interactive state. */
+  --reader-topic: var(--link);
+  --reader-related: var(--ctx-overview);
+  --reader-source: var(--link);
+}
+html[data-appearance="instrument"] {
+  --reader-topic: color-mix(in srgb, var(--link) 92%, black);
+  --reader-source: color-mix(in srgb, var(--link) 92%, black);
+  /* Current-position ink on the pink active tint; plain accent drops to 4.3:1 there. */
+  --reader-current: color-mix(in srgb, var(--accent) 92%, black);
+  --bg: #e4e7ea;
+  --bg-surface: #e9ecef;
+  --bg-secondary: #dce1e5;
+  --bg-code: #e9ecef;
+  --text: #292929;
+  --text-heading: #181818;
+  --text-secondary: #5a5a5a;
+  --text-muted: var(--text-secondary);
+  --border: #7e7e7e;
+  --border-light: #cccccc;
+  --border-blockquote: #d0d0d0;
+  --inline-code-bg: #eeeeee;
+  --accent-soft: #fbe6ee;
+  --selection-bg: #f4c4d6;
+  --pane-bg: #dce1e5;
+  --reader-outline-background: #dce1e5;
+  --reader-outline-hover: #cfd6dd;
+  --reader-outline-guide: #64717e;
+  --reader-dsl-surface: #dce1e5;
+  --reader-dsl-header: #d2d9e0;
+  --pane-active-bg: #fbe6ee;
+  --table-stripe: #f6f6f6;
+  --pre-border: var(--border-light);
+  --topbar-bg: #e9ecef;
+  --shadow: #0000001a;
+  --glow: #fb729930;
+  --scanline: transparent;
+  --sb-thumb: #a4a4a4;
+  --sb-thumb-hover: #7a7a7a;
+  --sb-thumb-active: var(--accent);
+  --reader-focus: var(--link);
+  --reader-chrome: #d7dde3;
+  --reader-floating: #edf0f2;
+  --ctx-neutral: var(--text-secondary);
+  --instrument-line: var(--border-light);
+  --instrument-line-strong: var(--border);
+  --instrument-surface: var(--bg-surface);
+  --instrument-surface-deep: var(--bg-secondary);
+  --instrument-grid: #8080800b;
+  --instrument-shadow: var(--shadow);
+  --reader-popover-shadow: 0 8px 28px #0000001a;
+  /* One continuous hue progression, shared by headings and both outlines. */
+  --reader-hierarchy-start: var(--accent);
+  --reader-hierarchy-end: var(--link);
+  --heading-h1: var(--reader-hierarchy-start);
+  --heading-h2: color-mix(in oklab, var(--reader-hierarchy-start) 80%, var(--reader-hierarchy-end));
+  --heading-h3: color-mix(in oklab, var(--reader-hierarchy-start) 60%, var(--reader-hierarchy-end));
+  --heading-h4: color-mix(in oklab, var(--reader-hierarchy-start) 40%, var(--reader-hierarchy-end));
+  --heading-h5: color-mix(in oklab, var(--reader-hierarchy-start) 20%, var(--reader-hierarchy-end));
+  --heading-h6: var(--reader-hierarchy-end);
+  --palette-band-a: var(--accent);
+  --palette-band-b: color-mix(in oklab, var(--reader-hierarchy-start), var(--reader-hierarchy-end));
+  --palette-band-c: var(--link);
+  color-scheme: light;
+}
+html[data-appearance="instrument"][data-theme="dark"] {
+  --reader-topic: var(--link);
+  --reader-source: var(--link);
+  --reader-current: var(--accent);
+  --bg: #14171d;
+  --bg-surface: #1b1f27;
+  --bg-secondary: #222731;
+  --bg-code: #1f1f1f;
+  --text: #dcdcdc;
+  --text-heading: #f2f2f2;
+  --text-secondary: #aeaeae;
+  --border: #737373;
+  --border-light: #3c3c3c;
+  --inline-code-bg: #2a2a2a;
+  --accent-soft: #392631;
+  --selection-bg: #623448;
+  --pane-bg: #181c23;
+  --reader-outline-background: #1b2027;
+  --reader-outline-hover: #252c35;
+  --reader-outline-guide: #6b7682;
+  --reader-dsl-surface: #20262e;
+  --reader-dsl-header: #252c35;
+  --pane-active-bg: #392631;
+  --table-stripe: #232323;
+  --topbar-bg: #181c23;
+  --shadow: #00000033;
+  --reader-chrome: #252525;
+  --reader-floating: #282e37;
+  --glow: #34d0f430;
+  --sb-thumb: #707070;
+  --sb-thumb-hover: #989898;
+  --reader-popover-shadow: 0 8px 28px #00000040;
+  color-scheme: dark;
+}
+@media (max-width: 720px) {
+  :root {
+    --reader-edge-glow-gutter: 16px;
+  }
+}
+
+.reader-origin {
+  color: var(--text-secondary);
+  font: 12px/20px var(--reader-mono);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.reader-origin:hover {
+  color: var(--link);
+  text-decoration: underline;
+}
+@media (max-width: 1000px) {
+  .reader-origin {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

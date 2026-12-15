@@ -1,0 +1,17 @@
+# 【图形范围检查】长任务集合的范围与详情
+
+用任务列表或本章搜索定位末段任务，再检查所选任务、直接依赖、资源组折叠、定位所选和完整范围。曲线保留全部原始采样。
+
+~~~gantt 连续的独立任务
+unit: ms
+track worker: 执行资源
+  track compute: 运算
+$TASKS
+milestone done: 全部任务完成
+  @track: compute
+  @start: $END
+  @after: task_$COUNT
+counter working: 原始采样
+  @metric_unit: 项
+  @samples: $SAMPLES
+~~~

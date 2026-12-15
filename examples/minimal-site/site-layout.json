@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "files": {
+    "project.yaml": "project.yaml",
+    "assets/logo.png": "assets/logo.png",
+    "assets/mascot.webp": "assets/mascot.webp",
+    "symbols.lock.json": "symbols.lock.json"
+  }
+}

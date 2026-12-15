@@ -1,0 +1,32 @@
+# 【Context 检查】同一块内的连续段落
+
+这份材料把多段正文放在同一个 Context 中，供观察阶段导航、折叠、读点与源码切换。
+
+~~~section 1
+number: 1
+key: logical-context-window
+primary_symbol: none
+topic: 一个 Context 的内部阅读范围
+summary: 在同一个上下文外壳内连续阅读，并在阶段和源码之间往返。
+~~~
+
+~~~context
+source: playground/context-source.cpp
+lines: L1-L3
+primary_symbol: advance_reading_step
+context:
+external_entry:
+读者打开检查材料，从第一段开始向下阅读。
+upstream:
+阅读器接收一个递增的位置值；这里的源码仅用于展示 Context 与相邻代码的原生绑定。
+overview:
+{{PARAGRAPHS}}
+downstream:
+返回相邻源码，观察代码视图与 Context 正文的定位和折叠状态。
+external_exit:
+读者离开本块后再次返回，继续观察同一读点以及已操作的阶段。
+~~~
+
+~~~cpp
+{{SOURCE}}
+~~~

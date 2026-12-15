@@ -1,0 +1,2 @@
+  {{hot}}row {{row}} | value_{{row}} | checksum_{{row}} => 第{{row}}条采样的原始行含义
+    @note: 第{{row}}条采样保留自己的详情，远处的行不得被省略。

@@ -1,0 +1,184 @@
+.own-link-path {
+  fill: none;
+  stroke-width: 1.75px;
+  stroke: var(--xt-line);
+}
+.own-link-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14px;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+/* 悬浮高亮时的不透明衬底：以画布底色盖住交叉在它下方的其它边，让被悬浮的
+   这条边像标签卡片一样完全不透明。透明度切换，不参与命中（pointer-events:none）。 */
+.own-link-backdrop {
+  fill: none;
+  stroke: var(--bg-secondary);
+  stroke-width: 8px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--motion-feedback, 140ms) ease;
+}
+.own-link-backdrop.is-edge-active {
+  opacity: 1;
+}
+.own-link-path-r {
+  stroke: color-mix(in srgb, var(--accent) 55%, var(--xt-line));
+}
+.own-link-path-d {
+  stroke-dasharray: 5 4;
+}
+.own-link-path-b {
+  stroke: var(--link);
+}
+.own-link-path.is-hot {
+  stroke: var(--accent);
+  stroke-width: 2px;
+}
+.own-link-path.is-edge-active {
+  stroke: var(--accent);
+  stroke-width: 2px;
+}
+.own-link-marker {
+  fill: var(--xt-line);
+}
+.own-link-marker-r {
+  fill: var(--accent);
+}
+/* 边标签:悬挂在边中点(JS 定位),白底芯片盖住线 */
+.own-link-label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: var(--own-link-label-max, 320px);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+  row-gap: 1px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 6px 10px;
+  font: 400 calc(var(--dsl-text-size, 17px) * 0.85)/1.5 var(--reader-sans);
+  color: var(--text-secondary);
+  text-align: center;
+  pointer-events: auto;
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+.own-link-label > i,
+.own-link-label > .xt-ret {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: wrap;
+}
+.own-link-label > i {
+  font-style: normal;
+  color: var(--text);
+}
+.own-link-label code.xt-tick {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+.own-link-label .xt-ret {
+  font-size: inherit;
+}
+.own-link-label > .dsl-detail-pin {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  opacity: 0;
+}
+.own-link-label-r {
+  border-color: var(--accent);
+  color: var(--text-secondary);
+}
+.own-link-label-r > i {
+  color: var(--text);
+}
+.own-link-label.is-hot {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.own-link-label.is-edge-active {
+  z-index: 20;
+  background: transparent;
+  border-color: var(--accent);
+  box-shadow: none;
+}
+/* 边激活时，端点节点也亮框：hover 边线或标签任意一处，整组一起反应 */
+
+.own-canvas > .own-marker-template {
+  display: none;
+}
+
+.own-link-path {
+  stroke-linejoin: round;
+  stroke-linecap: square;
+  vector-effect: non-scaling-stroke;
+}
+.own-link-port {
+  fill: var(--link);
+  stroke: none;
+}
+.own-link-address {
+  display: block;
+  border-bottom: 1px solid var(--instrument-line);
+  padding-bottom: 4px;
+  margin-bottom: 3px;
+  color: var(--link);
+  font: 10px/1.45 var(--reader-mono);
+  overflow-wrap: anywhere;
+}
+.own-link-label {
+  border-inline-start: 2px solid var(--link);
+  text-align: start;
+}
+.own-canvas:has(.own-link-edge.is-edge-active) .own-link-edge:not(.is-edge-active),
+.own-canvas:has(.own-link-edge.is-edge-active) .own-link-label:not(.is-edge-active) {
+  opacity: 0.22;
+}
+.own-link-edge {
+  transition: opacity var(--motion-feedback);
+}
+.own-link-edge.is-edge-active .own-link-port {
+  stroke: var(--accent);
+  fill: var(--accent);
+}
+
+.own-link-label-leader {
+  fill: none;
+  stroke: var(--xt-line);
+  stroke-width: 1px;
+  opacity: 0.65;
+  pointer-events: none;
+}
+.own-link-edge.is-edge-active .own-link-label-leader {
+  opacity: 1;
+}
+
+/* Only the bridge's narrow underlay interrupts the crossed wire. The main
+   path stays continuous, so marker-end never creates arrows at a crossover. */
+.own-link-bridge {
+  fill: none;
+  stroke: var(--bg-code);
+  stroke-width: 6px;
+  pointer-events: none;
+}
+
+.own-link-crossovers {
+  pointer-events: none;
+}

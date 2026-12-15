@@ -1,0 +1,15 @@
+{
+  "playground/framework": {
+    "directory": "srcs/playground/framework",
+    "documents": {
+      "entry": "00-【框架检查】阅读器与门户的完整交互.md",
+      "target": "01-【跳转目标】历史返回与集合检索.md",
+      "continuous": "02-【长文检查】连续正文与分页导航.md",
+      "deep": "03-【深层检查】列表祖先与叶节点.md",
+      "hierarchy": "04-【层级检查】批量折叠与远处章节.md",
+      "search": "05-【搜索检查】分页语料与跨段跳转.md",
+      "context": "06-【上下文检查】源码说明与独立章节.md",
+      "sourceRange": "10-【源码范围检查】跨窗口导航、坐标与复制.md"
+    }
+  }
+}

@@ -1,0 +1,276 @@
+/* Same code palette and typography as instrument-code.css; only diff geometry differs. */
+.review-diff {
+  margin: 20px 0;
+  border: 1px solid var(--border);
+  min-width: 0;
+  background: var(--bg-code);
+  color: var(--code-ink, var(--text-primary));
+  --rd-added: rgba(155, 185, 85, 0.16);
+  --rd-deleted: rgba(255, 0, 0, 0.12);
+  font-family: var(--reader-mono);
+}
+.source-context .review-diff {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+/* Diff rows are already windowed. A second estimated-height owner would
+   change the scroll geometry when an offscreen excerpt is revealed. */
+.content .source-context:has(.review-diff) {
+  content-visibility: visible;
+  contain-intrinsic-size: none;
+}
+.review-diff[hidden] {
+  display: none;
+}
+.rd-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 12px;
+  background: var(--code-panel, var(--bg-secondary));
+  border-bottom: 1px solid var(--border);
+  font: 12px/1.5 var(--reader-mono);
+}
+.rd-head strong {
+  flex: 1;
+  min-width: 0;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.review-diff button {
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  padding: 4px 7px;
+  cursor: pointer;
+  font: inherit;
+}
+.review-diff button:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+.review-diff button:focus-visible,
+.review-diff:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.review-diff button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.rd-paths,
+.rd-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  color: var(--text-secondary);
+  background: var(--code-panel, var(--bg-secondary));
+  font: 11px/24px var(--reader-mono);
+  border-bottom: 1px solid var(--border-light);
+}
+.rd-paths span,
+.rd-pair span {
+  padding: 0 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 两侧同一个文件时只印一遍，横跨整幅宽度。 */
+.rd-pair[data-rd-span="both"] {
+  grid-template-columns: 1fr;
+}
+.rd-pair-side {
+  margin-right: 6px;
+  color: var(--text-muted);
+}
+/* 跨段省略：这些行从未被摘抄，没有可展开的东西，所以既不给按钮，也不长成
+   折叠栏那样的操作条 —— 用居中的虚线断口表达「此处断开」。 */
+.rd-gap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22px;
+  color: var(--text-muted);
+  font: 11px/1.5 var(--reader-mono);
+  border-block: 1px dashed var(--border);
+  background: transparent;
+  user-select: none;
+}
+.rd-gap span {
+  padding: 0 12px;
+  letter-spacing: 0.06em;
+}
+.rd-event {
+  margin: 0 !important;
+  padding: 8px 12px;
+  font: 12px/1.5 var(--reader-mono);
+}
+.rd-body {
+  min-width: 0;
+  tab-size: 4;
+}
+.rd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 22px;
+}
+.rd-cell {
+  display: flex;
+  min-width: 0;
+  font: calc(14px * var(--font-scale, 1) * var(--code-font-scale, 1))/22px var(--reader-mono);
+  border-left: 3px solid transparent;
+}
+.rd-cell:first-child {
+  border-right: 1px solid var(--border);
+}
+.rd-cell > code {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px 0 4px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  font: inherit !important;
+  white-space: pre;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.rd-cell > code::-webkit-scrollbar {
+  display: none;
+}
+.rd-code-line {
+  display: block;
+  width: max-content;
+  min-width: var(--rd-width-after, 60ch);
+}
+.rd-before .rd-code-line {
+  min-width: var(--rd-width-before, 60ch);
+}
+.rd-code-text {
+  white-space: pre;
+}
+.rd-line {
+  width: 4.5em;
+  flex: none;
+  padding-right: 12px;
+  text-align: right;
+  color: var(--code-gutter, var(--text-muted));
+  user-select: none;
+  font: inherit;
+}
+.rd-note {
+  color: var(--code-comment, #6a9955);
+  white-space: pre;
+  user-select: none;
+  font-style: italic;
+}
+.rd-deleted .rd-before,
+.rd-modified .rd-before {
+  background: var(--rd-deleted);
+  border-left-color: #c74e39;
+}
+.rd-added .rd-after,
+.rd-modified .rd-after {
+  background: var(--rd-added);
+  border-left-color: #629755;
+}
+.rd-cell[data-review-role="core"] {
+  border-left-color: var(--border);
+}
+.rd-cell mark {
+  color: inherit;
+  background: rgba(255, 0, 0, 0.24);
+}
+.rd-after mark {
+  background: rgba(155, 185, 85, 0.3);
+}
+.rd-empty {
+  background: repeating-linear-gradient(
+    135deg,
+    transparent,
+    transparent 3px,
+    color-mix(in srgb, var(--border) 35%, transparent) 3px,
+    color-mix(in srgb, var(--border) 35%, transparent) 4px
+  );
+}
+.rd-scrolltracks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--code-panel);
+  font: calc(14px * var(--font-scale, 1) * var(--code-font-scale, 1)) var(--reader-mono);
+}
+.rd-scrolltrack {
+  overflow-x: scroll;
+  overscroll-behavior-x: contain;
+  min-width: 0;
+  height: 12px;
+}
+/* 单列语境（纯源码视图与统一视图）里没有左右两栏可对齐，路径条也就不该分两栏。 */
+.rd-source-view .rd-scrolltracks,
+.rd-source-view .rd-paths,
+.rd-source-view .rd-pair,
+.review-diff[data-mode="unified"] .rd-pair {
+  grid-template-columns: 1fr;
+}
+.rd-fold-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 25px;
+  padding: 0 10px;
+  color: var(--text-muted);
+  background: var(--code-panel);
+  border-block: 1px solid var(--border-light);
+  font: 11px/1.5 var(--reader-mono);
+}
+.rd-fold-bar > span:last-child {
+  display: flex;
+  flex: none;
+}
+.rd-fold-bar button {
+  min-width: 25px;
+}
+.rd-fold-chunk[hidden] {
+  display: none;
+}
+.review-diff[data-mode="unified"] .rd-row {
+  grid-template-columns: 1fr;
+}
+.review-diff[data-mode="unified"]:not([data-source-only]) .rd-equal .rd-before,
+.review-diff[data-mode="unified"] .rd-empty {
+  display: none;
+}
+.review-diff[data-mode="unified"] .rd-cell {
+  border-right: 0;
+}
+.ctx-source-side {
+  color: var(--text-muted);
+  font-size: 11px;
+  padding-right: 4px;
+}
+@media (max-width: 720px) {
+  .rd-fold-bar {
+    flex-wrap: wrap;
+  }
+}
+:where(html[data-reader-touch]) {
+  .rd-head > [data-diff-mode],
+  .rd-fold-bar button {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+  .rd-fold-bar > span:last-child {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+  }
+  .rd-scrolltrack {
+    height: 22px;
+  }
+}

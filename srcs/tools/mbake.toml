@@ -1,0 +1,10 @@
+[formatter]
+space_around_assignment = true
+space_before_colon = false
+space_after_colon = true
+# Keep deliberate breaks and indentation in GNU Make recipes and macros.
+normalize_line_continuations = false
+normalize_empty_lines = false
+fix_missing_recipe_tabs = false
+auto_insert_phony_declarations = false
+group_phony_declarations = false

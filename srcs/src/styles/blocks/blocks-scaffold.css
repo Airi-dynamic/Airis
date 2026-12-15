@@ -1,0 +1,520 @@
+/* DSL 块公共骨架：容器、标题、折叠与详情入场。 */
+
+.custom-block {
+  --instrument-surface: var(--reader-dsl-surface, var(--bg-secondary));
+  --instrument-surface-deep: var(--reader-dsl-header, var(--bg-secondary));
+  position: relative;
+  margin: 22px 0;
+  border: 1px solid var(--instrument-line);
+  border-radius: 0;
+  background: var(--instrument-surface);
+  box-shadow:
+    inset 3px 0 0 var(--accent),
+    inset 0 1px 0 color-mix(in srgb, var(--text-heading) 7%, transparent),
+    0 8px 24px -20px var(--instrument-shadow);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.custom-block::before {
+  content: "";
+  position: absolute;
+  z-index: 5;
+  top: -1px;
+  right: 18px;
+  width: 54px;
+  border-top: 2px solid color-mix(in srgb, var(--accent) 72%, transparent);
+  pointer-events: none;
+}
+.custom-block:hover {
+  border-color: var(--instrument-line-strong);
+  box-shadow:
+    inset 3px 0 0 var(--accent),
+    inset 0 1px 0 color-mix(in srgb, var(--text-heading) 9%, transparent),
+    0 10px 28px -20px var(--instrument-shadow);
+}
+.custom-block .cb-guide {
+  border-bottom: 1px solid var(--instrument-line);
+  background: var(--instrument-surface-deep);
+}
+:is(.custom-block, .dsl-pinned-header) .cb-head {
+  display: grid;
+  grid-template-columns: 4px minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 11px;
+  min-height: 39px;
+  padding: 0 13px 0 0;
+  list-style: none;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 760;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--link) 8%, transparent), transparent 42%),
+    var(--instrument-surface-deep);
+  user-select: text;
+  transition:
+    color 0.16s ease,
+    background-color 0.16s ease;
+}
+:is(.custom-block, .dsl-pinned-header) .cb-head::-webkit-details-marker {
+  display: none;
+}
+:is(.custom-block, .dsl-pinned-header) .cb-head::before {
+  content: "";
+  align-self: stretch;
+  background: var(--accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--glow) 70%, transparent);
+}
+:is(.custom-block, .dsl-pinned-header) .cb-head-title {
+  min-width: 0;
+  padding-block: 9px;
+  overflow-wrap: anywhere;
+  user-select: text;
+  cursor: text;
+}
+.custom-block .cb-head-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 11px;
+  border-left: 1px solid var(--instrument-line);
+  color: color-mix(in srgb, var(--link) 72%, var(--text-secondary));
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.custom-block .cb-head-action i {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -2px;
+  transition:
+    rotate 0.18s ease,
+    translate 0.18s ease;
+}
+.custom-block .cb-guide[open] .cb-head-action i {
+  rotate: 225deg;
+  translate: 0 2px;
+}
+.custom-block .cb-head:is(:hover, :focus-visible) {
+  color: var(--text-heading);
+  outline: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--link) 13%, transparent), transparent 52%),
+    var(--instrument-surface-deep);
+}
+/* 树形 DSL 的源码位置属于低频核对信息。顶栏为眼睛按钮留出一个真实操作格，
+   图标、描边和反馈节奏沿用主框架的“显示调整”按钮，而不是额外悬浮一枚徽章。 */
+.custom-block.xt > .xt-head {
+  position: relative;
+  border-bottom: 1px solid var(--instrument-line);
+  background: var(--instrument-surface-deep);
+}
+.custom-block.xt > .xt-head > .cb-guide {
+  border-bottom: 0;
+}
+.custom-block.xt > .xt-head:has(> .xt-source-toggle) .cb-head {
+  padding-right: 52px;
+}
+.xt-source-toggle {
+  appearance: none;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  min-width: 42px;
+  height: 39px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: color-mix(in srgb, var(--accent) 68%, var(--text-secondary));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 64%);
+  cursor: pointer;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.12s ease;
+}
+.xt-source-toggle svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.xt-source-toggle:is(:hover, :focus-visible) {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--link) 7%, transparent);
+  outline: none;
+}
+.xt-source-toggle:active {
+  transform: translateY(1px);
+}
+.xt-source-toggle[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.custom-block.xt > .xt-head > .xt-source-toggle {
+  position: absolute;
+  z-index: 7;
+  top: 0;
+  right: 0;
+  width: 44px;
+}
+.xt-source-toggle-slash {
+  opacity: 0.78;
+  transition: opacity var(--motion-feedback, 140ms) ease;
+}
+.xt-source-toggle[aria-pressed="true"] .xt-source-toggle-slash {
+  opacity: 0;
+}
+.custom-block .lg-sample {
+  justify-self: start;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  --reader-align-role: columns;
+}
+.custom-block .lg-sample :is(.xt-cond, .xt-ret, .xt-type, .xt-band, .xt-wave, .xt-unwind) {
+  font-size: var(--dsl-support-size, 14px);
+  line-height: 1.6;
+}
+.custom-block .lg-row:has(.xt-rpc) > .lg-sample {
+  width: 100%;
+}
+/* Composite examples belong to the guide's available width, not the diagram's
+   intrinsic canvas. Both endpoints keep their operation and process identity. */
+.custom-block .lg-sample .xt-rpc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+  width: 100%;
+  max-width: 100%;
+  gap: 6px;
+  padding: 0;
+}
+.custom-block .lg-sample .xt-rpc-endpoint {
+  min-width: 0;
+  gap: 8px;
+  padding: 8px;
+}
+.custom-block .lg-sample .xt-rpc-emblem {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.custom-block .lg-sample .xt-rpc-description {
+  min-width: 0;
+}
+.custom-block .lg-sample :is(.xt-rpc-operation, .xt-rpc-identity) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.custom-block .lg-sample .xt-rpc-arrow {
+  width: 36px;
+  height: 24px;
+}
+.custom-block .lg-sample .xt-wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: inherit;
+  white-space: nowrap;
+}
+.custom-block .lg-sample .xt-wave::before {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 16px;
+  background: var(--link);
+  opacity: 1;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M1 9c3-10 7 10 11 0s7 10 11 0' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+.custom-block .lg-sample .xt-wave::after {
+  content: none;
+}
+@container (max-width:360px) {
+  .custom-block .lg-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .custom-block .lg-sample .xt-rpc {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+  .custom-block .lg-sample .xt-rpc-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+}
+/* 图例专用样品元素 */
+/* The sample is the tree toggle itself (.xt-tgl::before): same box, same clip, one glyph. */
+.cb-guide .lg-tri {
+  display: inline-block;
+  width: 8px;
+  height: 11px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  color: transparent;
+  overflow: hidden;
+}
+.cb-guide .lg-hotrow {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 0;
+  background: var(--accent-soft);
+  font-size: 12px;
+  color: var(--text-heading);
+}
+.cb-guide .dsl-arrow {
+  display: block;
+  width: 64px;
+  height: 16px;
+  color: var(--link);
+  vertical-align: middle;
+  overflow: visible;
+}
+.dsl-arrow-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+  vector-effect: non-scaling-stroke;
+}
+.dsl-arrow-head {
+  fill: currentColor;
+  stroke: none;
+}
+.cb-guide .lg-arrow.lg-rpc {
+  color: var(--accent);
+  filter: drop-shadow(0 0 5px var(--glow));
+}
+/* 图例中的泳道芯片样品尺寸收紧 */
+.cb-guide :is(.sw-step, .sw-note) {
+  display: inline-block;
+}
+.cb-guide .lg-sw-loop {
+  display: inline-block;
+  padding: 1px 9px;
+  border: 1px dashed var(--link);
+  border-radius: 3px;
+  color: var(--link);
+  background: var(--bg-code);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* ══ 行内元素（三种图共用：代码短语 / 说明 / 分支 / 标签列）══ */
+.xt {
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  /* 树形连线颜色：比 --border 深两档，保证树结构一眼可见 */
+  --xt-line: #8b939b;
+  --tree-source-column: clamp(160px, 20vw, 238px);
+}
+[data-theme="dark"] .xt {
+  --xt-line: #59646d;
+}
+.custom-block.xt {
+  container-type: inline-size;
+}
+/* 所有定制语法的“图体”统一按需承接横向溢出。滚动留在标题符号抽屉之下，
+   因而只移动真正过宽的内容；内容未超过可用宽度时不会出现滚动条。 */
+:is(.xt-scroll, .sw-scroll, .tl-scroll, .bl-body, .mx-scroll, .gg-wrap, .gm-body) {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.is-drag-scrolling,
+.is-drag-scrolling * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+/* 低频来源/说明的公共语义载体与视口级浮层。owner 内只保留可访问描述，
+   可视副本由 dsl-details.ts 搬到 body，因而不会被图体 overflow 或 scale 裁切。 */
+[data-dsl-detail-owner] {
+  position: relative;
+}
+@keyframes dsl-detail-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* 块内文本里的 `标识符`：在等宽语境中只是去掉反引号，在 sans 语境（说明行、
+   泳道芯片）里换回等宽字体，与正文里的行内代码观感一致。 */
+.custom-block code.xt-tick,
+.sc-prose code.xt-tick,
+.dsl-detail-popover code.xt-tick {
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: inherit;
+  background: none;
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+.xt .xt-code {
+  color: var(--text-heading);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.xt .xt-prose {
+  font-family: var(--reader-sans);
+  color: var(--text);
+  font-size: 13px;
+}
+.xt .xt-cond {
+  color: var(--text-heading);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.xt .xt-cond::before {
+  content: "◇ ";
+  color: var(--link);
+}
+.xt .xt-loc {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--reader-label-line);
+  background: var(--pane-active-bg);
+  border: 1px solid var(--border-light);
+  border-radius: 2px;
+  padding: 0 5px;
+  white-space: nowrap;
+}
+.xt .xt-file {
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--reader-label-file);
+  background: var(--bg-code);
+  border: 1px solid var(--border-light);
+  border-radius: 2px;
+  padding: 0 5px;
+  white-space: nowrap;
+}
+.xt .xt-type {
+  font-size: 12px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.xt .xt-type::before {
+  content: "→ ";
+  opacity: 0.7;
+}
+.xt .xt-ret {
+  font-size: 12px;
+  color: var(--accent);
+  white-space: pre-wrap;
+}
+.xt .xt-ret::before {
+  content: "⇒ ";
+  opacity: 0.8;
+}
+.xt .xt-hot {
+  color: var(--accent);
+  text-shadow: 0 0 6px var(--glow);
+}
+.xt .xt-note {
+  font-family: var(--reader-sans);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.custom-block .xt-note::before {
+  content: "// ";
+  font-family: ui-monospace, Menlo, monospace;
+  opacity: 0.6;
+}
+/* 注释在所有 DSL 中沿用代码阅读习惯里的 `//`。泳道旁注的正文不是
+   xt-note，而是普通 prose/code，故在旁注卡内补上同一前缀。详情浮层中的
+   @note 与 @source 尾注也使用同一符号；来源路径本身不属于注释。 */
+.cb-guide .sw-note::before,
+.swimlane .sw-note :is(.xt-code, .xt-prose, .xt-cond)::before,
+.dsl-detail-popover [data-dsl-detail-kind="note"] > code::before,
+.dsl-detail-popover [data-dsl-detail-kind="source"] > [data-dsl-text-role="comment"]::before {
+  content: "// ";
+  font-family: ui-monospace, Menlo, monospace;
+  opacity: 0.6;
+}
+/* 树形 DSL 的说明与来源由语义网格分开安置；这里仅定义各标签自身的折行。 */
+.xt .dsl-inline-note {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.xt .dsl-inline-sources {
+  display: inline-flex;
+  flex-wrap: wrap;
+  flex: 0 1 auto;
+  align-items: flex-start;
+  gap: 3px 5px;
+  min-width: 0;
+}
+.xt .dsl-inline-source {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.xt .dsl-inline-source > .xt-note,
+.xt .dsl-inline-note {
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+/* ══ 树形骨架（callchain / ownership 共用）══
+   连线 │ ├─ └─ 由伪元素绘制：纵向干线挂在每个子节点上，
+   横向接臂指向行首；末子节点干线止于接臂高度（└─）。 */
+.xt ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Article prose gives every li a 4px block margin. Tree nodes are geometry,
+   not prose list items: allowing that rule through creates collapsed 4/8px
+   gaps depending on whether a leaf sits beside a leaf, a nested ul or a root
+   details element. Reset both axes here so every 24px row contributes exactly
+   one identical vertical beat across callchain, filetree and ownership. */
+.xt li {
+  margin: 0;
+  padding: 0;
+}
+/* 窄容器下整树横向滚动，避免主体文本频繁折行破坏树形节奏 */
+.xt .xt-scroll {
+  overflow-x: auto;
+}
+.xt .xt-root {
+  padding: 12px 18px 14px;
+  min-width: 0;
+}
+/* Source metadata shares a stable canvas with the tree content. The client
+   sizes that canvas to the widest occupied row so the source track starts
+   immediately after the tree, while the visibility toggle never moves it. */
+.xt.has-tree-sources .xt-root {
+  box-sizing: border-box;
+  min-width: 0;
+}
+/* Hidden source metadata must not suppress scrolling of real tree content.
+   Keep its measurable box before the LTR scroll origin, so even a source
+   wider than the entire tree cannot create a phantom right-hand canvas. */
+.xt.has-tree-sources:not(.is-tree-source-visible) .xt-tree-sources {
+  left: auto;
+  right: 100%;
+}
+.xt.has-tree-sources.is-tree-source-visible > .xt-scroll,
+.xt.has-tree-sources.is-tree-source-visible > .reader-block > .xt-scroll {
+  overflow-x: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+}

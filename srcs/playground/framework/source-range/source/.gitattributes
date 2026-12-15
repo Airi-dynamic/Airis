@@ -1,0 +1,4 @@
+# Frozen source examples deliberately contain BOM, CR, LF and split CRLF.
+src/*.ts -text
+src/carriage-return.ts whitespace=trailing-space,space-before-tab,cr-at-eol
+src/reference-pages.ts whitespace=trailing-space,space-before-tab,cr-at-eol

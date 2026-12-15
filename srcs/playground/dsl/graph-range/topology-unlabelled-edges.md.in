@@ -1,0 +1,4 @@
+input_{{group}} -> execute_{{group}}
+execute_{{group}} => output_{{group}}
+output_{{group}} -> input_{{next}}
+output_{{group}} --> input_{{previous}}

@@ -1,0 +1,99 @@
+@@AIRIREVIEW@@
+
+# 【审查范围检查】折叠、双栏与横向滚动
+~~~section title
+title: 【审查范围检查】折叠、双栏与横向滚动
+context: NO_NEED_TO_EXPLAIN
+~~~
+
+这份材料比较一个返回值改动。展开长段相同代码，切换统一／双栏视图，再从任意一侧横向滚动；两侧应保持同一源码列。收起、重新展开后仍应保持原来的横向位置。选择源代码并复制时，行号、工具栏与作者说明不应混入。
+
+点击代码激活原生阅读器后，再用顶部水平轨道和触控板横移，检查原生代码与其它静态行仍处于同一个横向位置。继续滚动，使新的代码窗口进入视野，确认它沿用当前偏移；切换统一／双栏时也应保持。改变代码字号后，原生代码应延续静态代码使用的字体与字号。
+
+~~~section 2
+number: 1
+key: review-range-section-increment
+symbol: inspect_range
+topic: 返回值与连续上下文
+context:
+upstream:
+从两个提交里同一个函数的返回语句开始读，留意哪一行发生了变化。
+overview:
+比较一处返回值变化，展开 256 行上下文并检查共享横向偏移。
+downstream:
+滚到上下文末尾的长行，再切换视图，比较两边此时正在看的源码列。
+~~~
+
+两个版本只在返回表达式上不同，后面的连续注释用于阅读、折叠和定位。最宽的一行位于末端，初次打开时即应有正确的横向范围。
+
+~~~context
+diff: review-range-increment
+context:
+external_entry:
+从审查检查材料进入一处返回值比较。
+upstream:
+两个版本由随附源文本生成的固定 Git 提交保存。
+overview:
+展开上下文，切换双栏和统一视图，再水平滚动并选择复制。
+downstream:
+收起后重新展开，检查可见代码是否延续此前的位置。
+external_exit:
+返回同一份审查材料，继续比较独立源码视图。
+~~~
+
+~~~diff arithmetic
+id: review-range-increment
+title: 连续上下文中的返回值变化
+before: inspection.cpp:L1-L261
+after: inspection.cpp:L1-L261
+notes:
+  - {side: before, file: inspection.cpp, line: 2, text: 直接返回输入值。}
+  - {side: after, file: inspection.cpp, line: 2, text: 返回输入值加一。}
+@@ before
+@@BEFORE@@
+@@ after
+@@AFTER@@
+~~~
+
+上下文中的连续标记和末端长行属于真实源码内容；折叠与侧栏操作只改变呈现方式。
+
+~~~section 2
+number: 2
+key: review-range-section-source
+symbol: inspect_tail
+topic: 独立源码的连续窗口
+context:
+upstream:
+前面的差异只突出修改行。要连续读完整个函数，可以打开修改后的文件。
+overview:
+阅读同一版本的完整 261 行，检查单侧横向轨道与连续选择复制。
+downstream:
+选取几行文字并复制，再回到差异视图找到同一条返回语句。
+~~~
+
+这个视图只显示新版本。源码正文应连续呈现，空的一侧不应出现可交互的横向轨道。
+
+~~~context
+source-ref: review-range-source
+context:
+external_entry:
+从同页双栏比较进入新版本源码。
+upstream:
+读取与上方比较相同的固定 after 提交。
+overview:
+连续滚动到末端的长行，并检查单侧横向滚动和源码复制。
+downstream:
+返回上方差异视图，对比两处相同的源码行。
+external_exit:
+继续阅读这份审查材料。
+~~~
+
+~~~source after
+id: review-range-source
+title: 新版本的连续源码
+source: inspection.cpp:L1-L261
+@@ after
+@@AFTER_SOURCE@@
+~~~
+
+这处源码与上方新版本使用相同的原始文本和行号，连续阅读时不应混入不存在的旧版内容。

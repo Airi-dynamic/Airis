@@ -1,0 +1,20 @@
+bookmarkCacheCapacity: 6
+bookmarkCacheOpen: false
+codeFontScale: 1
+dslFontScale: 1
+fontScale: 1
+guideFontScale: 1.1
+leftOpen: true
+leftWidth: 300
+mascot: true
+mascotOpacity: 12
+outline:
+  autoFollow: true
+  sourceCutoff: 1
+reticle: true
+reticleAuto: true
+reticleSight: cross
+rightOpen: true
+rightWidth: 240
+theme: dark
+uiFontScale: 1.1

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "title": "DSL 检查 · 连续章节与源码",
+  "prepare": "framework",
+  "retainedOutput": ".cache/site/playground/dsl/framework-reading/source-html",
+  "sources": [
+    "docs/playground/framework/02-【长文检查】连续正文与分页导航.md",
+    "docs/playground/framework/06-【上下文检查】源码说明与独立章节.md"
+  ]
+}

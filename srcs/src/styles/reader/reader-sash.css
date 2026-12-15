@@ -1,0 +1,223 @@
+/* Shared square sash; geometry changes with the axis, paint stays identical. */
+.reader-sash {
+  --sash-grip-w: 10px;
+  --sash-grip-h: 38px;
+  position: relative;
+  touch-action: none;
+  background: transparent;
+}
+.reader-sash[data-sash-axis="horizontal"] {
+  --sash-grip-w: 38px;
+  --sash-grip-h: 10px;
+}
+.reader-sash:is(:hover, :focus-visible) {
+  background: transparent;
+}
+.reader-sash::before {
+  content: "";
+  position: absolute;
+  inset: 0 4px;
+  background: var(--border);
+  transition:
+    background-color var(--motion-feedback, 140ms) ease,
+    box-shadow var(--motion-feedback, 140ms) ease;
+}
+.reader-sash[data-sash-axis="horizontal"]::before {
+  inset: auto 0;
+  top: 50%;
+  height: 2px;
+  transform: translateY(-50%);
+}
+.reader-sash::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--sash-grip-w);
+  height: var(--sash-grip-h);
+  box-sizing: border-box;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--pane-bg) 88%, var(--border));
+  transition:
+    border-color var(--motion-feedback, 140ms) ease,
+    background-color var(--motion-feedback, 140ms) ease;
+}
+.reader-sash .reader-sash-grip {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 13px;
+  transform: translate(-50%, -50%);
+  background: repeating-linear-gradient(180deg, var(--text-secondary) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+.reader-sash[data-sash-axis="horizontal"] .reader-sash-grip {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.reader-sash:is(:hover, :focus-visible, [data-sash-dragging])::before,
+.divider.active .reader-sash::before {
+  background: var(--accent);
+  box-shadow: 0 0 5px var(--glow);
+}
+.reader-sash:is(:hover, :focus-visible, [data-sash-dragging])::after,
+.divider.active .reader-sash::after {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* The value fill shares the reader progress palette. Native thumbs keep
+   their input hit area while the paint follows the current value. */
+@property --range-shown {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+@property --range-lag {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+input[type="range"] {
+  --range-shown: var(--range-ratio, 0.5);
+  appearance: none;
+  -webkit-appearance: none;
+  --range-track-height: 10px;
+  --range-thumb-size: 17px;
+  --range-progress: calc(var(--range-thumb-size) / 2 + (100% - var(--range-thumb-size)) * var(--range-shown));
+  --range-track: color-mix(in srgb, var(--text-secondary) 20%, var(--bg-surface));
+  --range-tick: color-mix(in srgb, var(--text-secondary) 55%, transparent);
+  --range-border: color-mix(in srgb, var(--text-secondary) 18%, transparent);
+  --range-paint:
+    var(--reader-progress-gradient) left / var(--range-progress) 100% no-repeat, var(--range-ticks, none),
+    var(--range-track);
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+:is(.display-range-row, .cv-range-row, .toc-depth-control) input[type="range"] {
+  height: 36px;
+}
+.toc-depth-control input[type="range"] {
+  height: 28px;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: var(--range-track-height);
+  border-radius: 999px;
+  background: var(--range-paint);
+  box-shadow: inset 0 0 0 1px var(--range-border);
+}
+input[type="range"]::-moz-range-track {
+  height: var(--range-track-height);
+  border: 0;
+  border-radius: 999px;
+  background: var(--range-paint);
+  box-shadow: inset 0 0 0 1px var(--range-border);
+}
+input[type="range"]::-moz-range-progress {
+  background: transparent;
+}
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: var(--range-thumb-size);
+  height: var(--range-thumb-size);
+  margin-top: calc((var(--range-track-height) - var(--range-thumb-size)) / 2);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  box-shadow:
+    inset 0 0 0 3px var(--bg-surface),
+    inset 0 0 0 10px var(--accent);
+}
+input[type="range"]::-moz-range-thumb {
+  width: var(--range-thumb-size);
+  height: var(--range-thumb-size);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  box-shadow:
+    inset 0 0 0 3px var(--bg-surface),
+    inset 0 0 0 10px var(--accent);
+}
+input[type="range"]:is(:hover, :active) {
+  --range-border: color-mix(in srgb, var(--text-secondary) 35%, transparent);
+}
+input[type="range"]::-webkit-slider-thumb {
+  translate: var(--range-lag) 0;
+  transition:
+    scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease;
+}
+input[type="range"]::-moz-range-thumb {
+  translate: var(--range-lag) 0;
+  transition:
+    scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.25s ease;
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  scale: 0.92;
+  box-shadow:
+    0 1px 3px #0003,
+    0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent),
+    inset 0 0 0 3px var(--bg-surface),
+    inset 0 0 0 10px var(--accent);
+}
+input[type="range"]:active::-moz-range-thumb {
+  scale: 0.92;
+  box-shadow:
+    0 1px 3px #0003,
+    0 0 0 3px color-mix(in srgb, var(--accent) 28%, transparent),
+    inset 0 0 0 3px var(--bg-surface),
+    inset 0 0 0 10px var(--accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  input[type="range"]::-webkit-slider-thumb {
+    transition: none;
+  }
+  input[type="range"]::-moz-range-thumb {
+    transition: none;
+  }
+}
+input[type="range"]:focus-visible {
+  outline: 2px solid var(--reader-focus);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+input[type="range"]:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.display-range-setting:has(input:disabled) {
+  color: var(--text-muted);
+}
+.display-range-setting:has(input:disabled) output {
+  color: var(--text-muted);
+}
+.section-indent-narrow-note {
+  display: none;
+}
+@media (max-width: 720px) {
+  .section-indent-narrow-note {
+    display: inline;
+    margin-inline-start: 6px;
+    color: var(--text-muted);
+    font: inherit;
+  }
+}
+:where(html[data-reader-touch]) {
+  :is(.display-range-row, .cv-range-row, .toc-depth-control) input[type="range"] {
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-sash::before,
+  .reader-sash::after {
+    transition: none;
+  }
+}

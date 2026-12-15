@@ -1,0 +1,291 @@
+/* 顶栏：品牌区、面包屑与控件按钮。 */
+
+.reader-skip-to-content {
+  position: fixed;
+  z-index: var(--layer-transient);
+  top: 8px;
+  left: 12px;
+  padding: 8px 14px;
+  color: var(--text);
+  background: var(--bg-surface);
+  border: 2px solid var(--accent);
+  font: inherit;
+}
+.reader-skip-to-content:not(:focus) {
+  transform: translateY(calc(-100% - 16px));
+}
+:root:is([data-reader-main="source"], [data-reader-main="terminal"]) .reader-skip-to-content {
+  display: none;
+}
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 14px 0 16px;
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+  border-bottom: 1px solid var(--border);
+  z-index: var(--layer-chrome);
+  transform: translateY(0);
+  transition:
+    transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.24s ease;
+}
+.topbar.hidden {
+  transform: translateY(-100%);
+}
+
+.tb-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  user-select: none;
+}
+.logo {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  filter: none;
+  transition:
+    filter 0.24s ease,
+    opacity 0.2s ease;
+}
+[data-theme="dark"] .logo {
+  filter: invert(1);
+}
+/* 商标 + 品牌名是一个整体链接（指向本文档对应的仓库）。链接本身不留痕迹：
+   它长得和原来那段静态文字完全一样，只有悬停变淡、指针变手型。 */
+.tb-brand-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: inherit;
+  text-decoration: none;
+}
+.tb-brand-link:hover .logo {
+  opacity: 0.72;
+}
+.tb-wordmark {
+  line-height: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--text-heading);
+}
+.tb-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  letter-spacing: 0.04em;
+  border-left: 1px solid var(--border);
+  padding-left: 9px;
+  white-space: nowrap;
+}
+.tb-version:empty {
+  display: none;
+}
+
+/* 面包屑：章名 › 当前小节 */
+.tb-crumb {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: block;
+  position: relative;
+  font-size: 14px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.tb-crumb-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 20px;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tb-crumb-full {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: max-content;
+  max-width: min(640px, calc(100vw - 32px));
+  padding: 8px 11px;
+  color: var(--text-heading);
+  background: var(--topbar-bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  box-shadow: 0 8px 24px var(--shadow);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-3px);
+  pointer-events: none;
+  transition:
+    opacity 0.14s ease,
+    visibility 0.14s,
+    transform 0.14s ease;
+}
+.tb-crumb.is-overflowing {
+  cursor: help;
+}
+.tb-crumb.is-overflowing:is(:hover, :focus-visible) .tb-crumb-full {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+}
+.tb-crumb-full::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -12px;
+  height: 12px;
+}
+#crumb-trail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.crumb-ch {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  color: var(--text);
+  font-weight: 600;
+  flex: 0 1 auto;
+}
+.crumb-sec {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: crumb-in 0.3s ease;
+}
+.crumb-sep {
+  color: var(--text-secondary);
+  flex: none;
+}
+@keyframes crumb-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---- 工具按钮：仪表开关，非圆角糖果 ---- */
+.tb-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.tb-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  margin: 0 3px;
+}
+.tb-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  position: relative;
+  transition:
+    color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+  font: 500 12px/1.2 var(--reader-sans);
+}
+.tb-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (any-hover: hover) {
+  .tb-btn:hover {
+    color: var(--accent);
+    border-color: var(--border);
+    box-shadow:
+      inset 0 -2px 0 var(--accent),
+      0 0 8px var(--glow);
+  }
+}
+.tb-btn:active {
+  transform: translateY(1px);
+}
+.tb-btn.on {
+  color: var(--accent);
+  border-color: var(--border);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* 主题按钮双图标切换 */
+#btn-theme .icon-sun {
+  display: none;
+}
+[data-theme="dark"] #btn-theme .icon-sun {
+  display: block;
+}
+[data-theme="dark"] #btn-theme .icon-moon {
+  display: none;
+}
+
+/* 显示调整：独立控制左栏中的可选信息层。 */
+.tb-display {
+  position: relative;
+  display: inline-flex;
+}
+.tb-display-pop {
+  position: absolute;
+  top: 100%;
+  right: -6px;
+  z-index: var(--layer-popover);
+  width: max-content;
+  padding: 7px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s;
+}
+.tb-display:hover .tb-display-pop,
+.tb-display:focus-within .tb-display-pop {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(4px);
+}

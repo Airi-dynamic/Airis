@@ -1,0 +1,8 @@
+version: 1
+description: 源码坐标、跨窗口导航与复制的人工检查资源
+symbols: required
+sources: [framework-source-range]
+mode: local
+checks:
+  comments: false
+minimap: false

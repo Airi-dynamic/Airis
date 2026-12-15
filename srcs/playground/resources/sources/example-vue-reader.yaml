@@ -1,0 +1,8 @@
+kind: local
+path: srcs/playground/examples/vue-reader
+include:
+  - "App.vue"
+  - "package.json"
+  - "tsconfig.json"
+  - "vendor/**/*.ts"
+exclude: []

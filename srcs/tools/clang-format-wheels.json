@@ -1,0 +1,22 @@
+{
+  "darwin-x64": {
+    "name": "clang_format-23.1.5-py2.py3-none-macosx_10_9_x86_64.whl",
+    "url": "https://files.pythonhosted.org/packages/61/b0/a1d8cd44d504469b4e11d39bb56b7201f8680cbf611d22c8aa3b29cc57fd/clang_format-23.1.5-py2.py3-none-macosx_10_9_x86_64.whl",
+    "sha256": "32ec7498f9f1672dff2e65624cf317a1fd64e48a4f582d6c172d440c511bff00"
+  },
+  "darwin-arm64": {
+    "name": "clang_format-23.1.5-py2.py3-none-macosx_11_0_arm64.whl",
+    "url": "https://files.pythonhosted.org/packages/0a/a9/3a17b3eac861ae4d67dd1bed59672028ac66007da056691553ab6cfa1be5/clang_format-23.1.5-py2.py3-none-macosx_11_0_arm64.whl",
+    "sha256": "3fb740335d939dd02252cd5075050fc8858466b16cf9c1efa2f52da3baa816a7"
+  },
+  "linux-arm64": {
+    "name": "clang_format-23.1.5-py2.py3-none-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+    "url": "https://files.pythonhosted.org/packages/24/6c/ecb0739fb3f1798098f4b63c0e22aa0fd5a1d639f3ae4235f8155935a1ef/clang_format-23.1.5-py2.py3-none-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl",
+    "sha256": "e8037e12eae19a9779e01ca6719b8d7f6a939ade8869b061912551c9748a27ad"
+  },
+  "linux-x64": {
+    "name": "clang_format-23.1.5-py2.py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "url": "https://files.pythonhosted.org/packages/0e/cc/06adcfb7dfaea4d2c1929202021d4afcdc26915dc75fc0c72d63855da553/clang_format-23.1.5-py2.py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+    "sha256": "d97ce49911ba8c89ef3f3c0735a9c7818e4780ab4812c67d1c5fcd829d16ae52"
+  }
+}

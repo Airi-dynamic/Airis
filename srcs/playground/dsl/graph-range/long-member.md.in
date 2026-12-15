@@ -1,0 +1,11 @@
+# 【图形范围检查】单个长标签与后续关系
+
+此材料把长文字放在同一个原始图形标签内。可以定位标签末尾，检查标签首尾和后续关系，随后在可读与全图模式之间切换。
+
+~~~diagram topology
+title: 一个完整的长文字成员
+direction: down
+node long_member: 长标签的原文起点。{{long_label}}长标签的原文终点仍可到达
+node after_member: 长标签之后的原始节点
+long_member -> after_member: 长标签之后的完整关系
+~~~

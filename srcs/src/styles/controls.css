@@ -1,0 +1,41 @@
+/* Shared control floor for the reader and terminal. Component rules own size,
+   state feedback and layout. Zero specificity lets those rules win in every
+   delivery path, including runtime-inserted panels. IDE widgets own their CSS. */
+:where(button, input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"]), textarea):not(
+  :where(.monaco-editor *, .airi-monaco-overlays *, .cm-editor *)
+),
+:where(.airi-reader-feature-pane :is(button, input, textarea)) {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--border, var(--term-line, currentColor));
+  border-radius: 0;
+  background: var(--bg-surface, var(--term-bg, transparent));
+  color: inherit;
+  font: inherit;
+}
+:where(button):not(:where(.monaco-editor *, .airi-monaco-overlays *, .cm-editor *)),
+:where(.airi-reader-feature-pane button) {
+  cursor: pointer;
+}
+:where(button:disabled):not(:where(.monaco-editor *, .airi-monaco-overlays *, .cm-editor *)),
+:where(.airi-reader-feature-pane button:disabled) {
+  cursor: default;
+}
+:where(input, textarea):not(:where(.monaco-editor *, .airi-monaco-overlays *, .cm-editor *))::placeholder,
+:where(.airi-reader-feature-pane :is(input, textarea))::placeholder {
+  color: var(--text-secondary, var(--term-muted, currentColor));
+  opacity: 0.7;
+}
+/* All application searches use explicit clear actions. The browser's search
+   decoration/cancel affordances must not reappear in a new search surface. */
+:where(input[type="search"]):not(:where(.monaco-editor *, .airi-monaco-overlays *, .cm-editor *)),
+:where(.airi-reader-feature-pane input[type="search"]) {
+  &::-webkit-search-decoration,
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-results-button,
+  &::-webkit-search-results-decoration {
+    appearance: none;
+    -webkit-appearance: none;
+    display: none;
+  }
+}

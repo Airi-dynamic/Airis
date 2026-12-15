@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "language": "less",
+  "syntaxVersion": "Less.js 4.4.2 historical stylesheet subset",
+  "guides": {
+    "nested": {"titleZh": "Less 嵌套规则与选择器组合", "bodyZh": "Less 允许在一个选择器规则内部再写子规则，编译为 CSS 时会把父级与子级选择器按嵌套关系组合。这是源码组织方式，不意味着浏览器 DOM 也按同样层级静态固定；类名、伪类和节点可由脚本改变。索引记录原始嵌套位置，但不把生成的多个 CSS 选择器或运行时匹配结果误当成一个唯一项目定义。", "sources": [{"title": "Less.js Features: Nested Rules", "url": "https://lesscss.org/features/"}]},
+    "parent": {"titleZh": "Less 父选择器 &", "bodyZh": "`&` 指代当前嵌套规则的父选择器，常用于直接子节点、伪类或组合选择器。编译时它按父规则展开，若父规则包含逗号分支，结果可能不止一条 CSS 选择器。这里解释的是展开顺序和输入边界；静态索引不会据此猜测某个浏览器 DOM 节点一定被选中。", "sources": [{"title": "Less.js Features: Parent Selectors", "url": "https://lesscss.org/features/"}]},
+    "declaration": {"titleZh": "Less 样式声明", "bodyZh": "规则块中的属性和值会先经过 Less 解析和可能的变量、函数展开，随后作为 CSS 声明参与浏览器层叠。当前历史文件的声明均为固定字面形式，但后续主题、媒体条件和脚本仍可改变最终样式。本索引提供原始声明位置与解释，不执行页面渲染，也不把值的视觉效果当作已验证产物。", "sources": [{"title": "Less.js Features", "url": "https://lesscss.org/features/"}]}
+  }
+}

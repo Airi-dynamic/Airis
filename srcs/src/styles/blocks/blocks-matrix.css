@@ -1,0 +1,358 @@
+/* Matrix columns share intrinsic minima, including their row-heading axis. */
+
+/* Pinned labels represent the scroller's live coordinates. Interpolation
+   makes the comparison axes disagree while the reader is moving them. */
+.dsl-pinned-matrix .dsl-pinned-header-clone {
+  transition: none;
+}
+
+/* The mirror must occlude rows behind the comparison axes and match their type. */
+.dsl-pinned-matrix .mx-headrow {
+  background: var(--instrument-surface);
+}
+
+.matrix .mx-scroll {
+  overflow-x: auto;
+  padding: 0;
+}
+.matrix .mx-grid {
+  display: grid;
+  /* Give a column room up to its natural width before distributing unused
+     space. Min-content still protects indivisible code when the table scrolls. */
+  grid-template-columns: var(--mx-tracks, repeat(calc(var(--mx-cols) + 1), minmax(min-content, auto)));
+  width: 100%;
+  column-gap: 0;
+  min-width: min-content;
+  border: 1px solid var(--instrument-line-strong);
+}
+/* Scalar values remain compact; the row-heading track takes spare width so
+   every comparison surface reaches its frame, including numeric matrices. */
+:is(.matrix, .dsl-pinned-matrix) .mx-r {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.8fr) repeat(var(--mx-cols), minmax(140px, 1fr));
+  gap: 0;
+  border-bottom: 0;
+}
+/* All rows share intrinsic column minima. Semantic tokens, not whole code
+   expressions, determine intrinsic width. Long identifiers remain atomic;
+   expressions may wrap at legal boundaries without crossing another cell. */
+.matrix .mx-r {
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+/* Continuations form semantic bands. All columns measure each band together;
+   a wrapped description cannot shift the next item's counterpart elsewhere. */
+.matrix .mx-r.mx-banded {
+  grid-template-rows: repeat(var(--mx-bands), auto);
+}
+.matrix .mx-banded > .mx-rowhead {
+  grid-row: 1 / -1;
+}
+.matrix .mx-banded > .mx-cell {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+}
+.matrix .mx-banded .mx-line {
+  align-content: start;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-r > * {
+  min-width: 0;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-colhead,
+:is(.matrix, .dsl-pinned-matrix) .mx-rowhead,
+:is(.matrix, .dsl-pinned-matrix) .mx-cell,
+:is(.matrix, .dsl-pinned-matrix) .mx-line {
+  /* Emergency arbitrary wrapping can put a closing parenthesis on its own
+     line. Use language line-breaking rules; intrinsic columns scroll instead
+     of tearing punctuation or identifiers away from their explanation. */
+  overflow-wrap: normal;
+}
+/* 与 Markdown 表格一致，以整行为 hover 阅读单位。背景落在各网格单元上，
+   不会被 CSS Grid 的列间边框截断；重点单元格仍保留自己的强调轨。 */
+.matrix .mx-r:not(.mx-headrow) > :is(.mx-rowhead, .mx-cell) {
+  transition: background-color var(--motion-feedback, 140ms) ease;
+}
+.matrix .mx-r:not(.mx-headrow):is(:hover, :focus-within) > :is(.mx-rowhead, .mx-cell) {
+  background: var(--accent-soft);
+}
+/* Matrix 通过共享 DslAnnotations 把一次来源包成一个组。每组独占语义行，
+   文件与行号在空间足够时相邻；不足时整枚行号换到下一行。文件路径优先在
+   renderer 写入的 <wbr> 目录边界换行，只有单个路径段本身超宽时才兜底断词。 */
+.matrix .mx-sources {
+  display: flex;
+  /* Low-frequency metadata must not renegotiate the comparison axes. */
+  contain: inline-size;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  gap: 2px;
+}
+.matrix:not(.is-tree-source-visible) .mx-sources {
+  display: none;
+}
+.matrix .mx-line > .mx-sources {
+  flex: 1 0 100%;
+}
+.matrix .mx-sources .dsl-inline-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  gap: 3px;
+}
+.matrix .mx-sources .xt-file {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.matrix .mx-sources .xt-loc {
+  box-sizing: border-box;
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.matrix .mx-sources .xt-note {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.matrix .mx-r:last-child {
+  border-bottom: none;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-headrow {
+  border-block: 0;
+  align-items: stretch;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-colhead {
+  font-size: var(--dsl-text-size, 12px);
+  line-height: 1.58;
+  font-weight: 700;
+  color: var(--text-heading);
+  position: relative;
+  padding: 9px 12px;
+  border-top: 1px solid var(--instrument-line-strong);
+  background: var(--instrument-surface-deep);
+  border-left: 0;
+  border-bottom: 1px solid var(--instrument-line);
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-rowhead {
+  box-sizing: border-box;
+  min-width: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  font-size: var(--dsl-text-size, 12px);
+  line-height: 1.58;
+  font-weight: 600;
+  color: var(--text-heading);
+  padding: 9px 12px;
+  background: color-mix(in srgb, var(--link) 4%, var(--instrument-surface));
+  border-left: 0;
+  border-bottom: 1px solid var(--instrument-line);
+  row-gap: 5px;
+}
+.matrix :is(.mx-cell, .mx-colhead) {
+  /* A local horizontal scroller is preferable to one-character prose towers. */
+  box-sizing: border-box;
+  min-width: 140px;
+}
+/* Measured suffix spans cover text; border-box headings also own 16px on each side. */
+:is(.matrix, .dsl-pinned-matrix) :is(.mx-rowhead, .mx-colhead).dsl-suffix-row {
+  min-width: calc(var(--dsl-suffix-span) + 24px);
+}
+.matrix .mx-cell.mx-prose-dense {
+  min-width: 220px;
+}
+/* Explicit scalar columns use the actual header/value width, not the 140px
+   reading floor intended for ordinary content. Intrinsic minima still keep
+   identifiers whole; released width belongs to explanatory columns. */
+:is(.matrix, .dsl-pinned-matrix) :is(.mx-cell, .mx-colhead).mx-compact {
+  min-width: min-content;
+}
+/* A numeric axis can be narrow, but its explanation must still read as a
+   horizontal heading, not a stack of Chinese characters. */
+:is(.matrix, .dsl-pinned-matrix) .mx-colhead.mx-compact {
+  min-width: max-content;
+}
+.matrix .mx-rowhead.is-hot {
+  position: relative;
+  padding-inline-start: 20px;
+  background: var(--accent-soft);
+}
+.matrix .mx-cell {
+  background: color-mix(in srgb, var(--link) 3%, var(--instrument-surface));
+  padding: 9px 12px;
+  border-left: 0;
+  border-bottom: 1px solid var(--instrument-line);
+  display: flex;
+  flex-direction: column;
+  row-gap: 5px;
+}
+.matrix .mx-line {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  align-items: baseline;
+  line-height: 18px;
+  font-size: 12px;
+}
+.matrix .mx-line > .xt-code {
+  font-family: var(--reader-sans);
+  color: var(--text);
+}
+.matrix code.mx-inline-code,
+.dsl-pinned-matrix code.mx-inline-code {
+  display: inline;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  --mx-code-accent: var(--text-heading);
+  padding: 0 2px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mx-code-accent);
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 0.94em;
+  font-weight: 600;
+  line-height: 1.35;
+}
+/* No whitespace means no authorised split inside a filename, qualified name,
+   literal or compact expression. Code with spaces uses semantic token guards. */
+:is(.matrix, .dsl-pinned-matrix) .mx-inline-code[data-code-wrap="atomic"] {
+  /* Inline formatting preserves Unicode closing-punctuation constraints.
+     inline-block introduces an extra break opportunity before a following ')' . */
+  display: inline;
+  white-space: nowrap;
+}
+/* Semantic name parts retain the enclosing code's complete atomic width. */
+:is(.matrix, .dsl-pinned-matrix) code.mx-inline-code[data-code-wrap="atomic"] .code-sem {
+  max-width: none;
+  white-space: nowrap;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-inline-code[data-code-wrap="atomic"] wbr {
+  display: none;
+}
+.matrix .mx-rowhead:not(.dsl-suffix-row):has(.mx-inline-code[data-code-wrap="atomic"]) {
+  min-width: min-content;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-inline-code[data-code-kind="constant"] {
+  --mx-code-accent: var(--code-sem-constant, var(--link));
+  border-radius: 2px;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-inline-code[data-code-kind="type"] {
+  --mx-code-accent: var(--code-sem-type, var(--ctx-overview));
+  border-radius: 4px;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-inline-code[data-code-kind="function"] {
+  --mx-code-accent: var(--accent);
+  border-bottom-width: 2px;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-inline-code[data-code-kind="value"] {
+  --mx-code-accent: var(--code-sem-number, var(--ctx-retry));
+  border-style: dashed;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-inline-code[data-code-kind="expression"] {
+  --mx-code-accent: var(--ctx-upstream);
+}
+.matrix .mx-line.is-hot {
+  position: relative;
+  box-sizing: border-box;
+  padding: 2px 5px 2px 20px;
+  background: var(--accent-soft);
+  border-radius: 2px;
+}
+.matrix :is(.mx-line, .mx-rowhead).is-hot > .xt-hot {
+  position: absolute;
+  inset-inline-start: 5px;
+  top: 2px;
+  line-height: 18px;
+}
+.matrix .mx-line .xt-code {
+  font-size: 12px;
+}
+.cb-guide .mx-colhead-demo,
+.cb-guide .mx-rowhead-demo {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 10px;
+  border-radius: 2px;
+}
+.cb-guide .mx-colhead-demo {
+  background: var(--instrument-surface-deep);
+  color: var(--text-heading);
+}
+.cb-guide .mx-rowhead-demo {
+  color: var(--text-heading);
+  border: 1px solid var(--border);
+}
+
+/* The corner joins the comparison axes; it is part of the table, not a badge. */
+:is(.matrix, .dsl-pinned-matrix) .mx-corner {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  border-inline-end: 1px solid var(--instrument-line-strong);
+  border-block-start: 1px solid var(--instrument-line-strong);
+  background: color-mix(in srgb, var(--link) 5%, transparent);
+  color: var(--text-secondary);
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-axis-label {
+  min-width: 0;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-colhead.is-reading-focus {
+  border-top-color: var(--accent);
+  color: var(--text-heading);
+  background: var(--accent-soft);
+}
+.matrix .mx-compact {
+  font-variant-numeric: tabular-nums;
+}
+.matrix .mx-line + .mx-line {
+  border-top: 1px solid var(--border-light);
+  padding-top: 6px;
+}
+
+.matrix .mx-r:nth-child(2n + 1) .mx-cell {
+  background: var(--instrument-surface);
+}
+.matrix .mx-r > .mx-cell.is-reading-focus {
+  background: color-mix(in srgb, var(--link) 8%, var(--instrument-surface));
+}
+.matrix .mx-r:is(:hover, :focus-within) > .mx-cell.is-reading-focus {
+  background: color-mix(in srgb, var(--accent) 16%, var(--instrument-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.matrix .mx-colhead:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* One comparison surface: axes and intersections meet on shared seams. */
+:is(.matrix, .dsl-pinned-matrix) :is(.mx-colhead, .mx-rowhead, .mx-cell) {
+  border-inline-end: 1px solid var(--instrument-line);
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-r > :last-child {
+  border-inline-end: 0;
+}
+:is(.matrix, .dsl-pinned-matrix) .mx-colhead {
+  background: var(--instrument-surface-deep);
+}
+.matrix .mx-r:nth-child(2n) > .mx-cell {
+  background: color-mix(in srgb, var(--link) 2%, var(--instrument-surface));
+}
+.matrix .mx-r:not(.mx-headrow):is(:hover, :focus-within) > :is(.mx-rowhead, .mx-cell) {
+  background: var(--accent-soft);
+}

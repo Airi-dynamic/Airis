@@ -1,0 +1,31 @@
+# 【结构范围】长标签与混排文字
+
+图中的标题、方向文字和图元名称可以包含连续中文、英文、组合字符及 emoji。调整 DSL 字号后，坐标范围应继续包含完整文字；读者仍可缩放、聚焦和搜索。
+
+~~~quadrant 阅读准备的范围与成本
+x-axis: 当前阅读区域需要的内容越多，准备任务应分批交付；每一批仍须保留真实文字和命中位置，不能因字符串变长就把后半段截掉，也不能将工具栏内容混进正文。ReadPoint → PrepareRange → CommitWindow；组合字符 é 与 👩🏽‍💻 仍属于作者原文。
+y-axis: 从较少的资源复用，到已有完整字体、几何与认证内容可直接复用；判断依据是结果何时真正可读且可操作，而非工作被转移到了哪个线程。Cache reuse / measured geometry / authenticated content。
+top-left: 输入很少，已有可复用内容：先呈现完整目标，再继续准备附近区域。
+top-right: 输入很多，已有可复用内容：逻辑位置保持稳定，附近窗口仍应流畅移动。
+bottom-left: 输入很少，首次进入此配置：确认字体和几何，再提交真实呈现结果。
+bottom-right: 输入很多，首次进入此配置：逐步完成必要的总工作量，期间允许取消和继续阅读。
+point small_cold: LabelReading_SmallCold 少量输入，首次准备 [0.12, 0.15]
+point large_cold: LabelReading_LargeCold 大量输入，首次准备 [0.86, 0.18]
+point small_reuse: LabelReading_SmallReuse 少量输入，复用结果 [0.10, 0.88]
+point large_reuse: LabelReading_LargeReuse 大量输入，复用结果 [0.88, 0.86]
+~~~
+
+自动通信关系的身份不能占用作者在后文显式声明的图元身份；属性跟随其真实所属图元。
+
+~~~structure 作者身份与自动通信关系
+object sender: LabelReading_Sender 发送方
+  port send: 交付内容
+    @note: 这个属性只属于发送接口。
+object receiver: LabelReading_Receiver 接收方
+  port receive: 接收内容
+channel send -> receive: LabelReading_Channel 读取完整内容
+  @note: 这个属性属于通信关系。
+object edge-1: LabelReading_Explicit 作者显式身份
+~~~
+
+LabelReading_End，长方向文字之外的正文仍可继续阅读和复制。

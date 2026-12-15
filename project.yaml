@@ -1,0 +1,7 @@
+audits:
+  coverage:
+    externalSourcePrefixes: [".external/"]
+site:
+  portal:
+    brand: Airis
+    repository: https://github.com/Airi-dynamic/Airis

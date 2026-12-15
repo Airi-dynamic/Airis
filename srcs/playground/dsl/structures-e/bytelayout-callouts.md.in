@@ -1,0 +1,43 @@
+# 【结构范围】位段标注与比例排布
+
+连续窄位段共享一条比例轴，标注保留原字段顺序并逐行避让。调整字号和横向阅读时，范围、连接线及精确表仍对应同一个字段。
+
+~~~bytelayout 连续窄位段的标注避让
+mode bits
+word 32 msb-to-lsb
+bits 31 BitCallout_31 => 状态 31 // 保留字段与标注的共同身份
+bits 30 BitCallout_30 组合字符é与👩🏽‍💻 => 状态 30 // 保留字段与标注的共同身份
+bits 29 BitCallout_29 => 状态 29 // 保留字段与标注的共同身份
+bits 28 BitCallout_28_LongSignalName => 状态 28 // 保留字段与标注的共同身份
+bits 27 BitCallout_27 => 状态 27 // 保留字段与标注的共同身份
+bits 26 BitCallout_26 => 状态 26 // 保留字段与标注的共同身份
+bits 25 BitCallout_25 组合字符é与👩🏽‍💻 => 状态 25 // 保留字段与标注的共同身份
+bits 24 BitCallout_24 => 状态 24 // 保留字段与标注的共同身份
+bits 23 BitCallout_23 => 状态 23 // 保留字段与标注的共同身份
+bits 22 BitCallout_22 => 状态 22 // 保留字段与标注的共同身份
+bits 21 BitCallout_21_LongSignalName => 状态 21 // 保留字段与标注的共同身份
+bits 20 BitCallout_20 组合字符é与👩🏽‍💻 => 状态 20 // 保留字段与标注的共同身份
+bits 19 BitCallout_19 => 状态 19 // 保留字段与标注的共同身份
+bits 18 BitCallout_18 => 状态 18 // 保留字段与标注的共同身份
+bits 17 BitCallout_17 => 状态 17 // 保留字段与标注的共同身份
+bits 16 BitCallout_16 => 状态 16 // 保留字段与标注的共同身份
+bits 15 BitCallout_15 组合字符é与👩🏽‍💻 => 状态 15 // 保留字段与标注的共同身份
+bits 14 BitCallout_14_LongSignalName => 状态 14 // 保留字段与标注的共同身份
+bits 13 BitCallout_13 => 状态 13 // 保留字段与标注的共同身份
+bits 12 BitCallout_12 => 状态 12 // 保留字段与标注的共同身份
+bits 11 BitCallout_11 => 状态 11 // 保留字段与标注的共同身份
+bits 10 BitCallout_10 组合字符é与👩🏽‍💻 => 状态 10 // 保留字段与标注的共同身份
+bits 9 BitCallout_09 => 状态 9 // 保留字段与标注的共同身份
+bits 8 BitCallout_08 => 状态 8 // 保留字段与标注的共同身份
+bits 7 BitCallout_07_LongSignalName => 状态 7 // 保留字段与标注的共同身份
+bits 6 BitCallout_06 => 状态 6 // 保留字段与标注的共同身份
+bits 5 BitCallout_05 组合字符é与👩🏽‍💻 => 状态 5 // 保留字段与标注的共同身份
+bits 4 BitCallout_04 => 状态 4 // 保留字段与标注的共同身份
+bits 3 BitCallout_03 => 状态 3 // 保留字段与标注的共同身份
+bits 2 BitCallout_02 => 状态 2 // 保留字段与标注的共同身份
+bits 1 BitCallout_01 => 状态 1 // 保留字段与标注的共同身份
+bits 0 BitCallout_00_LongSignalName 组合字符é与👩🏽‍💻 => 状态 0 // 保留字段与标注的共同身份
+total 32 bit
+~~~
+
+BitCalloutReading_End，位段之后继续普通正文。

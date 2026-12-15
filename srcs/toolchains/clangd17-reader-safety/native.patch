@@ -1,0 +1,15 @@
+diff --git a/clang-tools-extra/clangd/XRefs.cpp b/clang-tools-extra/clangd/XRefs.cpp
+--- a/clang-tools-extra/clangd/XRefs.cpp
++++ b/clang-tools-extra/clangd/XRefs.cpp
+@@ -2145,6 +2145,11 @@ getTypeHierarchy(ParsedAST &AST, Position Pos, int ResolveLevels,
+                  PathRef TUPath) {
+   std::vector<TypeHierarchyItem> Results;
+   for (const auto *CXXRD : findRecordTypeAt(AST, Pos)) {
++    // A scalar/typedef variable has no C++ record type. Preserve the native
++    // empty answer instead of dereferencing findRecordTypeAt's null entry.
++    // Non-null record/type handling below remains unchanged.
++    if (!CXXRD)
++      continue;
+ 
+     bool WantChildren = Direction == TypeHierarchyDirection::Children ||
+                         Direction == TypeHierarchyDirection::Both;

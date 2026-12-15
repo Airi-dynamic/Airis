@@ -1,0 +1,385 @@
+/* Domain geometry is measured in CSS pixels; semantic shapes own their surfaces. */
+.analytic-figure {
+  font-family: var(--reader-sans);
+}
+.analytic-figure .af-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--instrument-line);
+  font-size: var(--dsl-control-size);
+}
+.analytic-figure .af-scroll {
+  box-sizing: border-box;
+  max-height: var(--af-viewport-budget, calc(100dvh - var(--topbar-h, 46px) - 140px));
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior-x: contain;
+  padding: 8px 0;
+}
+.analytic-figure .af-scroll:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.analytic-figure .af-stage {
+  position: relative;
+  box-sizing: content-box;
+  transform-origin: top left;
+  isolation: isolate;
+}
+.analytic-figure .af-stage [data-figure-canvas] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  overflow: visible;
+}
+.analytic-figure .af-node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  font: inherit;
+  line-height: 1.58;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.analytic-figure :is(.af-node, .af-edge-label) > :is(.af-label, span) {
+  min-width: 0;
+}
+/* Use lexical opportunities inside identifiers; the text measurement can
+   widen a card when even one intact segment exceeds its initial budget. */
+.custom-block.analytic-figure .af-stage :is(.af-label, .af-edge-label) .code-sem {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.analytic-figure :is(.af-node, .af-edge-label) > .dsl-detail-pin {
+  position: static;
+  flex: none;
+  align-self: flex-start;
+}
+.analytic-figure :is(.af-shape-diamond, .af-shape-circle) {
+  padding-inline: var(--af-shape-inset);
+}
+.analytic-figure .af-shape-diamond {
+  padding-block: 24px;
+}
+.analytic-figure .af-shape-circle {
+  padding-block: 18px;
+}
+.analytic-figure .af-node[data-figure-shape="queue"] {
+  padding-right: 42px;
+}
+.analytic-figure .af-node[data-figure-shape="cylinder"] {
+  padding-block: 22px;
+}
+.analytic-figure .af-container {
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+  padding: 10px 14px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.analytic-figure .af-container > .dsl-detail-pin {
+  pointer-events: auto;
+}
+.analytic-figure .af-container .af-label {
+  flex: 1;
+}
+.analytic-figure .af-port {
+  justify-content: flex-start;
+  text-align: left;
+  padding-left: 16px;
+  color: var(--link);
+  font-size: var(--dsl-text-size);
+}
+.analytic-figure .af-interval {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 4px 8px;
+  gap: 6px;
+}
+.analytic-figure .af-narrow {
+  padding: 0;
+}
+.analytic-figure .af-narrow > .af-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.analytic-figure .af-narrow > .dsl-detail-pin {
+  display: none;
+}
+.analytic-figure .af-point {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 5px 8px;
+  border: 1px solid var(--instrument-line);
+  background: var(--instrument-surface);
+}
+.analytic-figure :is(.af-edge-label, .af-constraint) {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 4px 7px;
+  text-align: left;
+  line-height: 1.58;
+  overflow-wrap: anywhere;
+}
+.analytic-figure .af-constraint {
+  color: var(--ctx-retry);
+  border: 1px solid color-mix(in srgb, var(--ctx-retry) 50%, var(--instrument-line));
+  background: var(--instrument-surface);
+  font-size: var(--dsl-support-size);
+}
+.analytic-figure .af-constraint-time {
+  font-family: var(--reader-mono);
+  color: var(--text-secondary);
+}
+.analytic-figure :is(.af-path, .af-span) {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 28px;
+  font-size: var(--dsl-support-size);
+  padding: 3px 9px;
+  background: var(--instrument-surface-deep);
+  border-bottom: 1px solid var(--instrument-line);
+}
+.analytic-figure .af-path {
+  border-left: 2px solid var(--accent);
+  font-weight: 650;
+}
+.analytic-figure .af-span {
+  border: 1px solid var(--instrument-line);
+  color: var(--text-secondary);
+}
+.analytic-figure :is(.af-cause, .af-cause-group) {
+  justify-content: flex-start;
+  text-align: left;
+  padding: 5px 8px;
+  background: var(--instrument-surface);
+}
+.analytic-figure .af-cause-group {
+  color: var(--text-heading);
+  font-weight: 600;
+  border-bottom: 1px solid var(--instrument-line);
+}
+.analytic-figure .af-cause {
+  font-size: var(--dsl-support-size);
+}
+.analytic-figure .af-edge-hit {
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.analytic-figure :is(.af-wire, .af-grid) {
+  pointer-events: none;
+}
+.analytic-figure .af-wire.is-hot .af-edge-line {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.analytic-figure .af-wire.is-hot .af-arrow {
+  fill: var(--accent);
+}
+.analytic-figure [data-figure-mark].is-hot > :is(rect, path, ellipse) {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.analytic-figure :is(.af-node, .af-edge-label).is-hot {
+  color: var(--text-heading);
+}
+.analytic-figure :is(.af-point, .af-constraint, .af-span).is-hot {
+  border-color: var(--accent);
+}
+.analytic-figure .af-node:focus-visible {
+  outline: none;
+}
+.analytic-figure
+  :is(
+    .af-point,
+    .af-constraint,
+    .af-cause,
+    .af-cause-group,
+    .af-path,
+    .af-span,
+    .af-port,
+    .af-interval
+  ):focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+.analytic-figure .af-dim {
+  opacity: 0.22;
+}
+.analytic-figure .af-point-selected {
+  stroke: var(--text-heading);
+  stroke-width: 3;
+}
+.analytic-figure .af-node.af-point-selected {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.analytic-figure .af-relations {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+  margin: -1px;
+  border: 0;
+}
+.analytic-figure .af-point-picker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 6px 12px;
+  font-size: var(--dsl-support-size);
+  border-bottom: 1px solid var(--instrument-line);
+}
+.analytic-figure .af-point-picker label {
+  min-width: 0;
+  max-width: 100%;
+}
+.analytic-figure .af-point-picker select {
+  max-width: min(360px, 100%);
+  min-height: 32px;
+  color: var(--text);
+  background: var(--instrument-surface);
+  font: inherit;
+  border: 1px solid var(--instrument-line);
+  padding: 4px;
+}
+.analytic-figure .af-point-selection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.analytic-figure [hidden] {
+  display: none !important;
+}
+.analytic-figure.is-measuring :is(.af-shape-diamond, .af-shape-circle) {
+  padding: 8px 12px;
+}
+.analytic-figure.is-measuring .af-node[data-figure-shape="queue"] {
+  padding-right: 42px;
+}
+.analytic-figure.is-measuring .af-node[data-figure-shape="cylinder"] {
+  padding-block: 22px;
+}
+.analytic-figure.is-measuring .af-narrow > .af-label {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+}
+.analytic-figure.is-measuring .af-narrow > .dsl-detail-pin {
+  display: inline-flex;
+}
+:where(html[data-reader-touch]) {
+  .analytic-figure :is(.af-toolbar, .af-path-controls) button,
+  .analytic-figure .af-point-picker select {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+.analytic-figure .af-point-index {
+  display: none;
+  color: var(--link);
+  font: var(--dsl-control-size)/1.5 var(--reader-mono);
+  flex: none;
+}
+.analytic-figure .af-external-point .af-point-index,
+.analytic-figure.is-measuring .af-point-index {
+  display: inline;
+}
+.analytic-figure [data-figure-point].is-hot {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+/* A previously narrow interval must be measured with its normal content insets. */
+.analytic-figure.is-measuring .af-interval {
+  padding: 4px 8px;
+}
+
+/* The common typography pass aligns the SVG to actual first-line ink.
+   Keep the interaction target in its measured layout slot. */
+.analytic-figure :is(.af-node, .af-edge-label) > .dsl-detail-pin {
+  margin-top: 0;
+  font: inherit;
+  height: max(32px, 1lh);
+  padding: 0;
+  place-items: start center;
+}
+.analytic-figure :is(.af-node, .af-edge-label) > .dsl-detail-pin > svg {
+  margin-top: calc((1lh - 18px) / 2);
+}
+
+.analytic-figure .af-node.is-hot {
+  outline: none;
+}
+.analytic-figure .af-container {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--link) 7%, transparent), transparent 80%) 0 0 /
+    100% var(--af-header-height, 48px) no-repeat;
+}
+
+.analytic-figure :is(.af-zoom-controls, .af-mode-controls, .af-path-controls) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+.analytic-figure .af-toolbar {
+  gap: 8px 12px;
+}
+.analytic-figure .af-zoom-controls {
+  flex: none;
+  border-right: 1px solid var(--instrument-line);
+  padding-right: 8px;
+}
+/* Authored choices have a separate horizontal rail below common view controls. */
+.analytic-figure .af-path-controls {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border-block-end: 1px solid var(--instrument-line);
+  background: var(--instrument-surface-deep);
+}
+.analytic-figure .af-port {
+  border-bottom: 1px solid color-mix(in srgb, var(--link) 16%, transparent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--link) 4%, transparent), transparent);
+}
+
+.analytic-figure .af-port-trailing {
+  justify-content: flex-end;
+  text-align: right;
+  padding-left: 12px;
+  padding-right: 16px;
+}
+
+.analytic-figure rect[data-figure-mark].is-hot {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.analytic-figure .af-workbench {
+  min-width: 0;
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "project": "example-go-reader",
+    "file": "reader.go",
+    "language": "go"
+  },
+  {
+    "project": "example-go-reader",
+    "file": "calls.go",
+    "language": "go"
+  },
+  {
+    "project": "example-java-reader",
+    "file": "src/main/java/example/Reader.java",
+    "language": "java"
+  },
+  {
+    "project": "example-java-reader",
+    "file": "src/main/java/example/StaticReader.java",
+    "language": "java"
+  },
+  {
+    "project": "example-python-reader",
+    "file": "reader.py",
+    "language": "python"
+  },
+  {
+    "project": "example-rust-reader",
+    "file": "src/lib.rs",
+    "language": "rust"
+  },
+  {
+    "project": "example-typescript-reader",
+    "file": "src/reader.ts",
+    "language": "typescript"
+  },
+  {
+    "project": "example-vue-reader",
+    "file": "App.vue",
+    "language": "vue"
+  }
+]

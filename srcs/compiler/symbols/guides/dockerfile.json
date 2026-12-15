@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "language": "dockerfile",
+  "syntaxVersion": "dockerfile/1",
+  "guides": {
+    "MAINTAINER": {
+      "titleZh": "MAINTAINER：旧式镜像作者元数据",
+      "bodyZh": "MAINTAINER 是旧版 Dockerfile 用来记录镜像作者的元数据指令。构建器读取作者文字并写入镜像配置，它不执行后续命令，也不改变文件权限、环境变量或构建阶段。现代 Dockerfile 通常改用 LABEL org.opencontainers.image.authors 表达可扩展的作者信息；历史文件中的 MAINTAINER 仍应按其原有元数据语义阅读。作者文本只是一段声明，不能据此证明作者身份；构建器不认识该指令或格式不合法时会报解析错误。",
+      "sources": [{ "title": "Dockerfile reference: MAINTAINER (deprecated)", "url": "https://docs.docker.com/reference/dockerfile/#maintainer-deprecated" }]
+    },
+    "FROM": {
+      "titleZh": "FROM：建立镜像构建阶段",
+      "bodyZh": "Dockerfile 构建器按文件顺序读取指令。FROM 选择基础镜像并开启一个新阶段；后续 RUN、COPY 等指令都作用于该阶段。AS 名称让后面的阶段或 COPY --from 引用本阶段。基础镜像可以来自远端仓库，镜像标签并不保证内容永远不变；构建器找不到镜像、拉取失败或平台不兼容时，阶段不能开始。阅读源码时应把 FROM 看作构建输入和阶段边界，不能把它误解为运行容器的命令。",
+      "sources": [{ "title": "Dockerfile reference: FROM", "url": "https://docs.docker.com/reference/dockerfile/#from" }]
+    },
+    "RUN": {
+      "titleZh": "RUN：在构建阶段执行命令",
+      "bodyZh": "RUN 在当前构建阶段内执行命令，把结果纳入后续层；它发生在制作镜像时，不是容器启动时。shell 形式先交给该阶段的默认 shell，exec 形式直接给出可执行文件及参数，因此变量展开与信号行为不同。命令可读取当前阶段已有文件和环境，也可能依赖网络或外部包仓库；非零退出、缺少可执行文件或外部依赖不可用会让构建失败。仅凭 Dockerfile 不能静态确定 shell 命令内部的全部定义与引用。",
+      "sources": [{ "title": "Dockerfile reference: RUN", "url": "https://docs.docker.com/reference/dockerfile/#run" }]
+    },
+    "ADD": {
+      "titleZh": "ADD：把资源加入当前阶段",
+      "bodyZh": "ADD 把构建上下文中的本地文件、目录，或受支持的远端资源放入当前镜像阶段；本地压缩归档还可能被自动展开。构建器先解析来源，再按目标路径和选项复制内容，后续指令才能读取结果。来源被 .dockerignore 排除、远端下载失败或目标路径无效会导致构建失败。需要普通本地复制时通常可用语义更窄的 COPY；静态索引不能仅凭一个路径字符串假定远端内容或构建上下文的最终字节。",
+      "sources": [{ "title": "Dockerfile reference: ADD", "url": "https://docs.docker.com/reference/dockerfile/#add" }]
+    },
+    "COPY": {
+      "titleZh": "COPY：复制构建输入或前一阶段产物",
+      "bodyZh": "COPY 把构建上下文中的文件复制进当前阶段；带 --from 时，来源改为已命名阶段、阶段序号或外部镜像。复制发生在构建时，结果供后续 RUN 或最终镜像使用。普通来源还受构建上下文根目录和 .dockerignore 影响，目标是否为目录也会改变路径解释。缺少来源、无法解析 --from 或权限不允许时构建失败。只有 --from 明确指向本 Dockerfile 中已有阶段时，索引才可给出项目内静态跳转；外部镜像不猜目标。",
+      "sources": [{ "title": "Dockerfile reference: COPY", "url": "https://docs.docker.com/reference/dockerfile/#copy" }]
+    },
+    "ARG": {
+      "titleZh": "ARG：声明构建期参数",
+      "bodyZh": "ARG 声明构建时可由 --build-arg 覆盖的名字及可选默认值。FROM 之前的全局 ARG 可供 FROM 使用，但要在阶段内部再次声明，才能按相应作用域使用；阶段中的 ARG 对后续指令生效。它不是最终容器环境变量，也不适合承载秘密，因为构建记录和溯源信息可能暴露其值。静态索引可以跳到声明位置，却不能推断一次具体构建究竟传入了什么值；未声明或超出作用域的变量不得猜成某个项目定义。",
+      "sources": [{ "title": "Dockerfile reference: ARG", "url": "https://docs.docker.com/reference/dockerfile/#arg" }]
+    },
+    "ENV": {
+      "titleZh": "ENV：设置阶段及容器环境",
+      "bodyZh": "ENV 为当前阶段设置环境变量，后续指令可读取，最终镜像的容器进程通常也能看见它。构建器按指令顺序处理替换；同一条 ENV 中读取变量时使用进入该条指令前的值，新的赋值从后续指令开始生效。阶段从基础镜像继承的变量及构建时覆盖可能来自 Dockerfile 之外，索引只能对本文件内可证明的声明建立跳转。值中包含凭据会进入镜像元数据或历史，不应当把 ENV 当作秘密存储。",
+      "sources": [{ "title": "Dockerfile reference: ENV", "url": "https://docs.docker.com/reference/dockerfile/#env" }]
+    },
+    "CMD": {
+      "titleZh": "CMD：提供容器启动默认命令或参数",
+      "bodyZh": "CMD 记录镜像的默认启动行为，不在镜像构建时执行；同一阶段若写多条，最终只有最后一条生效。没有 ENTRYPOINT 时它可指定要运行的程序；有 ENTRYPOINT 时常用来提供默认参数。shell 形式与 JSON exec 形式的变量展开、信号传递不同。容器启动时的命令行仍可覆盖 CMD，因此阅读 Dockerfile 只能得出默认值，不能断言每次运行实际执行了它；可执行文件不存在或参数错误会在运行期失败。",
+      "sources": [{ "title": "Dockerfile reference: CMD", "url": "https://docs.docker.com/reference/dockerfile/#cmd" }]
+    },
+    "ENTRYPOINT": {
+      "titleZh": "ENTRYPOINT：指定容器默认入口",
+      "bodyZh": "ENTRYPOINT 指定容器启动时的默认可执行入口；CMD 可为它提供默认参数。它在构建时只写入镜像配置，不实际启动进程。JSON exec 形式直接执行指定程序，shell 形式经默认 shell 解释，进程号、信号传递及变量展开因而不同。运行方仍可能覆盖入口；目标文件不存在、无执行权限或脚本解释器缺失会在容器启动时失败。索引不把 ENTRYPOINT 的字符串猜成仓库函数定义，除非目标文件路径和执行环境均被精确证明。",
+      "sources": [{ "title": "Dockerfile reference: ENTRYPOINT", "url": "https://docs.docker.com/reference/dockerfile/#entrypoint" }]
+    },
+    "LABEL": {
+      "titleZh": "LABEL：写入镜像元数据",
+      "bodyZh": "LABEL 把键值对写入镜像元数据，供镜像检查、构建系统或部署工具读取；它不会创建容器环境变量，也不会执行命令。后面的同名标签可以覆盖之前的值，实际消费方式取决于外部工具。错误的引用或转义可能令构建解析失败，标签里放秘密还会随镜像分发。索引将 LABEL 指令解释为元数据写入；除非项目内工具的读取代码可以精确绑定，不推测某个标签一定触发了运行逻辑。",
+      "sources": [{ "title": "Dockerfile reference: LABEL", "url": "https://docs.docker.com/reference/dockerfile/#label" }]
+    },
+    "USER": {
+      "titleZh": "USER：更改后续命令的默认身份",
+      "bodyZh": "USER 设置当前阶段后续 RUN 指令以及最终容器启动命令使用的默认用户或 UID，可同时指定组。它改变进程身份，不自动创建该用户，也不修复文件所有权。后续读写仍受镜像内权限约束；指定的用户名在镜像中不存在、目标目录不可访问或程序需要额外权限时，构建或运行会失败。解析用户是否真实存在需要检查基础镜像和前面命令的结果，不能只从 USER 文本猜出。",
+      "sources": [{ "title": "Dockerfile reference: USER", "url": "https://docs.docker.com/reference/dockerfile/#user" }]
+    },
+    "WORKDIR": {
+      "titleZh": "WORKDIR：设置后续指令的工作目录",
+      "bodyZh": "WORKDIR 设置当前阶段后续 RUN、CMD、ENTRYPOINT、COPY 和 ADD 的工作目录。绝对路径直接定位，连续相对路径以前一工作目录为基准；目录不存在时构建器会创建。它可展开此前由 Dockerfile ENV 设置的变量，但基础镜像提供的工作目录和变量也会影响某些相对路径。权限不足或变量、路径解释与预期不同会使后续命令失败。索引只能链接本文件中已证明的变量定义，不把一个相对路径猜成仓库里的源文件。",
+      "sources": [{ "title": "Dockerfile reference: WORKDIR", "url": "https://docs.docker.com/reference/dockerfile/#workdir" }]
+    }
+  }
+}

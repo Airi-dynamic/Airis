@@ -1,0 +1,33 @@
+.content .inline-app.reader-block-shell {
+  padding: 0;
+  overflow: hidden;
+}
+.inline-app > .reader-block > :is(iframe:not([hidden]), .inline-app-retry) {
+  display: block;
+  width: 100%;
+  border: 0;
+  margin: 0;
+}
+.inline-app-retry {
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.inline-app-retry:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.inline-app-local-preview {
+  padding: 0.75em 1em;
+  overflow-wrap: anywhere;
+}
+.inline-app-local-preview summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.inline-app-local-preview code {
+  white-space: normal;
+}

@@ -1,0 +1,32 @@
+# 【结构范围】对象包含与跨对象关系
+
+对象可以包含成员和接口；接口与成员之间的关系、跨对象关系以及阅读路径应保持可追踪。布局更新后仍能缩放、聚焦对象并查看关系文字。
+
+~~~structure 准备、缓存与读点
+object reader: StructureReading_Reader 阅读事务
+  member pending: 准备中的内容
+  member current: 已提交的内容
+  port reader_in: 接收阅读请求
+  port reader_out: 提交可读结果
+object cache: StructureReading_Cache 资源缓存
+  member pages: 已认证的页
+  port cache_get: 按范围读取
+  port cache_send: 交付页内容
+object clock: StructureReading_Clock 读点与相机
+  member anchor: 当前逻辑读点
+  port clock_tick: 保留读点
+object observer: StructureReading_Observer 阅读区域
+  port observer_show: 呈现当前区域
+channel reader_in -> pending: 准备内容
+channel pending -> current: 完整后提交
+channel current -> reader_out: 交付结果
+channel reader_out -> pending: 下一次请求
+channel reader_out -> clock_tick: 保存读点
+channel reader_out -> cache_get: 读取资源
+channel cache_get -> pages: 查询页
+channel pages -> cache_send: 取得内容
+channel cache_send -> clock_tick: 恢复读点
+channel clock_tick -> observer_show: 更新呈现
+~~~
+
+StructureReading_End，对象图之后仍可继续阅读、搜索与复制。

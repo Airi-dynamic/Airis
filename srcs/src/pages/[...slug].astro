@@ -1,0 +1,53 @@
+---
+/** 每个 src/<collection>/*.md 输出为 /<collection>/<id>.html。
+ * 根入口由 index.astro 的独立终端管线输出，不经过文档阅读器。 */
+import { getCollection, render } from "astro:content";
+import DocLayout from "../layouts/DocLayout.astro";
+import { buildChapters, buildToc, requiredDocumentTitle } from "../components/page-meta";
+import { collectStructuredSections } from "../../plugins/markdown/remark-structured-sections.mjs";
+import { documentCollections } from "../../scripts/authoring/source/source-collections.mjs";
+import { sourceDigest } from "../../scripts/authoring/source/source-digest.mjs";
+
+type DynamicDoc = Parameters<typeof render>[0];
+
+export async function getStaticPaths() {
+  // Astro 会把 getStaticPaths 单独抽成构建入口，因此在函数内重新发现集合，
+  // 保证路由与 content collection 使用同一事实源。
+  // 评审集合走 review 渲染器，在 content.config 里就没有注册，这里自然也不出路由。
+  const collectionNames = documentCollections() as string[];
+  const groups = await Promise.all(
+    collectionNames.map(async (collection: string) => ({
+      collection,
+      docs: (await getCollection(collection as any)) as unknown as DynamicDoc[],
+    })),
+  );
+  return groups.flatMap(({ collection, docs }) => {
+    const chapters = buildChapters(docs, collection);
+    return docs.map((doc) => ({
+      params: { slug: `${collection}/${doc.id}` },
+      props: { doc, collection, chapters },
+    }));
+  });
+}
+
+const { doc, collection, chapters } = Astro.props;
+const { Content, headings } = await render(doc);
+const slugOf = (id: string) => `${collection}/${id}`;
+
+const title = requiredDocumentTitle(doc.body, doc.id);
+const toc = buildToc(headings, collectStructuredSections(doc.body ?? ""));
+// 页内摘要与源清单必须出自同一实现（scripts/authoring/source/source-digest.mjs），
+// 否则末尾换行之类的差异会让忠实渲染的页面被判成陈旧。
+const digest = sourceDigest(doc.body);
+---
+
+<DocLayout
+  title={title}
+  toc={toc}
+  chapters={chapters}
+  currentSlug={slugOf(doc.id)}
+  collection={collection}
+  sourceDigest={digest}
+>
+  <Content />
+</DocLayout>

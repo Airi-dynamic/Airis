@@ -1,0 +1,657 @@
+# 【结构范围】时间线共享布局与连续事件
+
+共享时刻列、结果列、说明列和长原子标签由全部事件决定。顺序阅读、远处搜索和字号变化应使用同一份完整语义。
+
+~~~chronology 事件窗口与全局布局事实
+= 阅读阶段 1
+T0001: `ReadTimeline_0001()` => 内容已就绪 // TimelineLayout_0001，保留同一事件的说明与结果。
+T0002: `ReadTimeline_0002()` => 内容已就绪 // TimelineLayout_0002，保留同一事件的说明与结果。
+T0003: `ReadTimeline_0003()` => 内容已就绪 // TimelineLayout_0003，保留同一事件的说明与结果。
+T0004: `ReadTimeline_0004()` => 内容已就绪 // TimelineLayout_0004，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0005: `ReadTimeline_0005()` => 内容已就绪 // TimelineLayout_0005，保留同一事件的说明与结果。
+T0006: `ReadTimeline_0006()` => 内容已就绪 // TimelineLayout_0006，保留同一事件的说明与结果。
+T0007: `ReadTimeline_0007()` => 内容已就绪 // TimelineLayout_0007，保留同一事件的说明与结果。
+T0008: `ReadTimeline_0008()` => 内容已就绪 // TimelineLayout_0008，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0009: `ReadTimeline_0009()` => 内容已就绪 // TimelineLayout_0009，保留同一事件的说明与结果。
+T0010: `ReadTimeline_0010()` => 内容已就绪 // TimelineLayout_0010，保留同一事件的说明与结果。
+T0011: `ReadTimeline_0011()` => 内容已就绪 // TimelineLayout_0011，保留同一事件的说明与结果。
+T0012: `ReadTimeline_0012()` => 内容已就绪 // TimelineLayout_0012，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0013: `ReadTimeline_0013()` => 内容已就绪 // TimelineLayout_0013，保留同一事件的说明与结果。
+T0014: `ReadTimeline_0014()` => 内容已就绪 // TimelineLayout_0014，保留同一事件的说明与结果。
+T0015: `ReadTimeline_0015()` => 内容已就绪 // TimelineLayout_0015，保留同一事件的说明与结果。
+T0016: `ReadTimeline_0016()` => 内容已就绪 // TimelineLayout_0016，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0017: `ReadTimeline_0017()` => 内容已就绪 // TimelineLayout_0017，保留同一事件的说明与结果。
+T0018: `ReadTimeline_0018()` => 内容已就绪 // TimelineLayout_0018，保留同一事件的说明与结果。
+T0019: `ReadTimeline_0019()` => 内容已就绪 // TimelineLayout_0019，保留同一事件的说明与结果。
+T0020: `ReadTimeline_0020()` => 内容已就绪 // TimelineLayout_0020，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0021: `ReadTimeline_0021()` => 内容已就绪 // TimelineLayout_0021，保留同一事件的说明与结果。
+T0022: `ReadTimeline_0022()` => 内容已就绪 // TimelineLayout_0022，保留同一事件的说明与结果。
+T0023: `ReadTimeline_0023()` => 内容已就绪 // TimelineLayout_0023，保留同一事件的说明与结果。
+T0024: `ReadTimeline_0024()` => 内容已就绪 // TimelineLayout_0024，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0025: `ReadTimeline_0025()` => 内容已就绪 // TimelineLayout_0025，保留同一事件的说明与结果。
+T0026: `ReadTimeline_0026()` => 内容已就绪 // TimelineLayout_0026，保留同一事件的说明与结果。
+T0027: `ReadTimeline_0027()` => 内容已就绪 // TimelineLayout_0027，保留同一事件的说明与结果。
+T0028: `ReadTimeline_0028()` => 内容已就绪 // TimelineLayout_0028，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0029: `ReadTimeline_0029()` => 内容已就绪 // TimelineLayout_0029，保留同一事件的说明与结果。
+T0030: `ReadTimeline_0030()` => 内容已就绪 // TimelineLayout_0030，保留同一事件的说明与结果。
+T0031: `ReadTimeline_0031()` => 内容已就绪 // TimelineLayout_0031，保留同一事件的说明与结果。
+T0032: `ReadTimeline_0032()` => 内容已就绪 // TimelineLayout_0032，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0033: `ReadTimeline_0033()` => 内容已就绪 // TimelineLayout_0033，保留同一事件的说明与结果。
+T0034: `ReadTimeline_0034()` => 内容已就绪 // TimelineLayout_0034，保留同一事件的说明与结果。
+T0035: `ReadTimeline_0035()` => 内容已就绪 // TimelineLayout_0035，保留同一事件的说明与结果。
+T0036: `ReadTimeline_0036()` => 内容已就绪 // TimelineLayout_0036，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0037: `ReadTimeline_0037()` => 内容已就绪 // TimelineLayout_0037，保留同一事件的说明与结果。
+T0038: `ReadTimeline_0038()` => 内容已就绪 // TimelineLayout_0038，保留同一事件的说明与结果。
+T0039: `ReadTimeline_0039()` => 内容已就绪 // TimelineLayout_0039，保留同一事件的说明与结果。
+T0040: `ReadTimeline_0040()` => 内容已就绪 // TimelineLayout_0040，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0041: `ReadTimeline_0041()` => 内容已就绪 // TimelineLayout_0041，保留同一事件的说明与结果。
+T0042: `ReadTimeline_0042()` => 内容已就绪 // TimelineLayout_0042，保留同一事件的说明与结果。
+T0043: `ReadTimeline_0043()` => 内容已就绪 // TimelineLayout_0043，保留同一事件的说明与结果。
+T0044: `ReadTimeline_0044()` => 内容已就绪 // TimelineLayout_0044，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0045: `ReadTimeline_0045()` => 内容已就绪 // TimelineLayout_0045，保留同一事件的说明与结果。
+T0046: `ReadTimeline_0046()` => 内容已就绪 // TimelineLayout_0046，保留同一事件的说明与结果。
+T0047: `ReadTimeline_0047()` => 内容已就绪 // TimelineLayout_0047，保留同一事件的说明与结果。
+T0048: `ReadTimeline_0048()` => 内容已就绪 // TimelineLayout_0048，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0049: `ReadTimeline_0049()` => 内容已就绪 // TimelineLayout_0049，保留同一事件的说明与结果。
+T0050: `ReadTimeline_0050()` => 内容已就绪 // TimelineLayout_0050，保留同一事件的说明与结果。
+T0051: `ReadTimeline_0051()` => 内容已就绪 // TimelineLayout_0051，保留同一事件的说明与结果。
+T0052: `ReadTimeline_0052()` => 内容已就绪 // TimelineLayout_0052，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0053: `ReadTimeline_0053()` => 内容已就绪 // TimelineLayout_0053，保留同一事件的说明与结果。
+T0054: `ReadTimeline_0054()` => 内容已就绪 // TimelineLayout_0054，保留同一事件的说明与结果。
+T0055: `ReadTimeline_0055()` => 内容已就绪 // TimelineLayout_0055，保留同一事件的说明与结果。
+T0056: `ReadTimeline_0056()` => 内容已就绪 // TimelineLayout_0056，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0057: `ReadTimeline_0057()` => 内容已就绪 // TimelineLayout_0057，保留同一事件的说明与结果。
+T0058: `ReadTimeline_0058()` => 内容已就绪 // TimelineLayout_0058，保留同一事件的说明与结果。
+T0059: `ReadTimeline_0059()` => 内容已就绪 // TimelineLayout_0059，保留同一事件的说明与结果。
+T0060: `ReadTimeline_0060()` => 内容已就绪 // TimelineLayout_0060，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0061: `ReadTimeline_0061()` => 内容已就绪 // TimelineLayout_0061，保留同一事件的说明与结果。
+T0062: `ReadTimeline_0062()` => 内容已就绪 // TimelineLayout_0062，保留同一事件的说明与结果。
+T0063: `ReadTimeline_0063()` => 内容已就绪 // TimelineLayout_0063，保留同一事件的说明与结果。
+T0064: `ReadTimeline_0064()` => 内容已就绪 // TimelineLayout_0064，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+= 阅读阶段 2
+T0065: `ReadTimeline_0065()` => 内容已就绪 // TimelineLayout_0065，保留同一事件的说明与结果。
+T0066: `ReadTimeline_0066()` => 内容已就绪 // TimelineLayout_0066，保留同一事件的说明与结果。
+T0067: `ReadTimeline_0067()` => 内容已就绪 // TimelineLayout_0067，保留同一事件的说明与结果。
+T0068: `ReadTimeline_0068()` => 内容已就绪 // TimelineLayout_0068，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0069: `ReadTimeline_0069()` => 内容已就绪 // TimelineLayout_0069，保留同一事件的说明与结果。
+T0070: `ReadTimeline_0070()` => 内容已就绪 // TimelineLayout_0070，保留同一事件的说明与结果。
+T0071: `ReadTimeline_0071()` => 内容已就绪 // TimelineLayout_0071，保留同一事件的说明与结果。
+T0072: `ReadTimeline_0072()` => 内容已就绪 // TimelineLayout_0072，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0073: `ReadTimeline_0073()` => 内容已就绪 // TimelineLayout_0073，保留同一事件的说明与结果。
+T0074: `ReadTimeline_0074()` => 内容已就绪 // TimelineLayout_0074，保留同一事件的说明与结果。
+T0075: `ReadTimeline_0075()` => 内容已就绪 // TimelineLayout_0075，保留同一事件的说明与结果。
+T0076: `ReadTimeline_0076()` => 内容已就绪 // TimelineLayout_0076，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0077: `ReadTimeline_0077()` => 内容已就绪 // TimelineLayout_0077，保留同一事件的说明与结果。
+T0078: `ReadTimeline_0078()` => 内容已就绪 // TimelineLayout_0078，保留同一事件的说明与结果。
+T0079: `ReadTimeline_0079()` => 内容已就绪 // TimelineLayout_0079，保留同一事件的说明与结果。
+T0080: `ReadTimeline_0080()` => 内容已就绪 // TimelineLayout_0080，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0081: `ReadTimeline_0081()` => 内容已就绪 // TimelineLayout_0081，保留同一事件的说明与结果。
+T0082: `ReadTimeline_0082()` => 内容已就绪 // TimelineLayout_0082，保留同一事件的说明与结果。
+T0083: `ReadTimeline_0083()` => 内容已就绪 // TimelineLayout_0083，保留同一事件的说明与结果。
+T0084: `ReadTimeline_0084()` => 内容已就绪 // TimelineLayout_0084，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0085: `ReadTimeline_0085()` => 内容已就绪 // TimelineLayout_0085，保留同一事件的说明与结果。
+T0086: `ReadTimeline_0086()` => 内容已就绪 // TimelineLayout_0086，保留同一事件的说明与结果。
+T0087: `ReadTimeline_0087()` => 内容已就绪 // TimelineLayout_0087，保留同一事件的说明与结果。
+T0088: `ReadTimeline_0088()` => 内容已就绪 // TimelineLayout_0088，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0089: `ReadTimeline_0089()` => 内容已就绪 // TimelineLayout_0089，保留同一事件的说明与结果。
+T0090: `ReadTimeline_0090()` => 内容已就绪 // TimelineLayout_0090，保留同一事件的说明与结果。
+T0091: `ReadTimeline_0091()` => 内容已就绪 // TimelineLayout_0091，保留同一事件的说明与结果。
+T0092: `ReadTimeline_0092()` => 内容已就绪 // TimelineLayout_0092，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0093: `ReadTimeline_0093()` => 内容已就绪 // TimelineLayout_0093，保留同一事件的说明与结果。
+T0094: `ReadTimeline_0094()` => 内容已就绪 // TimelineLayout_0094，保留同一事件的说明与结果。
+T0095: `ReadTimeline_0095()` => 内容已就绪 // TimelineLayout_0095，保留同一事件的说明与结果。
+T0096: `ReadTimeline_0096()` => 内容已就绪 // TimelineLayout_0096，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0097: `ReadTimeline_0097()` => 内容已就绪 // TimelineLayout_0097，保留同一事件的说明与结果。
+T0098: `ReadTimeline_0098()` => 内容已就绪 // TimelineLayout_0098，保留同一事件的说明与结果。
+T0099: `ReadTimeline_0099()` => 内容已就绪 // TimelineLayout_0099，保留同一事件的说明与结果。
+T0100: `ReadTimeline_0100()` => 内容已就绪 // TimelineLayout_0100，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0101: `ReadTimeline_0101()` => 内容已就绪 // TimelineLayout_0101，保留同一事件的说明与结果。
+T0102: `ReadTimeline_0102()` => 内容已就绪 // TimelineLayout_0102，保留同一事件的说明与结果。
+T0103: `ReadTimeline_0103()` => 内容已就绪 // TimelineLayout_0103，保留同一事件的说明与结果。
+T0104: `ReadTimeline_0104()` => 内容已就绪 // TimelineLayout_0104，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0105: `ReadTimeline_0105()` => 内容已就绪 // TimelineLayout_0105，保留同一事件的说明与结果。
+T0106: `ReadTimeline_0106()` => 内容已就绪 // TimelineLayout_0106，保留同一事件的说明与结果。
+T0107: `ReadTimeline_0107()` => 内容已就绪 // TimelineLayout_0107，保留同一事件的说明与结果。
+T0108: `ReadTimeline_0108()` => 内容已就绪 // TimelineLayout_0108，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0109: `ReadTimeline_0109()` => 内容已就绪 // TimelineLayout_0109，保留同一事件的说明与结果。
+T0110: `ReadTimeline_0110()` => 内容已就绪 // TimelineLayout_0110，保留同一事件的说明与结果。
+T0111: `ReadTimeline_0111()` => 内容已就绪 // TimelineLayout_0111，保留同一事件的说明与结果。
+T0112: `ReadTimeline_0112()` => 内容已就绪 // TimelineLayout_0112，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0113: `ReadTimeline_0113()` => 内容已就绪 // TimelineLayout_0113，保留同一事件的说明与结果。
+T0114: `ReadTimeline_0114()` => 内容已就绪 // TimelineLayout_0114，保留同一事件的说明与结果。
+T0115: `ReadTimeline_0115()` => 内容已就绪 // TimelineLayout_0115，保留同一事件的说明与结果。
+T0116: `ReadTimeline_0116()` => 内容已就绪 // TimelineLayout_0116，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0117: `ReadTimeline_0117()` => 内容已就绪 // TimelineLayout_0117，保留同一事件的说明与结果。
+T0118: `ReadTimeline_0118()` => 内容已就绪 // TimelineLayout_0118，保留同一事件的说明与结果。
+T0119: `ReadTimeline_0119()` => 内容已就绪 // TimelineLayout_0119，保留同一事件的说明与结果。
+T0120: `ReadTimeline_0120()` => 内容已就绪 // TimelineLayout_0120，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0121: `ReadTimeline_0121()` => 内容已就绪 // TimelineLayout_0121，保留同一事件的说明与结果。
+T0122: `ReadTimeline_0122()` => 内容已就绪 // TimelineLayout_0122，保留同一事件的说明与结果。
+T0123: `ReadTimeline_0123()` => 内容已就绪 // TimelineLayout_0123，保留同一事件的说明与结果。
+T0124: `ReadTimeline_0124()` => 内容已就绪 // TimelineLayout_0124，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0125: `ReadTimeline_0125()` => 内容已就绪 // TimelineLayout_0125，保留同一事件的说明与结果。
+T0126: `ReadTimeline_0126()` => 内容已就绪 // TimelineLayout_0126，保留同一事件的说明与结果。
+T0127: `ReadTimeline_0127()` => 内容已就绪 // TimelineLayout_0127，保留同一事件的说明与结果。
+T0128: `ReadTimeline_0128()` => 内容已就绪 // TimelineLayout_0128，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+= 阅读阶段 3
+T0129: `ReadTimeline_0129()` => 内容已就绪 // TimelineLayout_0129，保留同一事件的说明与结果。
+T0130: `ReadTimeline_0130()` => 内容已就绪 // TimelineLayout_0130，保留同一事件的说明与结果。
+T0131: `ReadTimeline_0131()` => 内容已就绪 // TimelineLayout_0131，保留同一事件的说明与结果。
+T0132: `ReadTimeline_0132()` => 内容已就绪 // TimelineLayout_0132，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0133: `ReadTimeline_0133()` => 内容已就绪 // TimelineLayout_0133，保留同一事件的说明与结果。
+T0134: `ReadTimeline_0134()` => 内容已就绪 // TimelineLayout_0134，保留同一事件的说明与结果。
+T0135: `ReadTimeline_0135()` => 内容已就绪 // TimelineLayout_0135，保留同一事件的说明与结果。
+T0136: `ReadTimeline_0136()` => 内容已就绪 // TimelineLayout_0136，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0137: `ReadTimeline_0137()` => 内容已就绪 // TimelineLayout_0137，保留同一事件的说明与结果。
+T0138: `ReadTimeline_0138()` => 内容已就绪 // TimelineLayout_0138，保留同一事件的说明与结果。
+T0139: `ReadTimeline_0139()` => 内容已就绪 // TimelineLayout_0139，保留同一事件的说明与结果。
+T0140: `ReadTimeline_0140()` => 内容已就绪 // TimelineLayout_0140，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0141: `ReadTimeline_0141()` => 内容已就绪 // TimelineLayout_0141，保留同一事件的说明与结果。
+T0142: `ReadTimeline_0142()` => 内容已就绪 // TimelineLayout_0142，保留同一事件的说明与结果。
+T0143: `ReadTimeline_0143()` => 内容已就绪 // TimelineLayout_0143，保留同一事件的说明与结果。
+T0144: `ReadTimeline_0144()` => 内容已就绪 // TimelineLayout_0144，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0145: `ReadTimeline_0145()` => 内容已就绪 // TimelineLayout_0145，保留同一事件的说明与结果。
+T0146: `ReadTimeline_0146()` => 内容已就绪 // TimelineLayout_0146，保留同一事件的说明与结果。
+T0147: `ReadTimeline_0147()` => 内容已就绪 // TimelineLayout_0147，保留同一事件的说明与结果。
+T0148: `ReadTimeline_0148()` => 内容已就绪 // TimelineLayout_0148，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0149: `ReadTimeline_0149()` => 内容已就绪 // TimelineLayout_0149，保留同一事件的说明与结果。
+T0150: `ReadTimeline_0150()` => 内容已就绪 // TimelineLayout_0150，保留同一事件的说明与结果。
+T0151: `ReadTimeline_0151()` => 内容已就绪 // TimelineLayout_0151，保留同一事件的说明与结果。
+T0152: `ReadTimeline_0152()` => 内容已就绪 // TimelineLayout_0152，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0153: `ReadTimeline_0153()` => 内容已就绪 // TimelineLayout_0153，保留同一事件的说明与结果。
+T0154: `ReadTimeline_0154()` => 内容已就绪 // TimelineLayout_0154，保留同一事件的说明与结果。
+T0155: `ReadTimeline_0155()` => 内容已就绪 // TimelineLayout_0155，保留同一事件的说明与结果。
+T0156: `ReadTimeline_0156()` => 内容已就绪 // TimelineLayout_0156，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0157: `ReadTimeline_0157()` => 内容已就绪 // TimelineLayout_0157，保留同一事件的说明与结果。
+T0158: `ReadTimeline_0158()` => 内容已就绪 // TimelineLayout_0158，保留同一事件的说明与结果。
+T0159: `ReadTimeline_0159()` => 内容已就绪 // TimelineLayout_0159，保留同一事件的说明与结果。
+T0160: `ReadTimeline_0160()` => 内容已就绪 // TimelineLayout_0160，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0161: `ReadTimeline_0161()` => 内容已就绪 // TimelineLayout_0161，保留同一事件的说明与结果。
+T0162: `ReadTimeline_0162()` => 内容已就绪 // TimelineLayout_0162，保留同一事件的说明与结果。
+T0163: `ReadTimeline_0163()` => 内容已就绪 // TimelineLayout_0163，保留同一事件的说明与结果。
+T0164: `ReadTimeline_0164()` => 内容已就绪 // TimelineLayout_0164，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0165: `ReadTimeline_0165()` => 内容已就绪 // TimelineLayout_0165，保留同一事件的说明与结果。
+T0166: `ReadTimeline_0166()` => 内容已就绪 // TimelineLayout_0166，保留同一事件的说明与结果。
+T0167: `ReadTimeline_0167()` => 内容已就绪 // TimelineLayout_0167，保留同一事件的说明与结果。
+T0168: `ReadTimeline_0168()` => 内容已就绪 // TimelineLayout_0168，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0169: `ReadTimeline_0169()` => 内容已就绪 // TimelineLayout_0169，保留同一事件的说明与结果。
+T0170: `ReadTimeline_0170()` => 内容已就绪 // TimelineLayout_0170，保留同一事件的说明与结果。
+T0171: `ReadTimeline_0171()` => 内容已就绪 // TimelineLayout_0171，保留同一事件的说明与结果。
+T0172: `ReadTimeline_0172()` => 内容已就绪 // TimelineLayout_0172，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0173: `ReadTimeline_0173()` => 内容已就绪 // TimelineLayout_0173，保留同一事件的说明与结果。
+T0174: `ReadTimeline_0174()` => 内容已就绪 // TimelineLayout_0174，保留同一事件的说明与结果。
+T0175: `ReadTimeline_0175()` => 内容已就绪 // TimelineLayout_0175，保留同一事件的说明与结果。
+T0176: `ReadTimeline_0176()` => 内容已就绪 // TimelineLayout_0176，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0177: `ReadTimeline_0177()` => 内容已就绪 // TimelineLayout_0177，保留同一事件的说明与结果。
+T0178: `ReadTimeline_0178()` => 内容已就绪 // TimelineLayout_0178，保留同一事件的说明与结果。
+T0179: `ReadTimeline_0179()` => 内容已就绪 // TimelineLayout_0179，保留同一事件的说明与结果。
+T0180: `ReadTimeline_0180()` => 内容已就绪 // TimelineLayout_0180，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0181: `ReadTimeline_0181()` => 内容已就绪 // TimelineLayout_0181，保留同一事件的说明与结果。
+T0182: `ReadTimeline_0182()` => 内容已就绪 // TimelineLayout_0182，保留同一事件的说明与结果。
+T0183: `ReadTimeline_0183()` => 内容已就绪 // TimelineLayout_0183，保留同一事件的说明与结果。
+T0184: `ReadTimeline_0184()` => 内容已就绪 // TimelineLayout_0184，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0185: `ReadTimeline_0185()` => 内容已就绪 // TimelineLayout_0185，保留同一事件的说明与结果。
+T0186: `ReadTimeline_0186()` => 内容已就绪 // TimelineLayout_0186，保留同一事件的说明与结果。
+T0187: `ReadTimeline_0187()` => 内容已就绪 // TimelineLayout_0187，保留同一事件的说明与结果。
+T0188: `ReadTimeline_0188()` => 内容已就绪 // TimelineLayout_0188，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0189: `ReadTimeline_0189()` => 内容已就绪 // TimelineLayout_0189，保留同一事件的说明与结果。
+T0190: `ReadTimeline_0190()` => 内容已就绪 // TimelineLayout_0190，保留同一事件的说明与结果。
+T0191: `ReadTimeline_0191()` => 内容已就绪 // TimelineLayout_0191，保留同一事件的说明与结果。
+T0192: `ReadTimeline_0192()` => 内容已就绪 // TimelineLayout_0192，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+= 阅读阶段 4
+T0193: `ReadTimeline_0193()` => 内容已就绪 // TimelineLayout_0193，保留同一事件的说明与结果。
+T0194: `ReadTimeline_0194()` => 内容已就绪 // TimelineLayout_0194，保留同一事件的说明与结果。
+T0195: `ReadTimeline_0195()` => 内容已就绪 // TimelineLayout_0195，保留同一事件的说明与结果。
+T0196: `ReadTimeline_0196()` => 内容已就绪 // TimelineLayout_0196，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0197: `ReadTimeline_0197()` => 内容已就绪 // TimelineLayout_0197，保留同一事件的说明与结果。
+T0198: `ReadTimeline_0198()` => 内容已就绪 // TimelineLayout_0198，保留同一事件的说明与结果。
+T0199: `ReadTimeline_0199()` => 内容已就绪 // TimelineLayout_0199，保留同一事件的说明与结果。
+T0200: `ReadTimeline_0200()` => 内容已就绪 // TimelineLayout_0200，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0201: `ReadTimeline_0201()` => 内容已就绪 // TimelineLayout_0201，保留同一事件的说明与结果。
+T0202: `ReadTimeline_0202()` => 内容已就绪 // TimelineLayout_0202，保留同一事件的说明与结果。
+T0203: `ReadTimeline_0203()` => 内容已就绪 // TimelineLayout_0203，保留同一事件的说明与结果。
+T0204: `ReadTimeline_0204()` => 内容已就绪 // TimelineLayout_0204，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0205: `ReadTimeline_0205()` => 内容已就绪 // TimelineLayout_0205，保留同一事件的说明与结果。
+T0206: `ReadTimeline_0206()` => 内容已就绪 // TimelineLayout_0206，保留同一事件的说明与结果。
+T0207: `ReadTimeline_0207()` => 内容已就绪 // TimelineLayout_0207，保留同一事件的说明与结果。
+T0208: `ReadTimeline_0208()` => 内容已就绪 // TimelineLayout_0208，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0209: `ReadTimeline_0209()` => 内容已就绪 // TimelineLayout_0209，保留同一事件的说明与结果。
+T0210: `ReadTimeline_0210()` => 内容已就绪 // TimelineLayout_0210，保留同一事件的说明与结果。
+T0211: `ReadTimeline_0211()` => 内容已就绪 // TimelineLayout_0211，保留同一事件的说明与结果。
+T0212: `ReadTimeline_0212()` => 内容已就绪 // TimelineLayout_0212，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0213: `ReadTimeline_0213()` => 内容已就绪 // TimelineLayout_0213，保留同一事件的说明与结果。
+T0214: `ReadTimeline_0214()` => 内容已就绪 // TimelineLayout_0214，保留同一事件的说明与结果。
+T0215: `ReadTimeline_0215()` => 内容已就绪 // TimelineLayout_0215，保留同一事件的说明与结果。
+T0216: `ReadTimeline_0216()` => 内容已就绪 // TimelineLayout_0216，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0217: `ReadTimeline_0217()` => 内容已就绪 // TimelineLayout_0217，保留同一事件的说明与结果。
+T0218: `ReadTimeline_0218()` => 内容已就绪 // TimelineLayout_0218，保留同一事件的说明与结果。
+T0219: `ReadTimeline_0219()` => 内容已就绪 // TimelineLayout_0219，保留同一事件的说明与结果。
+T0220: `ReadTimeline_0220()` => 内容已就绪 // TimelineLayout_0220，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0221: `ReadTimeline_0221()` => 内容已就绪 // TimelineLayout_0221，保留同一事件的说明与结果。
+T0222: `ReadTimeline_0222()` => 内容已就绪 // TimelineLayout_0222，保留同一事件的说明与结果。
+T0223: `ReadTimeline_0223()` => 内容已就绪 // TimelineLayout_0223，保留同一事件的说明与结果。
+T0224: `ReadTimeline_0224()` => 内容已就绪 // TimelineLayout_0224，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0225: `ReadTimeline_0225()` => 内容已就绪 // TimelineLayout_0225，保留同一事件的说明与结果。
+T0226: `ReadTimeline_0226()` => 内容已就绪 // TimelineLayout_0226，保留同一事件的说明与结果。
+T0227: `ReadTimeline_0227()` => 内容已就绪 // TimelineLayout_0227，保留同一事件的说明与结果。
+T0228: `ReadTimeline_0228()` => 内容已就绪 // TimelineLayout_0228，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0229: `ReadTimeline_0229()` => 内容已就绪 // TimelineLayout_0229，保留同一事件的说明与结果。
+T0230: `ReadTimeline_0230()` => 内容已就绪 // TimelineLayout_0230，保留同一事件的说明与结果。
+T0231: `ReadTimeline_0231()` => 内容已就绪 // TimelineLayout_0231，保留同一事件的说明与结果。
+T0232: `ReadTimeline_0232()` => 内容已就绪 // TimelineLayout_0232，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0233: `ReadTimeline_0233()` => 内容已就绪 // TimelineLayout_0233，保留同一事件的说明与结果。
+T0234: `ReadTimeline_0234()` => 内容已就绪 // TimelineLayout_0234，保留同一事件的说明与结果。
+T0235: `ReadTimeline_0235()` => 内容已就绪 // TimelineLayout_0235，保留同一事件的说明与结果。
+T0236: `ReadTimeline_0236()` => 内容已就绪 // TimelineLayout_0236，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0237: `ReadTimeline_0237()` => 内容已就绪 // TimelineLayout_0237，保留同一事件的说明与结果。
+T0238: `ReadTimeline_0238()` => 内容已就绪 // TimelineLayout_0238，保留同一事件的说明与结果。
+T0239: `ReadTimeline_0239()` => 内容已就绪 // TimelineLayout_0239，保留同一事件的说明与结果。
+T0240: `ReadTimeline_0240()` => 内容已就绪 // TimelineLayout_0240，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0241: `ReadTimeline_0241()` => 内容已就绪 // TimelineLayout_0241，保留同一事件的说明与结果。
+T0242: `ReadTimeline_0242()` => 内容已就绪 // TimelineLayout_0242，保留同一事件的说明与结果。
+T0243: `ReadTimeline_0243()` => 内容已就绪 // TimelineLayout_0243，保留同一事件的说明与结果。
+T0244: `ReadTimeline_0244()` => 内容已就绪 // TimelineLayout_0244，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0245: `ReadTimeline_0245()` => 内容已就绪 // TimelineLayout_0245，保留同一事件的说明与结果。
+T0246: `ReadTimeline_0246()` => 内容已就绪 // TimelineLayout_0246，保留同一事件的说明与结果。
+T0247: `ReadTimeline_0247()` => 内容已就绪 // TimelineLayout_0247，保留同一事件的说明与结果。
+T0248: `ReadTimeline_0248()` => 内容已就绪 // TimelineLayout_0248，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0249: `ReadTimeline_0249()` => 内容已就绪 // TimelineLayout_0249，保留同一事件的说明与结果。
+T0250: `ReadTimeline_0250()` => 内容已就绪 // TimelineLayout_0250，保留同一事件的说明与结果。
+T0251: `ReadTimeline_0251()` => 内容已就绪 // TimelineLayout_0251，保留同一事件的说明与结果。
+T0252: `ReadTimeline_0252()` => 内容已就绪 // TimelineLayout_0252，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0253: `ReadTimeline_0253()` => 内容已就绪 // TimelineLayout_0253，保留同一事件的说明与结果。
+T0254: `ReadTimeline_0254()` => 内容已就绪 // TimelineLayout_0254，保留同一事件的说明与结果。
+T0255: `ReadTimeline_0255()` => 内容已就绪 // TimelineLayout_0255，保留同一事件的说明与结果。
+T0256: `TimelineLongAtom_IdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifier()` => 内容已就绪 // TimelineLayout_0256，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+= 阅读阶段 5
+T0257: `ReadTimeline_0257()` => 内容已就绪 // TimelineLayout_0257，保留同一事件的说明与结果。
+T0258: `ReadTimeline_0258()` => 内容已就绪 // TimelineLayout_0258，保留同一事件的说明与结果。
+T0259: `ReadTimeline_0259()` => 内容已就绪 // TimelineLayout_0259，保留同一事件的说明与结果。
+T0260: `ReadTimeline_0260()` => 内容已就绪 // TimelineLayout_0260，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0261: `ReadTimeline_0261()` => 内容已就绪 // TimelineLayout_0261，保留同一事件的说明与结果。
+T0262: `ReadTimeline_0262()` => 内容已就绪 // TimelineLayout_0262，保留同一事件的说明与结果。
+T0263: `ReadTimeline_0263()` => 内容已就绪 // TimelineLayout_0263，保留同一事件的说明与结果。
+T0264: `ReadTimeline_0264()` => 内容已就绪 // TimelineLayout_0264，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0265: `ReadTimeline_0265()` => 内容已就绪 // TimelineLayout_0265，保留同一事件的说明与结果。
+T0266: `ReadTimeline_0266()` => 内容已就绪 // TimelineLayout_0266，保留同一事件的说明与结果。
+T0267: `ReadTimeline_0267()` => 内容已就绪 // TimelineLayout_0267，保留同一事件的说明与结果。
+T0268: `ReadTimeline_0268()` => 内容已就绪 // TimelineLayout_0268，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0269: `ReadTimeline_0269()` => 内容已就绪 // TimelineLayout_0269，保留同一事件的说明与结果。
+T0270: `ReadTimeline_0270()` => 内容已就绪 // TimelineLayout_0270，保留同一事件的说明与结果。
+T0271: `ReadTimeline_0271()` => 内容已就绪 // TimelineLayout_0271，保留同一事件的说明与结果。
+T0272: `ReadTimeline_0272()` => 内容已就绪 // TimelineLayout_0272，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0273: `ReadTimeline_0273()` => 内容已就绪 // TimelineLayout_0273，保留同一事件的说明与结果。
+T0274: `ReadTimeline_0274()` => 内容已就绪 // TimelineLayout_0274，保留同一事件的说明与结果。
+T0275: `ReadTimeline_0275()` => 内容已就绪 // TimelineLayout_0275，保留同一事件的说明与结果。
+T0276: `ReadTimeline_0276()` => 内容已就绪 // TimelineLayout_0276，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0277: `ReadTimeline_0277()` => 内容已就绪 // TimelineLayout_0277，保留同一事件的说明与结果。
+T0278: `ReadTimeline_0278()` => 内容已就绪 // TimelineLayout_0278，保留同一事件的说明与结果。
+T0279: `ReadTimeline_0279()` => 内容已就绪 // TimelineLayout_0279，保留同一事件的说明与结果。
+T0280: `ReadTimeline_0280()` => 内容已就绪 // TimelineLayout_0280，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0281: `ReadTimeline_0281()` => 内容已就绪 // TimelineLayout_0281，保留同一事件的说明与结果。
+T0282: `ReadTimeline_0282()` => 内容已就绪 // TimelineLayout_0282，保留同一事件的说明与结果。
+T0283: `ReadTimeline_0283()` => 内容已就绪 // TimelineLayout_0283，保留同一事件的说明与结果。
+T0284: `ReadTimeline_0284()` => 内容已就绪 // TimelineLayout_0284，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0285: `ReadTimeline_0285()` => 内容已就绪 // TimelineLayout_0285，保留同一事件的说明与结果。
+T0286: `ReadTimeline_0286()` => 内容已就绪 // TimelineLayout_0286，保留同一事件的说明与结果。
+T0287: `ReadTimeline_0287()` => 内容已就绪 // TimelineLayout_0287，保留同一事件的说明与结果。
+T0288: `ReadTimeline_0288()` => 内容已就绪 // TimelineLayout_0288，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0289: `ReadTimeline_0289()` => 内容已就绪 // TimelineLayout_0289，保留同一事件的说明与结果。
+T0290: `ReadTimeline_0290()` => 内容已就绪 // TimelineLayout_0290，保留同一事件的说明与结果。
+T0291: `ReadTimeline_0291()` => 内容已就绪 // TimelineLayout_0291，保留同一事件的说明与结果。
+T0292: `ReadTimeline_0292()` => 内容已就绪 // TimelineLayout_0292，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0293: `ReadTimeline_0293()` => 内容已就绪 // TimelineLayout_0293，保留同一事件的说明与结果。
+T0294: `ReadTimeline_0294()` => 内容已就绪 // TimelineLayout_0294，保留同一事件的说明与结果。
+T0295: `ReadTimeline_0295()` => 内容已就绪 // TimelineLayout_0295，保留同一事件的说明与结果。
+T0296: `ReadTimeline_0296()` => 内容已就绪 // TimelineLayout_0296，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0297: `ReadTimeline_0297()` => 内容已就绪 // TimelineLayout_0297，保留同一事件的说明与结果。
+T0298: `ReadTimeline_0298()` => 内容已就绪 // TimelineLayout_0298，保留同一事件的说明与结果。
+T0299: `ReadTimeline_0299()` => 内容已就绪 // TimelineLayout_0299，保留同一事件的说明与结果。
+T0300: `ReadTimeline_0300()` => 内容已就绪 // TimelineLayout_0300，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0301: `ReadTimeline_0301()` => 内容已就绪 // TimelineLayout_0301，保留同一事件的说明与结果。
+T0302: `ReadTimeline_0302()` => 内容已就绪 // TimelineLayout_0302，保留同一事件的说明与结果。
+T0303: `ReadTimeline_0303()` => 内容已就绪 // TimelineLayout_0303，保留同一事件的说明与结果。
+T0304: `ReadTimeline_0304()` => 内容已就绪 // TimelineLayout_0304，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0305: `ReadTimeline_0305()` => 内容已就绪 // TimelineLayout_0305，保留同一事件的说明与结果。
+T0306: `ReadTimeline_0306()` => 内容已就绪 // TimelineLayout_0306，保留同一事件的说明与结果。
+T0307: `ReadTimeline_0307()` => 内容已就绪 // TimelineLayout_0307，保留同一事件的说明与结果。
+T0308: `ReadTimeline_0308()` => 内容已就绪 // TimelineLayout_0308，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0309: `ReadTimeline_0309()` => 内容已就绪 // TimelineLayout_0309，保留同一事件的说明与结果。
+T0310: `ReadTimeline_0310()` => 内容已就绪 // TimelineLayout_0310，保留同一事件的说明与结果。
+T0311: `ReadTimeline_0311()` => 内容已就绪 // TimelineLayout_0311，保留同一事件的说明与结果。
+T0312: `ReadTimeline_0312()` => 内容已就绪 // TimelineLayout_0312，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0313: `ReadTimeline_0313()` => 内容已就绪 // TimelineLayout_0313，保留同一事件的说明与结果。
+T0314: `ReadTimeline_0314()` => 内容已就绪 // TimelineLayout_0314，保留同一事件的说明与结果。
+T0315: `ReadTimeline_0315()` => 内容已就绪 // TimelineLayout_0315，保留同一事件的说明与结果。
+T0316: `ReadTimeline_0316()` => 内容已就绪 // TimelineLayout_0316，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0317: `ReadTimeline_0317()` => 内容已就绪 // TimelineLayout_0317，保留同一事件的说明与结果。
+T0318: `ReadTimeline_0318()` => 内容已就绪 // TimelineLayout_0318，保留同一事件的说明与结果。
+T0319: `ReadTimeline_0319()` => 内容已就绪 // TimelineLayout_0319，保留同一事件的说明与结果。
+T0320: `ReadTimeline_0320()` => 内容已就绪 // TimelineLayout_0320，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+= 阅读阶段 6
+T0321: `ReadTimeline_0321()` => 内容已就绪 // TimelineLayout_0321，保留同一事件的说明与结果。
+T0322: `ReadTimeline_0322()` => 内容已就绪 // TimelineLayout_0322，保留同一事件的说明与结果。
+T0323: `ReadTimeline_0323()` => 内容已就绪 // TimelineLayout_0323，保留同一事件的说明与结果。
+T0324: `ReadTimeline_0324()` => 内容已就绪 // TimelineLayout_0324，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0325: `ReadTimeline_0325()` => 内容已就绪 // TimelineLayout_0325，保留同一事件的说明与结果。
+T0326: `ReadTimeline_0326()` => 内容已就绪 // TimelineLayout_0326，保留同一事件的说明与结果。
+T0327: `ReadTimeline_0327()` => 内容已就绪 // TimelineLayout_0327，保留同一事件的说明与结果。
+T0328: `ReadTimeline_0328()` => 内容已就绪 // TimelineLayout_0328，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0329: `ReadTimeline_0329()` => 内容已就绪 // TimelineLayout_0329，保留同一事件的说明与结果。
+T0330: `ReadTimeline_0330()` => 内容已就绪 // TimelineLayout_0330，保留同一事件的说明与结果。
+T0331: `ReadTimeline_0331()` => 内容已就绪 // TimelineLayout_0331，保留同一事件的说明与结果。
+T0332: `ReadTimeline_0332()` => 内容已就绪 // TimelineLayout_0332，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0333: `ReadTimeline_0333()` => 内容已就绪 // TimelineLayout_0333，保留同一事件的说明与结果。
+T0334: `ReadTimeline_0334()` => 内容已就绪 // TimelineLayout_0334，保留同一事件的说明与结果。
+T0335: `ReadTimeline_0335()` => 内容已就绪 // TimelineLayout_0335，保留同一事件的说明与结果。
+T0336: `ReadTimeline_0336()` => 内容已就绪 // TimelineLayout_0336，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0337: `ReadTimeline_0337()` => 内容已就绪 // TimelineLayout_0337，保留同一事件的说明与结果。
+T0338: `ReadTimeline_0338()` => 内容已就绪 // TimelineLayout_0338，保留同一事件的说明与结果。
+T0339: `ReadTimeline_0339()` => 内容已就绪 // TimelineLayout_0339，保留同一事件的说明与结果。
+T0340: `ReadTimeline_0340()` => 内容已就绪 // TimelineLayout_0340，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0341: `ReadTimeline_0341()` => 内容已就绪 // TimelineLayout_0341，保留同一事件的说明与结果。
+T0342: `ReadTimeline_0342()` => 内容已就绪 // TimelineLayout_0342，保留同一事件的说明与结果。
+T0343: `ReadTimeline_0343()` => 内容已就绪 // TimelineLayout_0343，保留同一事件的说明与结果。
+T0344: `ReadTimeline_0344()` => 内容已就绪 // TimelineLayout_0344，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0345: `ReadTimeline_0345()` => 内容已就绪 // TimelineLayout_0345，保留同一事件的说明与结果。
+T0346: `ReadTimeline_0346()` => 内容已就绪 // TimelineLayout_0346，保留同一事件的说明与结果。
+T0347: `ReadTimeline_0347()` => 内容已就绪 // TimelineLayout_0347，保留同一事件的说明与结果。
+T0348: `ReadTimeline_0348()` => 内容已就绪 // TimelineLayout_0348，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0349: `ReadTimeline_0349()` => 内容已就绪 // TimelineLayout_0349，保留同一事件的说明与结果。
+T0350: `ReadTimeline_0350()` => 内容已就绪 // TimelineLayout_0350，保留同一事件的说明与结果。
+T0351: `ReadTimeline_0351()` => 内容已就绪 // TimelineLayout_0351，保留同一事件的说明与结果。
+T0352: `ReadTimeline_0352()` => 内容已就绪 // TimelineLayout_0352，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0353: `ReadTimeline_0353()` => 内容已就绪 // TimelineLayout_0353，保留同一事件的说明与结果。
+T0354: `ReadTimeline_0354()` => 内容已就绪 // TimelineLayout_0354，保留同一事件的说明与结果。
+T0355: `ReadTimeline_0355()` => 内容已就绪 // TimelineLayout_0355，保留同一事件的说明与结果。
+T0356: `ReadTimeline_0356()` => 内容已就绪 // TimelineLayout_0356，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0357: `ReadTimeline_0357()` => 内容已就绪 // TimelineLayout_0357，保留同一事件的说明与结果。
+T0358: `ReadTimeline_0358()` => 内容已就绪 // TimelineLayout_0358，保留同一事件的说明与结果。
+T0359: `ReadTimeline_0359()` => 内容已就绪 // TimelineLayout_0359，保留同一事件的说明与结果。
+T0360: `ReadTimeline_0360()` => 内容已就绪 // TimelineLayout_0360，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0361: `ReadTimeline_0361()` => 内容已就绪 // TimelineLayout_0361，保留同一事件的说明与结果。
+T0362: `ReadTimeline_0362()` => 内容已就绪 // TimelineLayout_0362，保留同一事件的说明与结果。
+T0363: `ReadTimeline_0363()` => 内容已就绪 // TimelineLayout_0363，保留同一事件的说明与结果。
+T0364: `ReadTimeline_0364()` => 内容已就绪 // TimelineLayout_0364，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0365: `ReadTimeline_0365()` => 内容已就绪 // TimelineLayout_0365，保留同一事件的说明与结果。
+T0366: `ReadTimeline_0366()` => 内容已就绪 // TimelineLayout_0366，保留同一事件的说明与结果。
+T0367: `ReadTimeline_0367()` => 内容已就绪 // TimelineLayout_0367，保留同一事件的说明与结果。
+T0368: `ReadTimeline_0368()` => 内容已就绪 // TimelineLayout_0368，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0369: `ReadTimeline_0369()` => 内容已就绪 // TimelineLayout_0369，保留同一事件的说明与结果。
+T0370: `ReadTimeline_0370()` => 内容已就绪 // TimelineLayout_0370，保留同一事件的说明与结果。
+T0371: `ReadTimeline_0371()` => 内容已就绪 // TimelineLayout_0371，保留同一事件的说明与结果。
+T0372: `ReadTimeline_0372()` => 内容已就绪 // TimelineLayout_0372，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0373: `ReadTimeline_0373()` => 内容已就绪 // TimelineLayout_0373，保留同一事件的说明与结果。
+T0374: `ReadTimeline_0374()` => 内容已就绪 // TimelineLayout_0374，保留同一事件的说明与结果。
+T0375: `ReadTimeline_0375()` => 内容已就绪 // TimelineLayout_0375，保留同一事件的说明与结果。
+T0376: `ReadTimeline_0376()` => 内容已就绪 // TimelineLayout_0376，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0377: `ReadTimeline_0377()` => 内容已就绪 // TimelineLayout_0377，保留同一事件的说明与结果。
+T0378: `ReadTimeline_0378()` => 内容已就绪 // TimelineLayout_0378，保留同一事件的说明与结果。
+T0379: `ReadTimeline_0379()` => 内容已就绪 // TimelineLayout_0379，保留同一事件的说明与结果。
+T0380: `ReadTimeline_0380()` => 内容已就绪 // TimelineLayout_0380，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0381: `ReadTimeline_0381()` => 内容已就绪 // TimelineLayout_0381，保留同一事件的说明与结果。
+T0382: `ReadTimeline_0382()` => 内容已就绪 // TimelineLayout_0382，保留同一事件的说明与结果。
+T0383: `ReadTimeline_0383()` => 内容已就绪 // TimelineLayout_0383，保留同一事件的说明与结果。
+T0384: `ReadTimeline_0384()` => `TimelineResult_ResultMemberResultMemberResultMemberResultMemberResultMemberResultMemberResultMemberResultMemberResultMemberResultMemberResultMemberResultMemberResultMemberResultMemberResultMember` // TimelineLayout_0384，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+= 阅读阶段 7
+T0385: `ReadTimeline_0385()` => 内容已就绪 // TimelineLayout_0385，保留同一事件的说明与结果。
+T0386: `ReadTimeline_0386()` => 内容已就绪 // TimelineLayout_0386，保留同一事件的说明与结果。
+T0387: `ReadTimeline_0387()` => 内容已就绪 // TimelineLayout_0387，保留同一事件的说明与结果。
+T0388: `ReadTimeline_0388()` => 内容已就绪 // TimelineLayout_0388，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0389: `ReadTimeline_0389()` => 内容已就绪 // TimelineLayout_0389，保留同一事件的说明与结果。
+T0390: `ReadTimeline_0390()` => 内容已就绪 // TimelineLayout_0390，保留同一事件的说明与结果。
+T0391: `ReadTimeline_0391()` => 内容已就绪 // TimelineLayout_0391，保留同一事件的说明与结果。
+T0392: `ReadTimeline_0392()` => 内容已就绪 // TimelineLayout_0392，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0393: `ReadTimeline_0393()` => 内容已就绪 // TimelineLayout_0393，保留同一事件的说明与结果。
+T0394: `ReadTimeline_0394()` => 内容已就绪 // TimelineLayout_0394，保留同一事件的说明与结果。
+T0395: `ReadTimeline_0395()` => 内容已就绪 // TimelineLayout_0395，保留同一事件的说明与结果。
+T0396: `ReadTimeline_0396()` => 内容已就绪 // TimelineLayout_0396，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0397: `ReadTimeline_0397()` => 内容已就绪 // TimelineLayout_0397，保留同一事件的说明与结果。
+T0398: `ReadTimeline_0398()` => 内容已就绪 // TimelineLayout_0398，保留同一事件的说明与结果。
+T0399: `ReadTimeline_0399()` => 内容已就绪 // TimelineLayout_0399，保留同一事件的说明与结果。
+T0400: `ReadTimeline_0400()` => 内容已就绪 // TimelineLayout_0400，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0401: `ReadTimeline_0401()` => 内容已就绪 // TimelineLayout_0401，保留同一事件的说明与结果。
+T0402: `ReadTimeline_0402()` => 内容已就绪 // TimelineLayout_0402，保留同一事件的说明与结果。
+T0403: `ReadTimeline_0403()` => 内容已就绪 // TimelineLayout_0403，保留同一事件的说明与结果。
+T0404: `ReadTimeline_0404()` => 内容已就绪 // TimelineLayout_0404，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0405: `ReadTimeline_0405()` => 内容已就绪 // TimelineLayout_0405，保留同一事件的说明与结果。
+T0406: `ReadTimeline_0406()` => 内容已就绪 // TimelineLayout_0406，保留同一事件的说明与结果。
+T0407: `ReadTimeline_0407()` => 内容已就绪 // TimelineLayout_0407，保留同一事件的说明与结果。
+T0408: `ReadTimeline_0408()` => 内容已就绪 // TimelineLayout_0408，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0409: `ReadTimeline_0409()` => 内容已就绪 // TimelineLayout_0409，保留同一事件的说明与结果。
+T0410: `ReadTimeline_0410()` => 内容已就绪 // TimelineLayout_0410，保留同一事件的说明与结果。
+T0411: `ReadTimeline_0411()` => 内容已就绪 // TimelineLayout_0411，保留同一事件的说明与结果。
+T0412: `ReadTimeline_0412()` => 内容已就绪 // TimelineLayout_0412，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0413: `ReadTimeline_0413()` => 内容已就绪 // TimelineLayout_0413，保留同一事件的说明与结果。
+T0414: `ReadTimeline_0414()` => 内容已就绪 // TimelineLayout_0414，保留同一事件的说明与结果。
+T0415: `ReadTimeline_0415()` => 内容已就绪 // TimelineLayout_0415，保留同一事件的说明与结果。
+T0416: `ReadTimeline_0416()` => 内容已就绪 // TimelineLayout_0416，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0417: `ReadTimeline_0417()` => 内容已就绪 // TimelineLayout_0417，保留同一事件的说明与结果。
+T0418: `ReadTimeline_0418()` => 内容已就绪 // TimelineLayout_0418，保留同一事件的说明与结果。
+T0419: `ReadTimeline_0419()` => 内容已就绪 // TimelineLayout_0419，保留同一事件的说明与结果。
+T0420: `ReadTimeline_0420()` => 内容已就绪 // TimelineLayout_0420，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0421: `ReadTimeline_0421()` => 内容已就绪 // TimelineLayout_0421，保留同一事件的说明与结果。
+T0422: `ReadTimeline_0422()` => 内容已就绪 // TimelineLayout_0422，保留同一事件的说明与结果。
+T0423: `ReadTimeline_0423()` => 内容已就绪 // TimelineLayout_0423，保留同一事件的说明与结果。
+T0424: `ReadTimeline_0424()` => 内容已就绪 // TimelineLayout_0424，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0425: `ReadTimeline_0425()` => 内容已就绪 // TimelineLayout_0425，保留同一事件的说明与结果。
+T0426: `ReadTimeline_0426()` => 内容已就绪 // TimelineLayout_0426，保留同一事件的说明与结果。
+T0427: `ReadTimeline_0427()` => 内容已就绪 // TimelineLayout_0427，保留同一事件的说明与结果。
+T0428: `ReadTimeline_0428()` => 内容已就绪 // TimelineLayout_0428，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0429: `ReadTimeline_0429()` => 内容已就绪 // TimelineLayout_0429，保留同一事件的说明与结果。
+T0430: `ReadTimeline_0430()` => 内容已就绪 // TimelineLayout_0430，保留同一事件的说明与结果。
+T0431: `ReadTimeline_0431()` => 内容已就绪 // TimelineLayout_0431，保留同一事件的说明与结果。
+T0432: `ReadTimeline_0432()` => 内容已就绪 // TimelineLayout_0432，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0433: `ReadTimeline_0433()` => 内容已就绪 // TimelineLayout_0433，保留同一事件的说明与结果。
+T0434: `ReadTimeline_0434()` => 内容已就绪 // TimelineLayout_0434，保留同一事件的说明与结果。
+T0435: `ReadTimeline_0435()` => 内容已就绪 // TimelineLayout_0435，保留同一事件的说明与结果。
+T0436: `ReadTimeline_0436()` => 内容已就绪 // TimelineLayout_0436，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0437: `ReadTimeline_0437()` => 内容已就绪 // TimelineLayout_0437，保留同一事件的说明与结果。
+T0438: `ReadTimeline_0438()` => 内容已就绪 // TimelineLayout_0438，保留同一事件的说明与结果。
+T0439: `ReadTimeline_0439()` => 内容已就绪 // TimelineLayout_0439，保留同一事件的说明与结果。
+T0440: `ReadTimeline_0440()` => 内容已就绪 // TimelineLayout_0440，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0441: `ReadTimeline_0441()` => 内容已就绪 // TimelineLayout_0441，保留同一事件的说明与结果。
+T0442: `ReadTimeline_0442()` => 内容已就绪 // TimelineLayout_0442，保留同一事件的说明与结果。
+T0443: `ReadTimeline_0443()` => 内容已就绪 // TimelineLayout_0443，保留同一事件的说明与结果。
+T0444: `ReadTimeline_0444()` => 内容已就绪 // TimelineLayout_0444，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0445: `ReadTimeline_0445()` => 内容已就绪 // TimelineLayout_0445，保留同一事件的说明与结果。
+T0446: `ReadTimeline_0446()` => 内容已就绪 // TimelineLayout_0446，保留同一事件的说明与结果。
+T0447: `ReadTimeline_0447()` => 内容已就绪 // TimelineLayout_0447，保留同一事件的说明与结果。
+T0448: `ReadTimeline_0448()` => 内容已就绪 // TimelineLayout_0448，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+= 阅读阶段 8
+T0449: `ReadTimeline_0449()` => 内容已就绪 // TimelineLayout_0449，保留同一事件的说明与结果。
+T0450: `ReadTimeline_0450()` => 内容已就绪 // TimelineLayout_0450，保留同一事件的说明与结果。
+T0451: `ReadTimeline_0451()` => 内容已就绪 // TimelineLayout_0451，保留同一事件的说明与结果。
+T0452: `ReadTimeline_0452()` => 内容已就绪 // TimelineLayout_0452，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0453: `ReadTimeline_0453()` => 内容已就绪 // TimelineLayout_0453，保留同一事件的说明与结果。
+T0454: `ReadTimeline_0454()` => 内容已就绪 // TimelineLayout_0454，保留同一事件的说明与结果。
+T0455: `ReadTimeline_0455()` => 内容已就绪 // TimelineLayout_0455，保留同一事件的说明与结果。
+T0456: `ReadTimeline_0456()` => 内容已就绪 // TimelineLayout_0456，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0457: `ReadTimeline_0457()` => 内容已就绪 // TimelineLayout_0457，保留同一事件的说明与结果。
+T0458: `ReadTimeline_0458()` => 内容已就绪 // TimelineLayout_0458，保留同一事件的说明与结果。
+T0459: `ReadTimeline_0459()` => 内容已就绪 // TimelineLayout_0459，保留同一事件的说明与结果。
+T0460: `ReadTimeline_0460()` => 内容已就绪 // TimelineLayout_0460，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0461: `ReadTimeline_0461()` => 内容已就绪 // TimelineLayout_0461，保留同一事件的说明与结果。
+T0462: `ReadTimeline_0462()` => 内容已就绪 // TimelineLayout_0462，保留同一事件的说明与结果。
+T0463: `ReadTimeline_0463()` => 内容已就绪 // TimelineLayout_0463，保留同一事件的说明与结果。
+T0464: `ReadTimeline_0464()` => 内容已就绪 // TimelineLayout_0464，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0465: `ReadTimeline_0465()` => 内容已就绪 // TimelineLayout_0465，保留同一事件的说明与结果。
+T0466: `ReadTimeline_0466()` => 内容已就绪 // TimelineLayout_0466，保留同一事件的说明与结果。
+T0467: `ReadTimeline_0467()` => 内容已就绪 // TimelineLayout_0467，保留同一事件的说明与结果。
+T0468: `ReadTimeline_0468()` => 内容已就绪 // TimelineLayout_0468，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0469: `ReadTimeline_0469()` => 内容已就绪 // TimelineLayout_0469，保留同一事件的说明与结果。
+T0470: `ReadTimeline_0470()` => 内容已就绪 // TimelineLayout_0470，保留同一事件的说明与结果。
+T0471: `ReadTimeline_0471()` => 内容已就绪 // TimelineLayout_0471，保留同一事件的说明与结果。
+T0472: `ReadTimeline_0472()` => 内容已就绪 // TimelineLayout_0472，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0473: `ReadTimeline_0473()` => 内容已就绪 // TimelineLayout_0473，保留同一事件的说明与结果。
+T0474: `ReadTimeline_0474()` => 内容已就绪 // TimelineLayout_0474，保留同一事件的说明与结果。
+T0475: `ReadTimeline_0475()` => 内容已就绪 // TimelineLayout_0475，保留同一事件的说明与结果。
+T0476: `ReadTimeline_0476()` => 内容已就绪 // TimelineLayout_0476，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0477: `ReadTimeline_0477()` => 内容已就绪 // TimelineLayout_0477，保留同一事件的说明与结果。
+T0478: `ReadTimeline_0478()` => 内容已就绪 // TimelineLayout_0478，保留同一事件的说明与结果。
+T0479: `ReadTimeline_0479()` => 内容已就绪 // TimelineLayout_0479，保留同一事件的说明与结果。
+T0480: `ReadTimeline_0480()` => 内容已就绪 // TimelineLayout_0480，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0481: `ReadTimeline_0481()` => 内容已就绪 // TimelineLayout_0481，保留同一事件的说明与结果。
+T0482: `ReadTimeline_0482()` => 内容已就绪 // TimelineLayout_0482，保留同一事件的说明与结果。
+T0483: `ReadTimeline_0483()` => 内容已就绪 // TimelineLayout_0483，保留同一事件的说明与结果。
+T0484: `ReadTimeline_0484()` => 内容已就绪 // TimelineLayout_0484，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0485: `ReadTimeline_0485()` => 内容已就绪 // TimelineLayout_0485，保留同一事件的说明与结果。
+T0486: `ReadTimeline_0486()` => 内容已就绪 // TimelineLayout_0486，保留同一事件的说明与结果。
+T0487: `ReadTimeline_0487()` => 内容已就绪 // TimelineLayout_0487，保留同一事件的说明与结果。
+T0488: `ReadTimeline_0488()` => 内容已就绪 // TimelineLayout_0488，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0489: `ReadTimeline_0489()` => 内容已就绪 // TimelineLayout_0489，保留同一事件的说明与结果。
+T0490: `ReadTimeline_0490()` => 内容已就绪 // TimelineLayout_0490，保留同一事件的说明与结果。
+T0491: `ReadTimeline_0491()` => 内容已就绪 // TimelineLayout_0491，保留同一事件的说明与结果。
+T0492: `ReadTimeline_0492()` => 内容已就绪 // TimelineLayout_0492，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0493: `ReadTimeline_0493()` => 内容已就绪 // TimelineLayout_0493，保留同一事件的说明与结果。
+T0494: `ReadTimeline_0494()` => 内容已就绪 // TimelineLayout_0494，保留同一事件的说明与结果。
+T0495: `ReadTimeline_0495()` => 内容已就绪 // TimelineLayout_0495，保留同一事件的说明与结果。
+T0496: `ReadTimeline_0496()` => 内容已就绪 // TimelineLayout_0496，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0497: `ReadTimeline_0497()` => 内容已就绪 // TimelineLayout_0497，保留同一事件的说明与结果。
+T0498: `ReadTimeline_0498()` => 内容已就绪 // TimelineLayout_0498，保留同一事件的说明与结果。
+T0499: `ReadTimeline_0499()` => 内容已就绪 // TimelineLayout_0499，保留同一事件的说明与结果。
+T0500: `ReadTimeline_0500()` => 内容已就绪 // TimelineLayout_0500，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0501: `ReadTimeline_0501()` => 内容已就绪 // TimelineLayout_0501，保留同一事件的说明与结果。
+T0502: `ReadTimeline_0502()` => 内容已就绪 // TimelineLayout_0502，保留同一事件的说明与结果。
+T0503: `ReadTimeline_0503()` => 内容已就绪 // TimelineLayout_0503，保留同一事件的说明与结果。
+T0504: `ReadTimeline_0504()` => 内容已就绪 // TimelineLayout_0504，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0505: `ReadTimeline_0505()` => 内容已就绪 // TimelineLayout_0505，保留同一事件的说明与结果。
+T0506: `ReadTimeline_0506()` => 内容已就绪 // TimelineLayout_0506，保留同一事件的说明与结果。
+T0507: `ReadTimeline_0507()` => 内容已就绪 // TimelineLayout_0507，保留同一事件的说明与结果。
+T0508: `ReadTimeline_0508()` => 内容已就绪 // TimelineLayout_0508，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+T0509: `ReadTimeline_0509()` => 内容已就绪 // TimelineLayout_0509，保留同一事件的说明与结果。
+TimelineLabel_LongMomentLongMomentLongMomentLongMomentLongMomentLongMomentLongMomentLongMomentLongMomentLongMomentLongMomentLongMomentLongMomentLongMoment: `ReadTimeline_0510()` => 内容已就绪 // TimelineLayout_0510，保留同一事件的说明与结果。
+T0511: `ReadTimeline_0511()` => 内容已就绪 // TimelineLayout_0511，保留同一事件的说明与结果。
+T0512: `ReadTimeline_0512()` => 内容已就绪 // TimelineLayout_0512，保留同一事件的说明与结果。
+  > 当前说明仍属于这个事件，并保留来源、选择与原生换行。
+> TimelineLayout_Tail，事件序列后的尾注仍是原文。
+~~~
+
+TimelineLayout_End，离开时间线后继续普通正文。

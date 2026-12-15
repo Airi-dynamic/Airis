@@ -1,0 +1,1038 @@
+/* 源文档上下文与目录导航。 */
+
+.source-context {
+  position: relative;
+  margin: 20px 0;
+  border: 1px solid var(--instrument-line);
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, var(--instrument-grid) 1px, transparent 1px) 0 0 / 28px 100%,
+    var(--instrument-surface);
+  overflow: clip;
+  box-shadow:
+    inset 3px 0 0 var(--accent),
+    0 8px 24px -20px var(--instrument-shadow);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.source-context::before {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  top: -1px;
+  right: 18px;
+  width: 54px;
+  border-top: 2px solid color-mix(in srgb, var(--accent) 72%, transparent);
+  pointer-events: none;
+}
+.source-context:hover {
+  border-color: var(--instrument-line-strong);
+  box-shadow:
+    inset 3px 0 0 var(--accent),
+    0 10px 28px -20px var(--instrument-shadow);
+}
+.context-host[data-symbols-status="not-integrated"] .ctx-toolbar,
+.context-host[data-source-status="unverified"] .ctx-toolbar {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.context-host .ctx-context {
+  border-bottom: 1px solid var(--instrument-line);
+  background: var(--instrument-surface-deep);
+}
+.context-host .ctx-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+  min-height: 42px;
+  padding: 7px 15px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--link) 8%, transparent), transparent 44%),
+    var(--instrument-surface-deep);
+}
+.context-host .ctx-collapse {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 780;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  user-select: none;
+}
+.context-host .ctx-collapse::before {
+  content: "CONTEXT /";
+  color: color-mix(in srgb, var(--link) 68%, var(--text-secondary));
+  font-size: 10px;
+  font-weight: 820;
+  letter-spacing: 0.1em;
+}
+.context-host .ctx-collapse:hover,
+.context-host .ctx-collapse:focus-visible {
+  color: var(--text-heading);
+  outline: none;
+}
+.context-host .ctx-chevron {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  color: var(--accent);
+  transform: rotate(45deg) translate(-1px, -1px);
+  transition: transform var(--motion-feedback, 140ms) ease;
+}
+.context-host .ctx-collapse[aria-expanded="false"] .ctx-chevron {
+  transform: rotate(-45deg);
+}
+.context-host .ctx-body {
+  border-top: 1px solid var(--border-light);
+}
+/* 正文可能很长：末尾再放一条与顶栏同形的控件栏，读者读到底即可就地收起，
+   不必再滚回顶栏。按钮与顶栏那颗同款，只换成朝上的箭头与「收起」字样。
+   它随正文一起 hidden，只在展开态出现，因此不需要任何收起态样式。 */
+.context-host .ctx-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  min-height: 42px;
+  padding: 7px 15px;
+  border-top: 1px solid var(--border-light);
+  background: var(--instrument-surface-deep);
+}
+/* 「CONTEXT /」是段首的话题标记，不是控件名；末尾这颗只有动作。 */
+.context-host .ctx-foot .ctx-collapse::before {
+  content: none;
+}
+/* 上与下各指向自身要去的方向：顶栏朝下（展开），末尾朝上（收回到顶栏）。 */
+.context-host .ctx-foot .ctx-chevron--fold {
+  transform: rotate(-135deg) translate(-1px, -1px);
+}
+.context-host .ctx-prose {
+  padding: 6px 18px 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.context-host .ctx-prose > :first-child {
+  margin-top: 8px;
+}
+.context-host .ctx-prose > :last-child {
+  margin-bottom: 0;
+}
+.context-host .ctx-prose blockquote {
+  margin: 10px 0;
+  background: color-mix(in srgb, var(--bg-code) 72%, transparent);
+}
+.context-host .ctx-prose :is(ul, ol) {
+  margin: 8px 0;
+}
+.context-host .ctx-prose--structured {
+  display: grid;
+  gap: 6px;
+  padding: 15px 16px 17px;
+}
+.context-host .ctx-prose--structured > :first-child {
+  margin-top: 0;
+}
+.context-host .ctx-phase {
+  --ctx-tone: var(--ctx-upstream);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ctx-tone) 38%, var(--instrument-line));
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--ctx-tone) 5%, transparent), transparent 58%),
+    var(--instrument-surface);
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--ctx-tone) 78%, transparent);
+}
+.context-host .ctx-phase--overview {
+  --ctx-tone: var(--ctx-overview);
+  background: color-mix(in srgb, var(--ctx-tone) 7%, var(--bg-secondary));
+}
+.context-host .ctx-phase--downstream {
+  --ctx-tone: var(--ctx-downstream);
+}
+.context-host .ctx-phase--external_exit {
+  --ctx-tone: var(--ctx-downstream);
+}
+.context-host .ctx-phase-head {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: baseline;
+  gap: 9px;
+  min-height: 38px;
+  padding: 9px 12px 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--ctx-tone) 28%, var(--instrument-line));
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--ctx-tone) 13%, transparent), transparent 52%),
+    var(--instrument-surface-deep);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.context-host .ctx-phase-head::-webkit-details-marker {
+  display: none;
+}
+.context-host [data-dsl-detail-owner] > .ctx-phase-head {
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+}
+.context-host .ctx-phase-head > .dsl-detail-pin {
+  align-self: center;
+}
+.context-host .ctx-phase-head:focus-visible {
+  outline: 1px solid var(--ctx-tone);
+  outline-offset: -2px;
+}
+.context-host .ctx-phase:not([open]) > .ctx-phase-head {
+  border-bottom-color: transparent;
+}
+.context-host .ctx-phase-title {
+  color: var(--text-heading);
+  font-size: 13px;
+  font-weight: 760;
+  letter-spacing: 0.04em;
+}
+.context-host .ctx-phase-chevron {
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  margin-right: 2px;
+  border-right: 1.5px solid var(--ctx-tone);
+  border-bottom: 1.5px solid var(--ctx-tone);
+  transform: rotate(45deg);
+  transition: transform var(--motion-feedback, 140ms) ease;
+}
+.context-host .ctx-phase:not([open]) > .ctx-phase-head .ctx-phase-chevron {
+  transform: rotate(-45deg);
+}
+.context-host .ctx-phase-content {
+  padding: 7px 14px 10px 16px;
+  color: var(--text-secondary);
+}
+.context-host .ctx-phase-content > :first-child {
+  margin-top: 0;
+}
+.context-host .ctx-phase-content > :last-child {
+  margin-bottom: 0;
+}
+.context-host .ctx-phase-content :is(ul, ol) {
+  padding-left: 20px;
+}
+.context-host .ctx-phase-content li {
+  padding-left: 3px;
+}
+.context-host .ctx-phase-content li::marker {
+  color: var(--ctx-tone);
+  font-weight: 760;
+}
+.context-host .ctx-phase-content--semantic {
+  /* 语义卡片集合直接承接阶段内容区；标题与正文的 padding 提供所需留白。 */
+  padding: 0;
+}
+.context-host .ctx-prose--semantic {
+  gap: 6px;
+}
+.context-host .ctx-prose--semantic .ctx-phase {
+  overflow: visible;
+}
+/* 结构化 context：关系由原生列表、分组和结果文字表达。
+   不使用节点图标、轨道、分叉线或额外的集合总标题。 */
+.context-host .ctx-phase-content--semantic > .ctx-collection-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.context-host .ctx-collection-list > .ctx-context-item {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.context-host .ctx-collection-list > .ctx-context-item + .ctx-context-item .ctx-context-item-card {
+  border-top: 0;
+}
+.context-host .ctx-context-item-card,
+.context-host .ctx-case,
+.context-host .ctx-common,
+.context-host .ctx-overview-card {
+  position: relative;
+  min-width: 0;
+  overflow: visible;
+  border: 1px solid color-mix(in srgb, var(--ctx-tone) 28%, var(--instrument-line));
+  border-left: 2px solid color-mix(in srgb, var(--ctx-tone) 72%, var(--instrument-line-strong));
+  border-radius: 0;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--ctx-tone) 5%, transparent), transparent 44%),
+    color-mix(in srgb, var(--instrument-surface) 96%, var(--ctx-tone));
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.context-host .ctx-context-item-head,
+.context-host .ctx-case-head,
+.context-host .ctx-common-head,
+.context-host .ctx-overview-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  align-items: start;
+  gap: 10px;
+  min-height: 39px;
+  padding: 9px 10px;
+  border-radius: 0;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--ctx-tone) 10%, transparent), transparent 64%),
+    var(--instrument-surface-deep);
+}
+.context-host .ctx-context-item-head {
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+}
+.context-host .ctx-context-item-marker {
+  align-self: center;
+  min-width: 22px;
+  color: color-mix(in srgb, var(--ctx-tone) 86%, var(--text-secondary));
+  font:
+    820 10px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  letter-spacing: 0.02em;
+  text-align: right;
+}
+.context-host .ctx-card-summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.context-host .ctx-card-summary::-webkit-details-marker {
+  display: none;
+}
+.context-host .ctx-card-summary:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--ctx-tone) 68%, transparent);
+  outline-offset: -2px;
+}
+.context-host details[open] > .ctx-card-summary {
+  border-bottom: 1px solid color-mix(in srgb, var(--ctx-tone) 24%, var(--instrument-line));
+}
+.context-host .ctx-card-summary > .dsl-detail-pin {
+  grid-column: -2;
+  align-self: center;
+}
+.context-host .ctx-card-chevron {
+  grid-column: -1;
+  align-self: center;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px 2px 1px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  color: color-mix(in srgb, var(--ctx-tone) 82%, var(--text-secondary));
+  transform: rotate(45deg);
+  transition:
+    transform 0.16s ease,
+    color 0.16s ease;
+}
+.context-host details:not([open]) > .ctx-card-summary .ctx-card-chevron {
+  transform: rotate(-45deg);
+}
+.context-host details:not([open]) > .ctx-card-summary:hover .ctx-card-chevron,
+.context-host details[open] > .ctx-card-summary .ctx-card-chevron {
+  color: var(--ctx-tone);
+}
+.context-host .ctx-context-item-title,
+.context-host .ctx-case-title,
+.context-host .ctx-common-title,
+.context-host .ctx-overview-title {
+  min-width: 0;
+  color: var(--text-heading);
+  font-family: var(--reader-sans);
+  font-size: calc(16px * var(--font-scale, 1));
+  font-weight: 600;
+  line-height: 1.5;
+}
+.context-host :is(.ctx-context-item-body, .ctx-case-body, .ctx-common-body, .ctx-overview-body) {
+  padding: 10px 11px 11px;
+  color: var(--text-secondary);
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+.context-host
+  :is(.ctx-context-item-body, .ctx-case-body, .ctx-common-body, .ctx-overview-body)
+  > :first-child,
+.context-host
+  :is(.ctx-context-item-body, .ctx-case-body, .ctx-common-body, .ctx-overview-body)
+  > .content-shard:first-child
+  > :first-child {
+  margin-top: 0;
+}
+.context-host :is(.ctx-context-item-body, .ctx-case-body, .ctx-common-body, .ctx-overview-body) > :last-child,
+.context-host
+  :is(.ctx-context-item-body, .ctx-case-body, .ctx-common-body, .ctx-overview-body)
+  > .content-shard:last-child
+  > :last-child {
+  margin-bottom: 0;
+}
+.context-host :is(.ctx-context-item-body, .ctx-case-body, .ctx-common-body, .ctx-overview-body) :is(ul, ol) {
+  margin-block: 7px;
+  padding-left: 22px;
+}
+.context-host .ctx-overview-card {
+  --ctx-tone: var(--ctx-overview);
+  background: color-mix(in srgb, var(--ctx-tone) 7%, var(--bg-code));
+}
+.context-host .ctx-overview-head {
+  background: color-mix(in srgb, var(--ctx-tone) 9%, var(--bg-code));
+}
+.context-host .ctx-phase-content--semantic > .ctx-case-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.context-host .ctx-case-list > .ctx-case-item {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.context-host .ctx-case-item:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.context-host .ctx-case {
+  --ctx-case-tone: var(--ctx-neutral);
+  height: 100%;
+  border-color: color-mix(in srgb, var(--ctx-case-tone) 34%, var(--border));
+  background: color-mix(in srgb, var(--ctx-case-tone) 5%, var(--bg-secondary));
+}
+.context-host .ctx-case--success {
+  --ctx-case-tone: var(--ctx-success);
+}
+.context-host .ctx-case--retry {
+  --ctx-case-tone: var(--ctx-retry);
+}
+.context-host .ctx-case--failure {
+  --ctx-case-tone: var(--ctx-failure);
+}
+.context-host .ctx-case-head {
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  background: color-mix(in srgb, var(--ctx-case-tone) 9%, var(--bg-code));
+}
+.context-host .ctx-case-kind {
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--ctx-case-tone) 44%, var(--instrument-line));
+  border-radius: 0;
+  color: var(--ctx-case-tone);
+  background: color-mix(in srgb, var(--ctx-case-tone) 12%, var(--bg-code));
+  font-size: 10px;
+  font-weight: 820;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.context-host .ctx-common {
+  margin-top: 0;
+  background: color-mix(in srgb, var(--ctx-downstream) 6%, var(--bg-code));
+}
+.context-host .ctx-common-head {
+  background: color-mix(in srgb, var(--ctx-downstream) 9%, var(--bg-code));
+}
+.source-context [data-dsl-detail-owner] {
+  outline: none;
+}
+.source-context [data-dsl-detail-owner]:focus-visible {
+  border-color: color-mix(in srgb, var(--ctx-tone) 70%, var(--border));
+  background: color-mix(in srgb, var(--ctx-tone) 15%, var(--bg-secondary));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--ctx-tone) 12%, transparent);
+}
+@media (max-width: 560px) {
+  .context-host .ctx-phase-content--semantic > .ctx-collection-list {
+    padding-left: 0;
+  }
+  .context-host .ctx-case-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .context-host .ctx-case-head {
+    grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+  }
+}
+
+.context-host .ctx-source {
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 9px 16px 9px 18px;
+  border-bottom: 1px solid var(--instrument-line-strong);
+  color: var(--text-heading);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent) 18%, var(--bg-code)),
+    color-mix(in srgb, var(--accent) 7%, var(--bg-code)) 58%,
+    var(--bg-code)
+  );
+}
+.context-host .ctx-source::before {
+  content: "";
+  position: absolute;
+  inset: 8px auto 8px 0;
+  width: 4px;
+  border-radius: 0;
+  background: var(--accent);
+}
+.context-host .ctx-source-label {
+  flex: none;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 72%, var(--border));
+  border-radius: 0;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 13%, var(--bg-secondary));
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 820;
+  letter-spacing: 0.11em;
+}
+.context-host .ctx-source code {
+  min-width: 0;
+  padding: 0;
+  color: var(--text-heading);
+  background: transparent;
+  font-size: calc(15px * var(--font-scale, 1));
+  font-weight: 650;
+}
+.context-host .ctx-location {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+/* 重命名会给出两条位置，它们共用来源栏的中间那一列，否则会把 3 列模板撑开。 */
+.context-host .ctx-locations {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  overflow: hidden;
+}
+.context-host .ctx-source .ctx-path {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Old saved pages can still carry the original header badge. */
+.context-host .ctx-source .ctx-range {
+  display: none;
+}
+.context-host .ctx-symbol {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: min(48vw, 680px);
+  border: 1px solid
+    color-mix(in srgb, var(--reader-label-color, var(--reader-label-primary)) 42%, var(--border));
+  color: var(--text-heading);
+  background: color-mix(in srgb, var(--reader-label-color, var(--reader-label-primary)) 9%, var(--bg-code));
+}
+.context-host .ctx-symbol-label {
+  flex: none;
+  align-self: stretch;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+  border-right: 1px solid
+    color-mix(in srgb, var(--reader-label-color, var(--reader-label-primary)) 34%, var(--border));
+  color: color-mix(in srgb, var(--reader-label-color, var(--reader-label-primary)) 82%, var(--text-heading));
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 820;
+  letter-spacing: 0.08em;
+}
+.context-host .ctx-source code.ctx-symbol-name {
+  overflow: hidden;
+  padding: 3px 8px;
+  color: var(--text-heading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.context-host .ctx-source [data-symbol-role="primary"] code.ctx-symbol-name {
+  font-size: calc(16px * var(--font-scale, 1));
+}
+.content .source-context > pre,
+.content .source-context > .astro-code {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  padding: 16px 18px;
+}
+.content .source-context > pre:hover,
+.content .source-context > .astro-code:hover {
+  border-left-color: transparent;
+}
+
+@media (max-width: 560px) {
+  .context-host .ctx-toolbar {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  .context-host .ctx-foot {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+  .context-host .ctx-symbol {
+    grid-column: 1 / -1;
+    justify-self: start;
+    max-width: 100%;
+  }
+  .context-host .ctx-prose--structured {
+    padding-inline: 10px;
+  }
+  .context-host .ctx-phase-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .context-host .ctx-phase-content {
+    padding: 6px 10px 9px 14px;
+  }
+  .context-host .ctx-phase-content--semantic {
+    padding: 0;
+  }
+}
+.content table:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 14px;
+}
+.content thead:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  background: var(--table-stripe);
+}
+.content th:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content td:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+}
+.content :is(th, td):not([align], :where(.monaco-editor *, .airi-monaco-overlays *)) {
+  text-align: left;
+}
+/* Wide prose tables scroll within their existing table container on phones;
+   keep columns readable instead of squeezing labels into vertical strings.
+   Nested DSL tables retain their own layout rules. */
+.content
+  > table:not(:where(.monaco-editor *, .airi-monaco-overlays *)):has(
+    th:nth-child(4):not(:where(.monaco-editor *, .airi-monaco-overlays *))
+  )
+  th:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content
+  .section-body
+  > table:has(th:nth-child(4):not(:where(.monaco-editor *, .airi-monaco-overlays *)))
+  th:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content
+  .section-body
+  > .content-shard
+  > table:has(th:nth-child(4):not(:where(.monaco-editor *, .airi-monaco-overlays *)))
+  th:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  white-space: nowrap;
+}
+.content
+  > table:not(:where(.monaco-editor *, .airi-monaco-overlays *)):has(
+    th:nth-child(4):not(:where(.monaco-editor *, .airi-monaco-overlays *))
+  )
+  td:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content
+  .section-body
+  > table:has(th:nth-child(4):not(:where(.monaco-editor *, .airi-monaco-overlays *)))
+  td:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content
+  .section-body
+  > .content-shard
+  > table:has(th:nth-child(4):not(:where(.monaco-editor *, .airi-monaco-overlays *)))
+  td:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  min-width: 14ch;
+}
+.content
+  > table:not(:where(.monaco-editor *, .airi-monaco-overlays *)):has(
+    th:nth-child(4):not(:where(.monaco-editor *, .airi-monaco-overlays *))
+  )
+  td:last-child:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content
+  .section-body
+  > table:has(th:nth-child(4):not(:where(.monaco-editor *, .airi-monaco-overlays *)))
+  td:last-child:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content
+  .section-body
+  > .content-shard
+  > table:has(th:nth-child(4):not(:where(.monaco-editor *, .airi-monaco-overlays *)))
+  td:last-child:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  min-width: 24ch;
+}
+.content tr:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  transition: background-color var(--motion-feedback, 140ms) ease;
+}
+.content tr:nth-child(even):not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  background: var(--bg-secondary);
+}
+.content tbody tr:hover:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  background: var(--accent-soft);
+}
+.content ul:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content ol:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  padding-left: 28px;
+  margin: 12px 0;
+}
+.content li:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  margin: 4px 0;
+}
+.content li:not(:where(.monaco-editor *, .airi-monaco-overlays *)) > p {
+  margin: 4px 0;
+}
+/* Native nesting keeps its actual indentation and a readable innermost line.
+   Only a nesting path can outgrow the article, so only an outer list that
+   nests another owns horizontal overflow. A flat list is wrapped prose and
+   never becomes a scroller. Vertical overflow stays hidden, as on code
+   surfaces: auto height already holds every item, and `overflow-x: auto`
+   would otherwise compute the block axis to `auto` as well. */
+.content :is(ul, ol)[data-native-structure="list"] {
+  min-inline-size: min-content;
+}
+.content :is(ul, ol)[data-native-structure="list"]:not(:where([data-native-structure="list"] *)) {
+  min-inline-size: 0;
+}
+.content
+  :is(ul, ol)[data-native-structure="list"]:not(:where([data-native-structure="list"] *)):has(
+    :is(ul, ol)[data-native-structure="list"]
+  ) {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+/* A list marker belongs to its first logical formatting context, even when
+   that context is inside a quote or another list. Omitted heads do not move
+   their markers onto whichever descendant happens to be mounted now. */
+.content li[data-native-list-item][data-logical-list-marker-hidden]::marker {
+  content: "";
+}
+.content ul > li.task-list-item::marker {
+  content: "";
+}
+@media (forced-colors: none) {
+  .content
+    :is(.task-list-item, .task-list-item > :where(p, .reader-list-line))
+    > input[type="checkbox"][disabled] {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 0.9em;
+    block-size: 0.9em;
+    margin: 0 0.35em 0 0;
+    vertical-align: -0.06em;
+    font: inherit;
+    border: 1px solid var(--text-secondary);
+    border-radius: 2px;
+    background-color: var(--bg-surface);
+    color: var(--link);
+  }
+  .content .task-list-item input[type="checkbox"][disabled]:checked::before {
+    content: "";
+    inline-size: 0.25em;
+    block-size: 0.48em;
+    border: solid currentColor;
+    border-width: 0 0.12em 0.12em 0;
+    transform: translateY(-0.06em) rotate(45deg);
+  }
+}
+.content hr:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  border: 0;
+  border-top: 1px solid var(--border-light);
+  margin: 32px 0;
+}
+.content a:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  color: var(--link);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--motion-feedback, 140ms) ease;
+}
+.content a:not(:where(.monaco-editor *, .airi-monaco-overlays *)):hover {
+  border-bottom-color: var(--link);
+}
+.content img:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  max-width: 100%;
+  border-radius: 4px;
+}
+
+/* ---- 侧栏导航 ---- */
+.pane > nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 8px 0 60px;
+}
+.pane > nav.reader-outline-surface {
+  padding: 0;
+}
+.pane ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pane .nav-item a {
+  display: block;
+  padding: 5px 18px 5px 0;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  line-height: 1.45;
+  word-break: break-word;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    padding-left 0.15s ease;
+}
+.pane .nav-item a:hover {
+  color: var(--link);
+  background: var(--bg-secondary);
+}
+.pane .nav-item a.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-left-color: var(--accent);
+  background: var(--pane-active-bg);
+  box-shadow: inset 6px 0 10px -8px var(--glow);
+}
+.pane .lvl-1 a {
+  padding-left: 18px;
+  font-weight: 600;
+}
+.pane .lvl-2 a {
+  padding-left: 32px;
+}
+.pane .lvl-3 a {
+  padding-left: 46px;
+  font-size: 14px;
+}
+.pane .lvl-4 a {
+  padding-left: 60px;
+  font-size: 14px;
+}
+.pane .lvl-5 a {
+  padding-left: 74px;
+  font-size: 14px;
+}
+.pane .lvl-6 a {
+  padding-left: 88px;
+  font-size: 14px;
+}
+.pane .nav-item a.toc-structured-section {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+  column-gap: 7px;
+}
+.toc-section-number {
+  color: var(--accent);
+  font-family: "SF Mono", "Fira Code", "Cascadia Code", Menlo, Monaco, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+.toc-section-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  row-gap: 2px;
+}
+.toc-section-symbols,
+.toc-section-files,
+.toc-section-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 4px;
+  min-width: 0;
+}
+/* Each parent displays its own sources together with its descendants' sources. */
+.toc-details.has-inherited-locations
+  > :is(.toc-section-files, .toc-section-lines, .toc-source-locations):not(.toc-inherited-locations) {
+  display: none;
+}
+.toc-source-locations {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  margin-top: 4px;
+}
+.toc-source-location,
+.toc-source-ranges {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.toc-source-location {
+  justify-self: start;
+  width: fit-content;
+}
+.toc-source-ranges {
+  padding-inline-start: 7px;
+}
+.pane code.toc-section-symbol {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--reader-label-color, var(--reader-label-primary));
+  font-family: "SF Mono", "Fira Code", "Cascadia Code", Menlo, Monaco, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+code.toc-section-file {
+  box-sizing: border-box;
+  max-width: 100%;
+  justify-self: start;
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--reader-label-file) 38%, transparent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--reader-label-file) 7%, var(--bg-surface));
+}
+code.toc-section-file {
+  color: var(--reader-label-file);
+  font-family: "SF Mono", "Fira Code", "Cascadia Code", Menlo, Monaco, monospace;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+code.toc-section-line {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+code.toc-section-line {
+  max-width: 100%;
+  color: color-mix(in srgb, var(--reader-label-line) 82%, var(--text-heading));
+  font-family: "SF Mono", "Fira Code", "Cascadia Code", Menlo, Monaco, monospace;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+code.toc-section-line::before {
+  content: "// ";
+}
+.pane :is(.toc-section-topic, .toc-section-summary) code {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.toc-section-topic {
+  color: inherit;
+  line-height: 1.35;
+}
+.toc-section-summary {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.pane .nav-item a.active.lvl-1 {
+  padding-left: 22px;
+}
+.pane .nav-item a.active.lvl-2 {
+  padding-left: 36px;
+}
+.pane .nav-item a.active.lvl-3 {
+  padding-left: 50px;
+}
+.pane .nav-item a.active.lvl-4 {
+  padding-left: 64px;
+}
+.pane .nav-item a.active.lvl-5 {
+  padding-left: 78px;
+}
+.pane .nav-item a.active.lvl-6 {
+  padding-left: 92px;
+}
+
+/* ---- 定制组件：仪表级外壳与“标题即符号说明开关” ---- */
+
+/* Stage numbers and actions occupy stable columns in both authoring forms. */
+.context-host .ctx-phase-head {
+  grid-template-columns: 24px minmax(0, 1fr) 24px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+}
+.context-host [data-dsl-detail-owner] > .ctx-phase-head {
+  grid-template-columns: 24px minmax(0, 1fr) 24px 24px;
+}
+.context-host .ctx-phase-index {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border-light));
+  color: color-mix(in srgb, var(--accent) 65%, var(--text-secondary));
+  background: color-mix(in srgb, var(--accent-soft) 35%, transparent);
+  font: 600 10px/1 var(--reader-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.context-host .ctx-phase-title {
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.context-host .ctx-phase-chevron {
+  justify-self: center;
+}
+.context-host .ctx-context-item-marker {
+  font: 600 11px/1.5 var(--reader-mono, monospace);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+@media (max-width: 700px) {
+  .context-host .ctx-phase-head {
+    grid-template-columns: 24px minmax(0, 1fr) 24px;
+  }
+  .context-host [data-dsl-detail-owner] > .ctx-phase-head {
+    grid-template-columns: 24px minmax(0, 1fr) 24px 24px;
+  }
+  .context-host .ctx-phase-index {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .context-host .ctx-phase-title {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .context-host .ctx-phase-chevron {
+    grid-column: -2;
+    grid-row: 1;
+  }
+  .context-host .ctx-phase-head > .dsl-detail-pin {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}

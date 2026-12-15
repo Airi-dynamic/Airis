@@ -1,0 +1,820 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #0c0c0c;
+}
+body {
+  min-width: 320px;
+  color: #c6c6c6;
+  font-family: monospace;
+}
+button,
+input {
+  font: inherit;
+}
+::selection {
+  color: var(--term-bright);
+  background: var(--term-select);
+  text-shadow: none;
+}
+.terminal-page {
+  width: 100vw;
+  height: 100dvh;
+}
+#terminal-environment[data-environment="pre"] {
+  color: var(--term-yellow);
+}
+.terminal-info-md {
+  grid-row: 2 / -1;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  background: var(--term-bg);
+}
+.terminal-info-md[hidden] {
+  display: none;
+}
+/* 应用接管终端：输出区与提示符区一起让位，屏幕归应用所有。info-md 走 iframe、
+   场景编辑器走 textarea、玩具走卡片，三条路都要有这两条 —— 少了提示符那一条，
+   应用就只是「嵌在终端里的一个控件」，按 Esc 出来的是 shell 提示符而不是自己的
+   命令行，用户分不清自己还在不在应用里。 */
+.terminal-app-active > .terminal-scroll,
+.terminal-app-active > .prompt-region,
+.terminal-toy-active > .terminal-scroll,
+.terminal-toy-active > .prompt-region {
+  display: none;
+}
+.term-line {
+  min-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.term-blank {
+  height: 12px;
+}
+.term-strong {
+  color: var(--term-bright);
+  font-weight: 700;
+}
+.term-dim {
+  color: var(--term-muted);
+}
+.term-error {
+  color: var(--term-red);
+}
+.term-warn {
+  color: var(--term-yellow);
+}
+.term-ok {
+  color: var(--term-green);
+}
+.ansi-pink {
+  color: var(--term-pink);
+}
+.ansi-cyan {
+  color: var(--term-cyan);
+}
+
+/* 单元格是网格项，行标签只承载表头配色与换行，所以列宽由浏览器按真实字形测量。
+   2ch 的列间距是列与列之间的空隙，不再兼作补足宽度的填充。 */
+.term-table {
+  display: grid;
+  grid-template-columns: repeat(var(--term-table-columns, 1), max-content);
+  column-gap: 2ch;
+  margin: 0;
+  width: max-content;
+  max-width: none;
+  white-space: pre;
+  font: inherit;
+  line-height: 1.5;
+  tab-size: 8;
+}
+.term-table > span {
+  display: contents;
+}
+.term-table-heading {
+  color: var(--term-muted);
+}
+.term-table-right {
+  text-align: right;
+}
+.term-link {
+  color: var(--term-cyan);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--term-cyan) 35%, transparent);
+  text-underline-offset: 0.18em;
+}
+.term-link:hover,
+.term-link:focus-visible {
+  color: var(--term-bright);
+  text-decoration-color: currentColor;
+  outline: none;
+}
+.term-history-command {
+  color: var(--term-bright);
+}
+.term-result-label {
+  display: inline-block;
+  min-width: 13ch;
+  color: var(--term-muted);
+}
+.term-help-example {
+  padding-left: 2ch;
+}
+.term-section {
+  margin-top: 8px;
+  color: var(--term-bright);
+  font-weight: 700;
+}
+.term-math-value {
+  color: var(--term-yellow);
+  font-weight: 700;
+}
+.term-plot-figure {
+  width: max-content;
+  max-width: none;
+  margin: 7px 0 5px;
+  color: var(--term-muted);
+  font: inherit;
+  line-height: 1;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.term-plot-scale {
+  display: flex;
+  justify-content: space-between;
+  width: calc(var(--plot-columns) * 1ch);
+  color: var(--term-muted);
+  font-size: 11px;
+  line-height: 15px;
+}
+.term-plot-scale > span:nth-child(2) {
+  color: var(--term-faint);
+}
+.term-plot-body {
+  position: relative;
+  width: calc(var(--plot-columns) * 1ch);
+}
+.term-plot-side {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 1ch;
+  transform: translateY(-50%);
+  padding: 1px 0.5ch;
+  color: var(--term-muted);
+  background: var(--term-bg);
+  font-size: 11px;
+  text-align: left;
+  white-space: nowrap;
+}
+.term-plot-side-right {
+  right: 1ch;
+  left: auto;
+  text-align: right;
+}
+.term-plot {
+  width: calc(var(--plot-columns) * 1ch);
+  overflow: hidden;
+}
+.term-plot-row {
+  width: 100%;
+  height: 1em;
+  white-space: pre;
+}
+.term-plot-axis {
+  color: var(--term-faint);
+}
+.term-plot-origin {
+  color: var(--term-yellow);
+}
+.term-plot-curve {
+  color: var(--term-cyan);
+}
+
+.terminal-toy-app {
+  position: relative;
+  /* 常驻 `2 / -1`：应用占满标题栏以下，与 info-md（`.terminal-info-md`）和场景编辑器
+     （`.terminal-scene-app`）一致。此前默认只占第 2 行、聚焦时才铺满，那正是「它像控件
+     而不像应用」的由来 —— shell 提示符始终露在下面。 */
+  grid-row: 2 / -1;
+  display: grid;
+  /* 三层：标题栏 / 视口 / 应用底行 —— 中间那一行吃掉全部余量。 */
+  grid-template-rows: 22px minmax(0, 1fr) 22px;
+  /* 列宽必须锁死在卡片自己的宽度上：不写的话隐式列按最长内容撑开，状态行一出现
+     长提示就把画布盒撑宽一两个像素，于是每写一次提示都白白重追一遍光。 */
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--term-fg);
+  background: var(--term-bg);
+  font: inherit;
+  line-height: 1.25;
+  overflow: hidden;
+  outline: none;
+}
+/* 标题栏与 .scene-bar 同构：身份 / 模式 / 状态在左，出口按键右贴。
+   瞬态提示（`.toy-note`）也住在这里：它只有 6 秒寿命，摆在底行的输入框旁边会把
+   用户正在敲的字挤掉，而底行是这条命令行唯一该长东西的地方。 */
+.wargames-body {
+  grid-area: 2 / 1;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #000;
+  color: #72caff;
+}
+.wargames-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.wargames-map,
+.wargames-labels {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.wargames-labels {
+  pointer-events: none;
+}
+.wargames-dialogue {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: clamp(24px, 5vw, 90px);
+  overflow: auto;
+  white-space: pre-wrap;
+  font:
+    clamp(12px, 1.5vw, 21px)/1.55 "Courier New",
+    monospace;
+  color: #72caff;
+  letter-spacing: 0.025em;
+}
+.wargames-accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.wargames-app [hidden] {
+  display: none !important;
+}
+.wargames-app .toy-metrics {
+  white-space: pre;
+}
+.wargames-app .toy-help-panel {
+  background: #000;
+  color: #96d4f0;
+}
+.wargames-app .toy-help-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .wargames-app .toy-metrics {
+    display: inline;
+    font-size: 10px;
+  }
+  .wargames-app .toy-meta {
+    display: none;
+  }
+  .wargames-app .toy-hint {
+    display: none;
+  }
+  .wargames-app .toy-title {
+    max-width: 6ch;
+  }
+  .wargames-dialogue {
+    padding: 24px 14px;
+  }
+  .wargames-app .toy-prompt {
+    font-size: 10px;
+  }
+}
+.toy-titlebar {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 2ch;
+  box-sizing: border-box;
+  height: 22px;
+  min-height: 22px;
+  padding: 0 1ch;
+  border-bottom: 1px solid var(--term-faint);
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.toy-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--term-cyan);
+}
+.toy-hint {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--term-muted);
+}
+.toy-instrument {
+  grid-area: 2 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  background: var(--term-bg);
+  image-rendering: auto;
+}
+/* 应用底行：左边是自己的提示符与命令行，右边是运行遥测。与 info-md 的底行同构
+   （提示符 + 输入在左，状态在右），是「这台终端现在归这个应用」最直接的证据。 */
+.toy-cmdline {
+  grid-area: 3 / 1;
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  /* 高度锁死：中文提示比拉丁字高，让这一行按内容自适应就会在写提示的一瞬间
+     把画布盒压矮几个像素 —— 而画布尺寸一变，已经追好的累积就全作废了。 */
+  box-sizing: border-box;
+  height: 22px;
+  min-height: 22px;
+  padding: 0 1ch;
+  border-top: 1px solid var(--term-faint);
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.toy-prompt {
+  flex: 0 0 auto;
+  color: var(--term-green);
+}
+/* 光标只在命令行真的持有键盘时出现；`-- INTERACT --` 时它是一个不抢键的静态提示符。 */
+.toy-command {
+  flex: 1 1 auto;
+  min-width: 4ch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--term-fg);
+  font: inherit;
+  caret-color: var(--term-fg);
+  outline: none;
+}
+.toy-command::placeholder {
+  color: var(--term-faint);
+}
+.toy-mode {
+  color: var(--term-faint);
+}
+.terminal-toy-app[data-focused="true"] .toy-mode {
+  color: var(--term-cyan);
+}
+/* 编辑态要一眼看得出来：同一个点击在两种模式下做的是完全不同的事。 */
+.terminal-toy-app[data-edit="on"] .toy-mode {
+  color: var(--term-pink);
+  font-weight: 700;
+}
+.terminal-toy-app[data-edit="on"] .toy-instrument {
+  cursor: crosshair;
+}
+.toy-status {
+  color: var(--term-green);
+}
+.terminal-toy-app[data-status="starting"] .toy-status {
+  color: var(--term-muted);
+}
+.terminal-toy-app[data-status="paused"] .toy-status {
+  color: var(--term-yellow);
+}
+.terminal-toy-app[data-status="error"] .toy-status {
+  color: var(--term-red);
+  font-weight: 700;
+}
+/* 瞬态提示住在标题栏。让位顺序是「标题先让、提示后让」：实验名截断了还认得出是哪个
+   实验，提示截断了就等于没说。 */
+.toy-note {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--term-cyan);
+}
+.toy-note:empty {
+  display: none;
+}
+.toy-metrics {
+  color: var(--term-yellow);
+  font-variant-numeric: tabular-nums;
+}
+.toy-meta {
+  margin-left: auto;
+  color: var(--term-muted);
+}
+.toy-metrics,
+.toy-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 帮助是盖在视口上的浮层（标题栏那一行始终露着，用户看得到自己在哪一档），
+   用补全框同一套边框语言：一条标题线 + 铺满的正文。 */
+.toy-help-panel {
+  grid-area: 2 / 1 / -1 / 2;
+  z-index: 4;
+  display: grid;
+  grid-template-rows: 22px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid var(--term-faint);
+  background: var(--term-bg);
+  overflow: hidden;
+}
+.toy-help-panel[hidden] {
+  display: none;
+}
+.toy-help-bar {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 22px;
+  min-height: 22px;
+  padding: 0 1ch;
+  border-bottom: 1px solid var(--term-line-soft);
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.toy-help-title {
+  color: var(--term-cyan);
+  font-weight: 700;
+}
+.toy-help-body {
+  margin: 0;
+  padding: 0.75em 2ch;
+  overflow: auto;
+  color: var(--term-fg);
+  background: var(--term-bg);
+  font: inherit;
+  font-size: clamp(10px, 1vw, 14px);
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+/* 场景编辑器与实验卡片抢同一块屏幕（info-md 也是这个位置），所以布局规则同构：
+   一行状态 + 铺满的正文；诊断面板有内容时才占一行。 */
+.terminal-scene-app {
+  position: relative;
+  grid-row: 2 / -1;
+  display: grid;
+  grid-template-rows: 22px minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--term-fg);
+  background: var(--term-bg);
+  font: inherit;
+  line-height: 1.35;
+  overflow: hidden;
+  outline: none;
+}
+.terminal-scene-app[hidden] {
+  display: none;
+}
+.terminal-scene-active > .terminal-scroll,
+.terminal-scene-active > .prompt-region {
+  display: none;
+}
+.scene-bar {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  gap: 2ch;
+  box-sizing: border-box;
+  height: 22px;
+  min-height: 22px;
+  padding: 0 1ch;
+  border-bottom: 1px solid var(--term-faint);
+  font-size: 11px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.scene-file {
+  color: var(--term-cyan);
+}
+.scene-state {
+  color: var(--term-green);
+}
+.scene-state[data-level="error"] {
+  color: var(--term-red);
+}
+.scene-state[data-level="warning"] {
+  color: var(--term-yellow);
+}
+.scene-hint {
+  margin-left: auto;
+  color: var(--term-muted);
+}
+.scene-source {
+  grid-area: 2 / 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0.6em 1ch;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  resize: none;
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font: inherit;
+  line-height: 1.5;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+}
+.scene-source::selection {
+  background: var(--term-select);
+}
+.scene-diagnostics {
+  grid-area: 3 / 1;
+  max-height: 34%;
+  margin: 0;
+  padding: 0.4em 1ch;
+  overflow: auto;
+  border-top: 1px solid var(--term-faint);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+.scene-diagnostics:empty {
+  display: none;
+}
+.scene-diagnostic {
+  color: var(--term-red);
+}
+.scene-diagnostic[data-level="warning"] {
+  color: var(--term-yellow);
+}
+
+.terminal-input-shell {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 8ch;
+  height: 43px;
+}
+.terminal-input-paint,
+.terminal-input {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 43px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  line-height: 43px;
+  white-space: pre;
+}
+.terminal-input-paint {
+  overflow: hidden;
+  color: var(--term-fg);
+  pointer-events: none;
+}
+.terminal-input {
+  z-index: 1;
+  appearance: none;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--term-bright);
+  -webkit-text-fill-color: transparent;
+}
+.terminal-input::selection {
+  color: transparent;
+  background: var(--term-select);
+  -webkit-text-fill-color: transparent;
+}
+.paint-command {
+  color: var(--term-green);
+}
+.paint-command.invalid {
+  color: var(--term-red);
+  text-decoration: underline wavy var(--term-red);
+  text-underline-offset: 3px;
+}
+.paint-option {
+  color: var(--term-yellow);
+}
+.paint-path {
+  color: var(--term-cyan);
+}
+.paint-string {
+  color: var(--term-fg);
+}
+.paint-operator {
+  color: var(--term-pink);
+}
+.paint-suggestion {
+  color: var(--term-faint);
+}
+.input-mode {
+  flex: 0 0 auto;
+  margin-left: 12px;
+  color: var(--term-muted);
+  font-size: 11px;
+  user-select: none;
+}
+
+.completion-pager {
+  width: min(96ch, calc(100% - 56px));
+  margin: 4px 28px 0;
+  background: var(--term-bg);
+  line-height: 20px;
+}
+.completion-pager[hidden] {
+  display: none;
+}
+/* Real box-drawing glyphs; one character cell at each edge, no card decoration. */
+.completion-border {
+  display: grid;
+  grid-template-columns: 1ch minmax(0, 1fr) 1ch;
+  color: var(--term-muted);
+  user-select: none;
+}
+.completion-border > span {
+  overflow: hidden;
+  white-space: pre;
+}
+/* 高度按「可见行数」算（JS 从 candidateCount 写进 --completion-rows；20px 就是上面
+   .completion-pager 的 line-height），25vh 是矮视口的兜底。候选本身不截断，装不下的靠滚动。 */
+.completion-grid {
+  max-height: min(calc(var(--completion-rows, 8) * 20px), 25vh);
+  overflow-y: auto;
+}
+.completion-item {
+  display: grid;
+  grid-template-columns: 1ch minmax(0, 0.8fr) minmax(0, 1fr) 1ch;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--term-fg);
+  text-align: left;
+  cursor: pointer;
+  line-height: inherit;
+}
+.completion-rail {
+  color: var(--term-muted);
+  background: var(--term-bg);
+  user-select: none;
+}
+.completion-item:hover,
+.completion-item.selected,
+.completion-item:focus-visible {
+  background: var(--term-select);
+  color: var(--term-bright);
+  outline: none;
+}
+.completion-label,
+.completion-description {
+  padding-inline: 1ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.completion-description {
+  color: var(--term-muted);
+}
+.completion-item.selected .completion-description,
+.completion-item:hover .completion-description,
+.completion-item:focus-visible .completion-description {
+  color: inherit;
+}
+
+@media (max-width: 900px) {
+  .completion-pager {
+    width: calc(100% - 32px);
+    margin-inline: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .input-mode {
+    display: none;
+  }
+  .completion-pager {
+    width: calc(100% - 22px);
+    margin-inline: 11px;
+  }
+  /* 底行是命令行，不能折行：折下去就会顶破 22px 的固定行高，把视口压矮并让已累积的
+     画面作废。窄屏让位的是遥测，不是输入框。 */
+  .toy-metrics {
+    display: none;
+  }
+  .toy-meta {
+    margin-left: 0;
+  }
+}
+
+@media (max-height: 620px) {
+  .term-line {
+    min-height: 18px;
+  }
+  .term-blank {
+    height: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Shared terminal command assistance, anchored to the REPL rather than an operation toolbar. */
+.toy-cmdline {
+  position: relative;
+}
+.toy-completions {
+  position: absolute;
+  z-index: 8;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  max-height: 14rem;
+  overflow: auto;
+  background: var(--terminal-bg, #070c12);
+  color: var(--terminal-fg, #a9c9da);
+  border-block: 1px solid currentColor;
+  padding: 0.4rem 0.8rem;
+  font: 12px/1.65 monospace;
+}
+.toy-completions[hidden] {
+  display: none;
+}
+.toy-completion {
+  overflow-wrap: anywhere;
+  padding: 0 0.4rem;
+}
+.toy-completion.selected {
+  color: #e0f4ff;
+  background: #263c4a;
+}
+.toy-prediction {
+  color: #74909e;
+  font: 11px monospace;
+  max-width: 24vw;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Terminal scrollback and application panes keep native scrolling without browser chrome. */
+html,
+.terminal-frame,
+.terminal-frame * {
+  scrollbar-width: none;
+  scrollbar-gutter: auto;
+}
+
+html::-webkit-scrollbar,
+.terminal-frame::-webkit-scrollbar,
+.terminal-frame *::-webkit-scrollbar {
+  display: none;
+}

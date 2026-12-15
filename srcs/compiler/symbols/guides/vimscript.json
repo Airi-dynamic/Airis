@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "language": "vimscript",
+  "syntaxVersion": "Vim 8.0 historical vimrc subset",
+  "guides": {
+    "syntax": {"titleZh": "启用 Vim 语法高亮", "bodyZh": "`syntax enable` 会加载 Vim 运行时的语法脚本，并在后续打开或识别文件类型时应用相应的高亮规则。它保留已有颜色设定中能够保留的部分；具体规则取决于运行时目录、插件和文件类型。静态索引只说明指令的执行阶段，不把未知插件脚本当作冻结项目内的定义。", "sources": [{"title": "Vim syntax help", "url": "https://vimhelp.org/syntax.txt.html"}]},
+    "set": {"titleZh": "设置 Vim 选项", "bodyZh": "`:set` 修改 Vim 的选项状态；布尔选项可以用 `no` 前缀关闭，带等号的项会把右侧文本解析为选项值。选项可能是全局、局部或兼有两种作用域，后续配置及插件还能覆盖它。本索引解释冻结脚本中出现的选项用法，但不把运行时最终值误报成静态事实。", "sources": [{"title": "Vim options help", "url": "https://vimhelp.org/options.txt.html"}]},
+    "filetype": {"titleZh": "文件类型检测与插件、缩进", "bodyZh": "`:filetype on` 打开按文件名和内容识别类型；`plugin on` 允许对应文件类型插件加载；`indent on` 允许加载相应缩进规则。配置顺序会改变后续缓冲区的处理环境，但实际加载哪些脚本取决于运行时目录与文件类型，因此静态索引不猜测外部插件的定义。", "sources": [{"title": "Vim filetype help", "url": "https://vimhelp.org/filetype.txt.html"}]},
+    "if": {"titleZh": "按版本条件执行配置", "bodyZh": "`if` 先求值条件，只有为真才执行到 `endif` 之间的命令。此历史配置检查内建变量 `v:version` 是否达到 730，再设置撤销目录；因此旧版本不会执行该设置。最终是否生效仍取决于实际运行的 Vim 版本、功能编译和目录权限，不能由源码单独确定。", "sources": [{"title": "Vim expression help", "url": "https://vimhelp.org/eval.txt.html"}]},
+    "version": {"titleZh": "内建变量 v:version", "bodyZh": "`v:version` 是由正在运行的 Vim 提供的版本数值，不是在当前 vimrc 中声明的项目符号。条件表达式在读取该文件时以运行时版本求值；历史脚本中的 730 是兼容性门槛。索引可解释这个比较的用途，但不能将构建机器的 Vim 版本冒充读者执行环境。", "sources": [{"title": "Vim expression help", "url": "https://vimhelp.org/eval.txt.html"}]},
+    "highlight": {"titleZh": "配置高亮组", "bodyZh": "`:highlight` 为指定组写入终端及图形界面的颜色和文字属性。`cterm` 系列用于终端，`gui` 系列用于图形界面；主题或之后加载的脚本可能再次覆盖它。当前文件中具名组的声明可以作为本地跳转目标，但渲染颜色还取决于终端能力、配色方案与执行顺序。", "sources": [{"title": "Vim syntax help: highlight", "url": "https://vimhelp.org/syntax.txt.html"}]},
+    "attribute": {"titleZh": "高亮颜色与样式属性", "bodyZh": "高亮组中的 `ctermbg`、`ctermfg`、`guibg`、`guifg`、`cterm`、`gui` 分别控制终端或图形界面的背景、前景和样式。数值颜色与十六进制颜色属于不同显示环境，`reverse` 是反转样式而非新的项目定义。具体显示效果由终端色表、GUI 和后续主题覆盖决定。", "sources": [{"title": "Vim syntax help: highlight arguments", "url": "https://vimhelp.org/syntax.txt.html"}]}
+  },
+  "options": {
+    "cursorline": "控制是否突出显示光标所在行；`no` 前缀表示关闭，已有主题仍可改变其他高亮。",
+    "ic": "`ignorecase` 的缩写，控制搜索是否忽略大小写；`noic` 在此关闭该行为。",
+    "history": "设置命令历史可保留的条目数，右侧整数是容量上限而不是历史内容。",
+    "undodir": "指定持久撤销文件目录；必须满足版本条件，并要求目录可用和相关撤销功能启用。",
+    "ruler": "显示光标行列等位置信息，不改变缓冲区内容。",
+    "showcmd": "在输入尚未完成的命令时显示部分按键序列。",
+    "showmode": "在状态区域显示插入、替换等当前编辑模式。",
+    "number": "显示行号；它改变窗口呈现，不修改文件行内容。",
+    "showmatch": "输入括号时短暂显示匹配项，效果取决于终端和显示状态。",
+    "incsearch": "输入搜索表达式的过程中增量显示当前匹配。",
+    "hls": "`hlsearch` 的缩写，控制是否持续突出显示搜索结果。",
+    "autoindent": "新行沿用前一行的缩进，可能被更具体的缩进规则覆盖。",
+    "cindent": "启用 C 风格缩进规则，具体格式仍受相关选项影响。",
+    "smartindent": "启用简单的智能缩进，可能与文件类型缩进脚本共同作用。",
+    "tabstop": "设置文件中制表符显示所占的列宽，不会自动改写原有制表符。",
+    "shiftwidth": "设置自动缩进命令每级使用的列数。",
+    "softtabstop": "设置编辑时按 Tab 或退格所表现的软制表列宽。",
+    "et": "`expandtab` 的缩写，输入制表缩进时优先插入空格。",
+    "smarttab": "在行首输入 Tab 时结合缩进宽度选择空格或制表符。",
+    "encoding": "设置 Vim 内部字符编码；实际文件读写编码另由文件编码选项决定。",
+    "fileencodings": "列出读入文件时尝试的编码顺序；猜测结果依赖实际字节内容。",
+    "helplang": "指定帮助文档的语言优先级，不改变脚本语义。",
+    "termencoding": "控制终端字符编码与内部编码之间的转换。",
+    "ffs": "`fileformats` 的缩写，指定识别文件换行格式的尝试顺序。"
+  }
+}

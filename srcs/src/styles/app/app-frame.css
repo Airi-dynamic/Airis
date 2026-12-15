@@ -1,0 +1,792 @@
+/* 应用骨架：三栏面板、分隔条、拖拽与滚动容器。 */
+
+@property --left-w {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 240px;
+}
+@property --right-w {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 240px;
+}
+
+/* The right pane overlays a stable workspace. Only the outline and map
+   occupy grid tracks. The drawer decision belongs to the reader shell. */
+.app {
+  --reader-visible-safe-bottom: max(
+    0px,
+    calc(env(safe-area-inset-bottom) - var(--reader-obscured-bottom, 0px))
+  );
+  --reader-panel-top: var(--topbar-h);
+  --reader-right-panel-edge: 6px;
+  --reader-right-panel-limit: calc(100vw - 24px);
+  display: grid;
+  grid-template-columns: var(--left-w, 240px) 0 minmax(0, 1fr) var(--reading-map-w);
+  grid-template-rows: minmax(calc(100vh - var(--topbar-h)), auto);
+  align-items: start;
+  width: 100%;
+  min-height: 100vh;
+  padding-top: var(--reader-panel-top);
+}
+body.tb-hidden .app {
+  --reader-panel-top: 0px;
+}
+.app.dragging-layout,
+.app.dragging-layout * {
+  transition: none !important;
+}
+.app.dragging-layout .content-wrap {
+  pointer-events: none;
+}
+.pane {
+  contain: layout style;
+}
+/* 注意:.content-wrap 上千万别加 contain: layout。
+   布局包含会让元素变成 position:fixed 后代的「包含块」(CSS Containment
+   spec),于是栏内那几层 fixed 装饰(立绘背景、暗槽漏光、扫描线)不再相对
+   视口定位,而是相对这个 124 万 px 高的正文栏解算:
+     - 立绘被居中到 y≈62 万,永远滚不到,看起来像没加载;
+     - 漏光的 left: calc(--left-w + 10px) 又叠了一次栏左边距,偏进正文里;
+     - 扫描线 inset:0 铺出 124 万 px 高的渐变层,每帧重绘,拖栏必卡。
+   正文栏宽度由 grid 的 minmax(0,1fr) 决定、与内容无关,本来也不靠包含来
+   隔离,去掉即可。 */
+.content-wrap {
+  grid-column: 3;
+  contain: style;
+}
+
+/* ---- 侧栏：标题固定，只有目录本体独立滚动。 ---- */
+.pane {
+  background: var(--pane-bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+  position: sticky;
+  top: var(--reader-panel-top);
+  height: max(0px, calc(var(--reader-drawer-bottom, 100dvh) - var(--reader-panel-top)));
+  padding-block-end: var(--reader-visible-safe-bottom);
+  box-sizing: border-box;
+  min-height: 0;
+  align-self: start;
+  font-size: 14px;
+  transition: opacity 0.2s ease;
+}
+.airis-credit {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  padding: 0.4rem 0.25rem;
+  margin-block-start: auto;
+  border-block-start: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.airis-credit a {
+  color: inherit;
+  text-decoration: none;
+  line-height: 1.75;
+  padding-inline: 0.15em;
+}
+.airis-credit a:first-child {
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.airis-credit a:is(:hover, :focus-visible) {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.pane.collapsed {
+  opacity: 0;
+}
+.pane-drawer-backdrop[hidden] {
+  display: none;
+}
+.pane-drawer-backdrop {
+  position: fixed;
+  inset: var(--reader-panel-top) 0 0;
+  z-index: var(--layer-pane-scrim);
+  border: 0;
+  border-radius: 0;
+  background: #0006;
+}
+.app.is-narrow {
+  --reader-right-panel-edge: 0px;
+  --reader-right-panel-limit: calc(100vw - max(24px, var(--reading-map-w)));
+  grid-template-columns: minmax(0, 1fr) var(--reading-map-w);
+}
+.app.is-narrow > .right-edge,
+.app.is-narrow > .divider {
+  display: none;
+}
+.app.is-narrow > .content-wrap {
+  grid-column: 1;
+  grid-row: 1;
+}
+.app.is-narrow > .pane {
+  position: fixed;
+  z-index: var(--layer-pane-drawer);
+  box-shadow: 0 4px 24px #0005;
+}
+.app.is-narrow > #pane-left {
+  left: 0;
+  width: min(85vw, 360px, calc(100vw - var(--reading-map-w)));
+}
+.app.is-narrow > .pane.collapsed {
+  visibility: hidden;
+  pointer-events: none;
+}
+/* 滚动条统一由 scrollbars.css 定义（全局默认 + region-scrollbars.ts 的叠加轨道）。 */
+.pane-head-group {
+  position: relative;
+  z-index: 3;
+  flex: none;
+}
+.pane-title {
+  padding: 14px 18px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--pane-bg);
+  border-bottom: 1px solid var(--border-light);
+  white-space: nowrap;
+}
+.pane-title::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 12px;
+  margin-right: 7px;
+  vertical-align: -1px;
+  background: var(--accent);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--accent) 42%, transparent);
+}
+/* 左侧「本章目录」标题行：粉色装饰竖条与文字必须在同一行。
+   真实矩形按标题行几何中心对齐，避免 ▍ 字形基线受字体、缩放和系统
+   渲染器影响。DEPTH 控件在下一行独占整栏。 */
+.pane-title-toc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.pane-title-toc::before {
+  flex: 0 0 3px;
+  align-self: center;
+  margin-right: 0;
+  vertical-align: initial;
+}
+.pane-title-toc > span {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+}
+/* 搜索按钮排在 span 后，DEPTH 前；flex 自然流动即可 */
+.pane-title-toc > .pane-search-toggle {
+  margin-left: auto;
+}
+.toc-depth-control {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: auto minmax(54px, 1fr) 24px;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-secondary);
+  cursor: ew-resize;
+}
+.toc-depth-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.toc-depth-control output {
+  font-size: 12px;
+  color: var(--text);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.toc-depth-control input[type="range"] {
+  width: 100%;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: ew-resize;
+}
+
+/* 两侧目录搜索入口复用顶栏搜索框的视觉语法：有明确的输入暗示和足够的
+   命中面积，但仍保持仪表界面的低圆角、细边界与底部信号线。 */
+.pane-search-launcher {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  height: 28px;
+  min-width: 72px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font:
+    500 12px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.04em;
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+.pane-search-launcher::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 8px;
+  right: 8px;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleX(0.35);
+  transition:
+    opacity 0.16s ease,
+    transform 0.2s ease;
+}
+.pane-search-launcher:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: 0 0 8px var(--glow);
+}
+.pane-search-launcher:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+  outline: none;
+  box-shadow:
+    0 0 0 1px var(--accent-soft),
+    0 0 8px var(--glow);
+}
+.pane-search-launcher:is(.on, [aria-pressed="true"]) {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent-soft) 48%, var(--bg-secondary));
+  box-shadow: 0 0 8px var(--glow);
+}
+.pane-search-launcher:is(:hover, :focus-visible, .on, [aria-pressed="true"])::after {
+  opacity: 0.9;
+  transform: scaleX(1);
+}
+.pane-search-launcher svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pane-search-toggle {
+  margin: 0;
+}
+
+.pane-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  background: var(--pane-bg);
+  border-bottom: 1px solid var(--border-light);
+}
+.pane-search[hidden] {
+  display: none;
+}
+.pane-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--bg-surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 4px 8px;
+  font-size: 14px;
+  outline: none;
+}
+.pane-search input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+.pane-search input::placeholder {
+  color: var(--text-secondary);
+}
+
+/* ---- 右侧栏 全局搜索 模式 ----
+   点 .gs-toggle 在「全部文档」列表与「全局搜索」视图间切换；搜索视图
+   覆盖在列表上方（列表整体隐藏），标题栏右上角的按钮保持可用。 */
+.pane-title-right {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+.gs-toggle {
+  flex: none;
+}
+/* 右侧表头只放搜索入口：沿用左栏目录的阅读台面，同一底色、同一条细分隔线，
+   与左栏搜索框保持同一种入口形状与命中面积。 */
+#pane-right .pane-head-group > .pane-title-right {
+  flex-wrap: wrap;
+  min-height: 32px;
+  padding: 4px 8px;
+  gap: 6px 8px;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-light);
+}
+#pane-right .pane-title-right > .pane-search-morph {
+  flex: 1 1 100%;
+  width: 100%;
+  margin-left: 0;
+}
+
+.gs-pane {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+::highlight(airi-search) {
+  color: inherit;
+  background: #d9ac4550;
+}
+::highlight(airi-search-current) {
+  color: var(--bg-surface);
+  background: var(--accent);
+  text-decoration: underline;
+}
+.search-options {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.search-options button {
+  font: inherit;
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 2px 6px;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.search-fallback {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--layer-search-highlight);
+}
+.search-fallback i {
+  position: absolute;
+  background: #d9ac4538;
+}
+.search-fallback i.current {
+  background: color-mix(in srgb, var(--accent) 34%, transparent);
+  outline: 1px solid var(--accent);
+}
+#cv-overlay[data-search-focus] #reticle,
+#cv-overlay[data-search-focus] #reticle-links,
+#cv-overlay[data-search-focus] #reticle-edge-indicator {
+  visibility: hidden !important;
+}
+.reticle.search-reticle {
+  opacity: 1;
+  transition: none !important;
+}
+.search-reticle .rt-c {
+  transform: none !important;
+  translate: none !important;
+}
+/* 框为留在内容列内会被整体夹回，准信不能跟着走：它标记的是命中词本身的中心，
+   位移由 sightOffset 算出，边界附近可以为负。 */
+.reticle.search-reticle .rt-frame::after {
+  left: calc(50% + var(--rt-sight-dx, 0px));
+  top: calc(50% + var(--rt-sight-dy, 0px));
+}
+.search-scroll-space {
+  flex: none;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-reticle,
+  .search-reticle * {
+    animation: none !important;
+  }
+}
+.gs-pane[hidden] {
+  display: none;
+}
+/* 与顶栏搜索一致：不显示 WebKit 原生的 type="search" 取消按钮（叉号），
+   目录栏与全局搜索的退出都走 toggle / Esc，避免出现一个「看似能点、点了不清场」的叉号。 */
+.pane-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+/* ---- 分割线 + 手柄 ---- */
+.divider {
+  position: sticky;
+  top: var(--reader-panel-top);
+  align-self: start;
+  height: max(0px, calc(var(--reader-drawer-bottom, 100dvh) - var(--reader-panel-top)));
+  pointer-events: none;
+  background: transparent;
+  z-index: 10;
+}
+/* 栏宽调节覆盖顶栏下缘到视口底部，标题、搜索与 DEPTH 区域均可拖动。
+   顶栏隐藏时 divider 同步上移。 */
+.divider .handle {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 1;
+  width: 10px;
+  box-sizing: border-box;
+  pointer-events: auto;
+  cursor: col-resize;
+  touch-action: none;
+  background: transparent;
+}
+/* 拖动预览幽灵线：拖动期间唯一动的东西。
+   fixed + transform 走合成层，不碰 layout —— 正文再长也与它无关（拖栏卡顿
+   的真凶是逐帧改 grid 列宽引发的全树 style + 整列 reflow，见 app.ts 注释）。 */
+.drag-ghost {
+  position: fixed;
+  /* 与 .divider 同一竖向范围：从顶栏下缘到视口底，不越过顶栏。 */
+  top: var(--topbar-h);
+  bottom: 0;
+  left: 0;
+  width: 2px;
+  z-index: var(--layer-transient);
+  pointer-events: none;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--glow);
+  opacity: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+body.tb-hidden .drag-ghost {
+  top: 0;
+}
+.drag-ghost.show {
+  opacity: 0.9;
+  visibility: visible;
+}
+/* 贴到「收起」这一档时换个颜色，免得看不出松手会折叠 */
+.drag-ghost.is-collapse {
+  background: var(--text-secondary);
+  box-shadow: none;
+}
+.dg-tip {
+  position: absolute;
+  top: calc(50vh - 34px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border-radius: 3px;
+  white-space: nowrap;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  color: var(--bg-surface);
+  background: var(--accent);
+}
+.drag-ghost.is-collapse .dg-tip {
+  background: var(--text-secondary);
+}
+
+/* ---- 内容区：正文随页面窗口滚动，不建立第二个纵向滚动上下文。 ---- */
+.content-wrap {
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border-light);
+  border-right: 1px solid var(--border-light);
+  position: relative;
+  min-height: calc(100vh - var(--topbar-h));
+  /* 标签栏固定在顶栏下缘、盖住正文栏顶端；正文和固定标签栏之间留出它的高度。
+     源码与终端工作区走 readerGeometry().top，不依赖这条内边距。 */
+  padding-top: var(--workspace-tabs-h, 0px);
+  overflow-x: clip;
+  overflow-y: visible;
+}
+/* 夜间暗槽漏光：固定在正文栏左右内沿，缓慢改变亮度，不移动内容。
+   左右边界跟着栏宽变量算，与 grid 分栏严格对齐；
+   折叠时栏宽归零，边界自动贴到左边缘，不需要额外分支。
+
+   这两层原本是 .content-wrap 的伪元素，现在挂在专门的空宿主 .wrap-deco 上。
+   原因是栏宽已注册成 inherits:false（见上方 @property）：伪元素不会从宿主
+   元素继承非继承属性，只会静默回落到 initial-value 240px —— 实测把值写在
+   .content-wrap 上，::after 的 left 仍停在 250px，与「根本没写」逐字节相同，
+   漏光会偏进正文里。而改用一个继承变量写在 .content-wrap 上等于又把整篇
+   正文的继承缓存作废，正是 @property 要省掉的那 428ms。
+   .wrap-deco 没有任何元素后代，在它身上写继承变量的代价与文档规模无关。 */
+.wrap-deco {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.wrap-deco::before,
+.wrap-deco::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  top: var(--topbar-h);
+  bottom: 0;
+  left: var(--deco-left-w, 240px);
+  right: calc(var(--reading-map-w) + 10px);
+  z-index: 1;
+}
+.wrap-deco::before {
+  opacity: 0;
+  /* 阅读页仅保留粉色边缘光的兜底；Instrument 外观会完全隐藏这一层。 */
+  box-shadow:
+    inset 24px 0 32px -26px rgba(251, 114, 153, 0.62),
+    inset -24px 0 32px -26px rgba(251, 114, 153, 0.44);
+}
+/* 日间辉光：B 站粉 #ff6699。保持常亮，像太阳辉光一样边缘不规整地浮动——
+   不是整体明暗交替，而是光晕主体不动、边缘的柔光层沿左右缓慢漂移，
+   各层用不同相位/时长/幅度，叠加出不规律的流动感（无固定节拍）。 */
+[data-theme="light"] .wrap-deco::before {
+  opacity: 0.48;
+  /* 主体光：常亮，不参与动画，保证任何时候都有辉光 */
+  box-shadow:
+    inset 24px 0 36px -20px rgba(255, 102, 153, 0.4),
+    inset -24px 0 36px -20px rgba(255, 102, 153, 0.28),
+    inset 8px 0 22px -14px rgba(255, 140, 180, 0.26),
+    inset -12px 0 26px -14px rgba(255, 102, 153, 0.2);
+  /* 漂移的柔光层原本用 box-shadow 关键帧动画:box-shadow 是 paint 属性,
+     每帧都要在 CPU 上重光栅化整条覆盖视口的 fixed 层,是滚动/动画卡顿的
+     主要来源之一。改为只动 opacity(合成层属性):box-shadow 只光栅化一次,
+     呼吸由 GPU 独立插值,主线程零重绘。 */
+  animation: groove-breathe-day 11s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes groove-breathe-day {
+  from {
+    opacity: 0.38;
+  }
+  to {
+    opacity: 0.58;
+  }
+}
+/* 夜间辉光也采用粉色；与日间相位错开。 */
+[data-theme="dark"] .wrap-deco::before {
+  opacity: 0.55;
+  box-shadow:
+    inset 20px 0 30px -22px rgba(251, 114, 153, 0.55),
+    inset -20px 0 30px -22px rgba(251, 114, 153, 0.4),
+    inset 6px 0 18px -16px rgba(255, 140, 180, 0.3),
+    inset -12px 0 22px -16px rgba(251, 114, 153, 0.24);
+  /* 同浅色主题:box-shadow 只光栅化一次,呼吸由合成层的 opacity 完成。 */
+  animation: groove-breathe-night 13s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+body.tb-hidden .wrap-deco::before,
+body.tb-hidden .wrap-deco::after {
+  top: 0;
+}
+@keyframes groove-breathe-night {
+  from {
+    opacity: 0.47;
+  }
+  to {
+    opacity: 0.64;
+  }
+}
+/* 细微扫描线纹理：仪表面板质感，不喧宾夺主 */
+.wrap-deco::after {
+  background: repeating-linear-gradient(0deg, transparent 0 3px, var(--scanline) 3px 4px);
+}
+.content {
+  width: 95%;
+  max-width: none;
+  margin: 0 auto;
+  padding: 0 0 max(0px, calc(100dvh - var(--topbar-h) - var(--workspace-tabs-h, 0px)));
+  line-height: 1.75;
+  font-size: 16px;
+  position: relative;
+  z-index: var(--layer-content);
+}
+body.tb-hidden .content {
+  padding-block-end: max(0px, calc(100dvh - var(--workspace-tabs-h, 0px)));
+}
+/* The final flow item meets the start of the blank reading viewport.
+   Retain the internal spacing of an ending DSL or article card. */
+article.content
+  :is(
+    p,
+    ul,
+    ol,
+    blockquote,
+    figure,
+    table,
+    .reader-section,
+    .reader-block-shell,
+    .custom-block,
+    .source-context,
+    .review-diff,
+    .document-title
+  ):last-child:not(
+    :where(
+      article.content :not(:last-child) *,
+      .custom-block *,
+      .reader-block-shell *,
+      .source-context *,
+      .docs-blog-post *
+    )
+  ) {
+  margin-block-end: 0;
+}
+
+/* 超长章节仍是完整、可搜索的服务端 DOM，但浏览器无需在首屏为数百个
+   离屏源码上下文和 DSL 图块计算全部样式/布局。`auto` 会在图块曾经显示后
+   记住真实高度；后备值取自最大压力文档的中位数/均值，避免滚动条大幅跳变。
+   页内查找、锚点和无障碍树不会被 content-visibility:auto 移除。 */
+/* 分片占位符（.content-shard）会在正文与这些块之间插进一层，直接子选择器
+   因此必须补一份「隔着占位符」的变体 —— 否则物化出来的块会静默失去
+   content-visibility，而它们恰好是全篇最重的那 65.7% 字节。
+   .content-shard 只出现在 .content 内部，一条后代选择器同时覆盖
+   「.content 直属」与「.section-body 直属」两种原位置。 */
+@supports (content-visibility: auto) {
+  /* Rows keep their complete text/controls for TOC search and keyboard use.
+     Only visible directory rows incur wrapping and decoration layout. */
+  .pane > nav:not(.reader-outline-surface) .nav-item {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 96px;
+  }
+
+  .content > .source-context,
+  .content .section-body > .source-context,
+  .content .content-shard > .source-context {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 820px;
+  }
+  /* The outer frame paints the corner lights beyond its border. */
+  .content > .custom-block > .reader-block,
+  .content .section-body > .custom-block > .reader-block,
+  .content .content-shard > .custom-block > .reader-block {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1200px;
+  }
+
+  /* Logical native ranges already own omitted space and measured geometry.
+     A second intrinsic fallback on a retained ancestor changes its live height
+     behind that directory, moving subsequent rows during ordinary commits. */
+  .content[data-logical-window] [data-native-structure] {
+    content-visibility: visible;
+    contain-intrinsic-size: none;
+  }
+}
+
+/* A retained native window already owns its exact height. */
+.content[data-logical-window]
+  :where(
+    .custom-block,
+    .custom-block > .reader-block,
+    .source-context,
+    .section-head[data-reader-head-contained]
+  ) {
+  content-visibility: visible !important;
+  contain-intrinsic-size: none;
+}
+
+/* 占位符本身：未物化时靠内联 min-height 撑出估算高度（构建期按 22.8 B/px
+   折算），物化后由脚本改写为 0，让真实内容决定高度。
+   不能用 display:contents 让它在布局上消失 —— 那样既拿不到 IntersectionObserver
+   的矩形，也量不出卸载前要写回的高度。保持默认 block 且不加 border/padding，
+   使子元素的外边距照常与外层折叠，间距与未分片时一致。 */
+.content-shard {
+  contain: style;
+}
+
+.mascot-backdrop {
+  position: fixed;
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  z-index: 0;
+  top: 58px;
+  bottom: 12px;
+  left: 0;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  transition: opacity 0.24s ease;
+}
+.mascot-backdrop::selection,
+.mascot-backdrop *::selection {
+  background-color: transparent;
+}
+.mascot-backdrop img {
+  display: block;
+  width: min(62%, 520px);
+  height: min(82vh, 760px);
+  object-fit: contain;
+  object-position: center;
+  /* 立绘浓度固定；深色底按原观感系数折算。 */
+  opacity: 0.075;
+  filter: saturate(0.86);
+}
+[data-theme="dark"] .mascot-backdrop img {
+  opacity: 0.0555;
+  filter: saturate(0.72) brightness(0.9);
+}
+body.tb-hidden .mascot-backdrop {
+  top: 12px;
+}
+body.mascot-off .mascot-backdrop {
+  opacity: 0;
+}
+
+/* ---- 正文排版 ---- */
+/* 标题警戒条纹持续漂移动画。伪元素比标题盒左右各多出 48px，用 transform
+   平移（合成层属性，GPU 插值）实现无缝漂移，超出部分由标题 overflow:hidden
+   裁剪——背景图案本身不动，避免 background-position 每帧在 CPU 重绘标题区域。
+   循环无缝需同时满足两点，缺一就会出现肉眼可见的断裂：
+   ① background-size 必须显式设为「水平周期」48px。默认 auto 会把瓦片
+      设成元素宽度，而元素宽度一般不是周期的整数倍 → 瓦片接缝（repeat
+      处）在动画中从右缘向左爬行 48px 再瞬跳回，正是「起点附近轻微不
+      连续」的真凶。
+   ② 角度要使 48px 恰为一个周期。斜纹沿渐变线周期 36px（18px 色条 +
+      18px 空档），水平周期 = 36 / sin(角度)，故角度取 arcsin(36/48) =
+      48.5904°（反向 131.4096°），48·sin=36 严格成立；否则 48px 瓦片内
+      残留相位差（45° 会差 ~2px，48.6° 差 0.005px）。 */
+@keyframes heading-stripe-drift-r {
+  from {
+    transform: translateX(-48px);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes heading-stripe-drift-l {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-48px);
+  }
+}

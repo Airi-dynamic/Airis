@@ -1,0 +1,90 @@
+/* Shared code projection rules are publication styles. Initializing the
+ * optional editor must not change the reader native-layout environment.
+ * Keep the authored Shiki projection behind the bounded editor viewport, so
+ * compositor scrolling can expose source rows before the next editor paint. */
+.airi-code-frame {
+  position: relative;
+}
+pre.airi-code-surface {
+  box-sizing: content-box;
+}
+/* The reading projection and Monaco share a fixed-height excerpt. Native
+ * scrollbars on the static pre must not add their height to that projection. */
+.content pre[data-code-artifact][data-code-surface="editor"] {
+  scrollbar-width: none;
+}
+.content pre[data-code-artifact][data-code-surface="editor"]::-webkit-scrollbar {
+  display: none;
+}
+pre.airi-code-surface[data-code-active] {
+  overflow: hidden !important;
+}
+pre[data-code-surface="editor"] > code {
+  tab-size: 4;
+}
+pre[data-code-surface="editor"] > code > .line[data-code-indent] {
+  position: relative;
+}
+pre[data-code-surface="editor"] > code > .line[data-code-indent]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  block-size: 1lh;
+  inline-size: calc(4ch * var(--code-indent));
+  background: repeating-linear-gradient(to right, var(--border-light) 0 1px, transparent 1px 4ch);
+  pointer-events: none;
+}
+.airi-code-view-zone {
+  display: block;
+  line-height: 0;
+  font-size: 0;
+  pointer-events: none;
+}
+.airi-code-viewport {
+  position: absolute;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  z-index: 1;
+  white-space: normal;
+  text-align: left;
+  /* Cover the authored ink beside an inset native gutter only for this
+   * bounded row window. Rows outside it retain their static projection. */
+  box-shadow: calc(-1 * var(--code-viewport-inset, 0px)) 0 0 var(--bg-code);
+}
+.airi-code-viewport .monaco-editor {
+  padding: 0;
+  border: 0;
+  font: initial;
+  text-align: left;
+}
+.airi-review-note {
+  color: var(--text-secondary, #999);
+  font-style: italic;
+}
+.airi-code-search-match {
+  background: #eaac4455;
+  outline: 1px solid #eaac44aa;
+}
+.airi-code-search-current {
+  background: #ffb45499;
+  outline: 1px solid #ffb454;
+}
+.rd-window[data-code-active] > .rd-row {
+  opacity: 0;
+}
+@media print {
+  .airi-code-viewport {
+    display: none !important;
+  }
+  pre.airi-code-surface {
+    height: auto !important;
+  }
+  pre.airi-code-surface > code,
+  pre.airi-code-surface > .code-gutter,
+  .rd-window[data-code-active] > .rd-row {
+    opacity: 1 !important;
+  }
+}

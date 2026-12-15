@@ -1,0 +1,103 @@
+/* ══ ownership 徽章与类型 ══ */
+.ownership .own-badge {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 11px;
+  line-height: 16px;
+  padding: 0 7px;
+  border-radius: 2px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.own-unique {
+  background: #d9edd9;
+  color: #1a6b1a;
+}
+.own-object {
+  background: #dce7f7;
+  color: #285a8f;
+}
+.own-owned {
+  background: #dcefdc;
+  color: #256b32;
+}
+.own-borrow {
+  background: #f4e8d2;
+  color: #845a20;
+}
+.own-shared {
+  background: #d7e6f2;
+  color: #185a8d;
+}
+.own-raw {
+  background: #f2e3d2;
+  color: #8b5a1a;
+}
+.own-weak {
+  background: #ecdff0;
+  color: #6b2a8b;
+}
+.own-ref {
+  background: #eeeecf;
+  color: #6b6b1a;
+}
+.own-value {
+  background: #e2e4e6;
+  color: #555;
+}
+.own-manual {
+  background: #f1ded1;
+  color: #854d24;
+}
+[data-theme="dark"] .own-unique {
+  background: #1e3a1e;
+  color: #7fd47f;
+}
+[data-theme="dark"] .own-object {
+  background: #1d334c;
+  color: #8dbce9;
+}
+[data-theme="dark"] .own-owned {
+  background: #1d3a24;
+  color: #85d492;
+}
+[data-theme="dark"] .own-borrow {
+  background: #3d301c;
+  color: #dfb679;
+}
+[data-theme="dark"] .own-shared {
+  background: #14344d;
+  color: #6cb6ff;
+}
+[data-theme="dark"] .own-raw {
+  background: #3d2e14;
+  color: #d4a76c;
+}
+[data-theme="dark"] .own-weak {
+  background: #331d3d;
+  color: #c48bd4;
+}
+[data-theme="dark"] .own-ref {
+  background: #3a3a1e;
+  color: #d4d47f;
+}
+[data-theme="dark"] .own-value {
+  background: #2c3237;
+  color: #aaa;
+}
+[data-theme="dark"] .own-manual {
+  background: #41291f;
+  color: #e4a078;
+}
+
+/* The badge boundary reinforces the declared ownership contract. */
+.ownership .own-badge {
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+.ownership :is(.own-borrow, .own-raw, .own-weak) {
+  border-style: dashed;
+}
+.ownership :is(.own-unique, .own-owned) {
+  border-inline-start-width: 3px;
+}

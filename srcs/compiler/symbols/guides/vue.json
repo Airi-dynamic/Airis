@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "language": "vue",
+  "syntaxVersion": "Vue 2.6.10 historical SFC subset",
+  "guides": {
+    "template": {"titleZh": "Vue 单文件组件模板", "bodyZh": "`<template>` 保存组件的声明式节点结构，Vue 编译器将其转换成渲染函数。模板中的绑定在组件实例和当前局部作用域中求值，最终 DOM 还受条件、列表和异步数据影响。静态索引只连接经语法和作用域证明的简单本地绑定；复杂表达式、第三方组件和运行时插件保留具体动态边界。", "sources": [{"title": "Vue 2 Single File Components", "url": "https://v2.vuejs.org/v2/guide/single-file-components"}]},
+    "script": {"titleZh": "Vue 组件脚本与实例选项", "bodyZh": "`<script>` 定义组件选项、导入、数据、计算属性和方法。`data()` 返回每个实例自己的状态，`computed` 按依赖求值，`methods` 在事件或表达式触发时执行。项目源码里的 ES 模块导入与第三方库需要各自的冻结版本；只解析脚本语法并不等于执行生命周期或解决所有跨模块调用。", "sources": [{"title": "Vue 2 API", "url": "https://v2.vuejs.org/v2/api/"}]},
+    "style": {"titleZh": "组件内样式与预处理", "bodyZh": "`<style>` 可以包含 CSS，也可以通过 `lang=less` 等选项在构建时先预处理。是否带 `scoped` 会改变选择器的生成方式，最终匹配仍取决于实际 DOM 和层叠。索引核对块边界及冻结解析器的语法结果，不把编译后的选择器位置冒充原始 `.vue` 源码位置，也不推断运行时布局。", "sources": [{"title": "Vue 2 Single File Components", "url": "https://v2.vuejs.org/v2/guide/single-file-components"}]},
+    "binding": {"titleZh": "模板表达式与响应式绑定", "bodyZh": "插值、`v-bind` 和缩写冒号属性读取当前组件实例或局部循环变量，并随数据变化更新页面。只有来源唯一、词法形式简单且不被 `v-for` 局部变量遮蔽的名字才提供静态跳转；函数调用、可选链、过滤器及任意表达式仍按具体原因保留动态边界。运行时值不能由一段模板文字直接推出。", "sources": [{"title": "Vue 2 Template Syntax", "url": "https://v2.vuejs.org/v2/guide/syntax"}]},
+    "if": {"titleZh": "v-if 条件渲染", "bodyZh": "`v-if` 按当前表达式真假创建或销毁分支节点，不成立时该分支不在 DOM 中。条件可能读取异步数据或方法返回值，因此静态索引可以连接明确的本地状态名，却不选择某个固定分支。和 `v-show` 不同，它影响节点是否存在；列表与条件同用时还须考虑指令优先级。", "sources": [{"title": "Vue 2 Conditional Rendering", "url": "https://v2.vuejs.org/v2/guide/conditional"}]},
+    "for": {"titleZh": "v-for 列表与局部作用域", "bodyZh": "`v-for` 从数组或对象逐项生成节点，并给循环体提供局部别名。别名会遮蔽同名组件字段，故索引不能只按拼写把模板名字连到 `data`。列表长度、顺序与键值可在运行中变化；只有已审计的简单来源表达式才可连接到组件状态，复杂迭代或别名解析保留动态说明。", "sources": [{"title": "Vue 2 List Rendering", "url": "https://v2.vuejs.org/v2/guide/list"}]},
+    "on": {"titleZh": "v-on 与事件处理", "bodyZh": "`v-on` 和 `@` 缩写把 DOM 或组件事件连接到处理表达式。事件到来时处理器可能读取参数、修改状态、发起请求或调用第三方组件；源码中的一个方法名不意味着事件一定发生。索引只在处理表达式是经作用域证明的简单本地名字时连线，复杂调用和事件修饰符不猜测目标。", "sources": [{"title": "Vue 2 Template Syntax", "url": "https://v2.vuejs.org/v2/guide/syntax"}]},
+    "model": {"titleZh": "v-model 双向绑定", "bodyZh": "`v-model` 为表单控件或组件建立值与更新事件的约定，具体属性及事件取决于控件和组件实现。表达式可能是嵌套字段，运行时输入会修改实例状态。索引可展示明确的本地状态根名，但不会把第三方组件内部实现或最终用户输入误当作静态源码关系。", "sources": [{"title": "Vue 2 Form Input Bindings", "url": "https://v2.vuejs.org/v2/guide/forms"}]},
+    "external": {"titleZh": "外部组件与自定义指令", "bodyZh": "`el-*` 等第三方组件、`router-*` 路由组件以及 `v-loading` 自定义指令不是当前 `.vue` 文件内的声明。它们的属性、插槽和副作用取决于对应库版本及项目注册方式；历史依赖若只有范围而无锁，索引必须说明外部边界，不能把当前安装包误称为精确历史实现。", "sources": [{"title": "Vue 2 Components", "url": "https://v2.vuejs.org/v2/guide/components"}]},
+    "component": {"titleZh": "本地组件注册与模板标签", "bodyZh": "组件脚本可在 `components` 选项中注册导入的子组件，模板通过 PascalCase 或 kebab-case 标签使用它。只有导入路径、注册名和同一冻结项目内的 `.vue` 文件三者均能核对时才提供静态跳转；全局注册、异步组件、插件注入和运行时替换都必须保持动态。", "sources": [{"title": "Vue 2 Components", "url": "https://v2.vuejs.org/v2/guide/components"}]}
+  }
+}

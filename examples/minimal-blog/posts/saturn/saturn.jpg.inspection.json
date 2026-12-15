@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "imageSha256": "69eb18dae15cab0f62d876c0e957eb3ab4afd162faeb0abd81b4939485bea004",
+  "viewport": [2766, 1364],
+  "crop": [0, 0, 1, 1],
+  "regions": [
+    { "id": "0", "label": "SATURN", "family": "object", "box": [1151, 462, 1611, 891] },
+    { "id": "1", "label": "RINGS", "family": "object", "box": [920, 633, 1116, 745] },
+    { "id": "2", "label": "EARTH", "family": "object", "box": [845, 570, 893, 618] }
+  ],
+  "relations": []
+}

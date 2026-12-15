@@ -1,0 +1,1025 @@
+:is(airi-satcom-trace, .sat-login-instrument, .sat-login-result) {
+  --sat-blue: #55caf5;
+  --sat-pink: #fb8cad;
+  --sat-coast: #638fa8;
+  --sat-lake: #344866;
+  --sat-stars: #92a1ce;
+  --sat-signal: var(--sat-blue);
+  --sat-predicted: #c37fba;
+  --sat-fix: var(--sat-pink);
+  --sat-grid: #24394e;
+}
+[data-terminal-theme="blueprint"] :is(airi-satcom-trace, .sat-login-instrument, .sat-login-result) {
+  --sat-blue: #00648b;
+  --sat-pink: #a32b61;
+  --sat-coast: #4f7288;
+  --sat-lake: #b6cad8;
+  --sat-stars: #63749c;
+  --sat-predicted: #844982;
+  --sat-grid: #b9cbd8;
+}
+:is(airi-satcom-trace, .sat-login-instrument) {
+  display: block;
+  width: min(100%, 70ch);
+  margin-block: 0.65em;
+  container: satcom / inline-size;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+airi-satcom-trace[data-array] {
+  width: min(100%, 118ch);
+}
+.sat-section {
+  min-width: 0;
+  container-type: inline-size;
+}
+.sat-caption {
+  color: var(--sat-fix);
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+.sat-reading,
+.sat-legend,
+.sat-state,
+.sat-peer {
+  margin: 0;
+  font: inherit;
+  color: var(--term-muted);
+  white-space: pre;
+}
+.sat-reading,
+.sat-legend,
+.sat-peer,
+.sat-bands {
+  font-size: 0.86em;
+  line-height: 1.32;
+}
+.sat-reading:empty,
+.sat-legend:empty,
+.sat-map:empty {
+  display: none;
+}
+.sat-legend {
+  white-space: normal;
+}
+.sat-array {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1ch;
+  list-style: none;
+  margin: 0.35em 0 0;
+  padding: 0;
+}
+.sat-station {
+  min-width: 0;
+  container-type: inline-size;
+  font-size: 0.9em;
+}
+.sat-station strong {
+  color: var(--term-fg);
+  white-space: pre;
+}
+.sat-station .sat-reading {
+  font-size: 0.92em;
+}
+.sat-dish {
+  margin: 0;
+  white-space: pre;
+  user-select: none;
+  font:
+    10px/1 "Airi Terminal Cells",
+    monospace;
+  color: var(--sat-blue);
+}
+.sat-station .sat-dish {
+  font-size: min(4.92cqi, 6.2px);
+}
+.sat-station:nth-child(even) .sat-dish {
+  color: var(--sat-pink);
+}
+.sat-station:is([data-phase="CAL"], [data-phase="SCAN"], [data-phase="ALIGN"]) .sat-state {
+  color: var(--sat-fix);
+}
+.sat-station[data-phase="LOCK"] .sat-state {
+  color: var(--sat-signal);
+}
+.sat-positioner {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  column-gap: 2ch;
+}
+.sat-positioner .sat-caption {
+  grid-column: 1 / -1;
+}
+.sat-traces {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  column-gap: 3ch;
+  margin-block-start: 0.8em;
+}
+.sat-side {
+  min-width: 0;
+}
+.sat-side > section + section,
+airi-satcom-trace > section + section {
+  margin-block-start: 0.65em;
+}
+.sat-map {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2;
+  margin: 0.4em 0 0.3em;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.sat-map[hidden] {
+  display: none;
+}
+.sat-dots {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font:
+    0.625cqi/1 "Airi Terminal Cells",
+    monospace;
+  white-space: pre;
+  letter-spacing: 0;
+  user-select: none;
+}
+.sat-coast {
+  color: var(--sat-coast);
+  text-shadow: 0.3px 0 currentColor;
+}
+.sat-coordinates {
+  color: var(--sat-lake);
+  opacity: 0.7;
+}
+.sat-longitude {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font: clamp(8px, 1.7cqi, 10px)/1 var(--term-font);
+  color: var(--term-muted);
+  background: var(--term-bg);
+}
+.sat-key {
+  white-space: pre-wrap;
+  color: var(--sat-predicted);
+  font: 0.8em/1.4 var(--term-font);
+}
+.sat-lake {
+  color: var(--sat-lake);
+}
+.sat-objects {
+  color: var(--sat-stars);
+  text-shadow: 0.45px 0 currentColor;
+}
+.sat-trace,
+.sat-bands {
+  color: var(--sat-signal);
+  text-shadow:
+    0 0.55px currentColor,
+    0.35px 0 currentColor;
+}
+.sat-planned {
+  color: var(--sat-predicted);
+}
+.sat-fixes {
+  color: var(--sat-fix);
+  text-shadow:
+    0 0.55px currentColor,
+    0.35px 0 currentColor;
+}
+.sat-map-label {
+  position: absolute;
+  transform: translate(0.45em, -115%);
+  color: var(--sat-fix);
+  background: var(--term-bg);
+  font: 600 clamp(10px, 2.2cqi, 12px)/1 var(--term-font);
+}
+.sat-map-label[data-left] {
+  transform: translate(calc(-100% - 0.45em), -115%);
+}
+.sat-scope {
+  display: grid;
+  grid-template-columns: 3.5ch minmax(0, 1fr);
+  column-gap: 0.6ch;
+  max-width: 44ch;
+  margin-block: 0.6em 0.15em;
+  color: var(--term-muted);
+  font: 0.77em/1 var(--term-font);
+}
+.sat-level {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+}
+.sat-graticule {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 4;
+  border-left: 1px solid var(--sat-lake);
+  border-bottom: 1px solid var(--sat-lake);
+  background:
+    repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), var(--sat-grid) calc(25% - 1px) 25%),
+    repeating-linear-gradient(to bottom, transparent 0 calc(50% - 1px), var(--sat-grid) calc(50% - 1px) 50%);
+}
+.sat-bands {
+  font-size: 1.25cqi;
+}
+.sat-offsets {
+  grid-column: 2;
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.38em;
+}
+.sat-offsets span:nth-child(2) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.sat-peer[data-state="PROBE"] {
+  color: var(--sat-fix);
+}
+.sat-peer[data-state="ACK"] {
+  color: var(--term-fg);
+}
+.sat-probe-log {
+  max-width: 100%;
+  color: var(--term-muted);
+  font-size: 0.86em;
+}
+@container satcom (width < 640px) {
+  .sat-array {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 0.5em;
+  }
+  .sat-station .sat-dish {
+    font-size: min(4.92cqi, 3.25px);
+  }
+  .sat-traces {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sat-side {
+    margin-block-start: 0.6em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6em 2ch;
+  }
+  .sat-side > section {
+    flex: 1 1 30ch;
+  }
+  .sat-side > section + section {
+    margin: 0;
+  }
+}
+@container satcom (width < 430px) {
+  .sat-positioner .sat-dish {
+    font-size: min(2.5cqi, 8px);
+  }
+}
+#terminal .term-command-table {
+  width: min(100%, 64ch);
+  grid-template-columns: max-content minmax(0, 1fr);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#terminal .term-line .prompt-mark {
+  margin-inline-end: 0;
+  white-space: pre;
+}
+.sat-login-cmd,
+.sat-login-result,
+.sat-login-line,
+.sat-login-label {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.sat-login-cmd {
+  color: var(--term-bright);
+  margin-block: 0.65em 0.12em;
+}
+.sat-login-result {
+  color: var(--sat-pink);
+}
+.sat-login-line,
+.sat-login-label {
+  color: var(--term-muted);
+}
+.sat-login-instrument {
+  width: min(100%, 76ch);
+  --plate-grid: var(--sat-grid);
+  --plate-dim: var(--sat-stars);
+  --plate-land: var(--sat-coast);
+  --plate-predicted: var(--sat-predicted);
+  --plate-signal: var(--sat-blue);
+  --plate-hot: var(--sat-pink);
+}
+.sat-login-instrument[data-stage="key"] {
+  --plate-signal: var(--sat-pink);
+  --plate-hot: var(--sat-blue);
+}
+.sat-login-instrument .sat-map {
+  width: min(100%, 62ch, 82vh);
+}
+.sat-login-register,
+.sat-login-values,
+.sat-orbit-values,
+.sat-rx-registers {
+  font: inherit;
+  margin: 0;
+  white-space: pre-wrap;
+}
+.sat-login-instrument:has(.sat-map) .sat-login-register {
+  min-height: 6lh;
+}
+.sat-login-label {
+  display: block;
+  min-height: 1.4em;
+  font-size: 0.9em;
+}
+.sat-login-cells {
+  margin: 0;
+  padding: 0;
+  font:
+    12px/1 "Airi Terminal Cells",
+    monospace;
+  white-space: pre;
+  letter-spacing: 0;
+  user-select: none;
+}
+.sat-instrument-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1ch;
+  padding-block: 0.28em;
+  border-block-end: 1px solid var(--plate-grid);
+  font-size: 0.86em;
+  color: var(--plate-dim);
+  font-variant-numeric: tabular-nums;
+}
+.sat-instrument-head span:first-child {
+  color: var(--plate-signal);
+}
+.sat-key-reader {
+  width: min(100%, 57ch);
+}
+.sat-key-word {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  width: min(100%, 55ch);
+  align-items: stretch;
+  margin-block: 0.55em;
+  border: 1px solid var(--plate-grid);
+  color: var(--plate-signal);
+}
+.sat-key-code {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  margin: 0;
+  min-height: 3.4em;
+  white-space: pre;
+}
+.sat-key-token {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 27ch);
+  margin-block: 0.85em;
+  padding: 0.6em min(1.6ch, 7%);
+  border: 1px solid var(--plate-grid);
+  font-size: 0.8em;
+}
+.sat-key-name {
+  display: block;
+  margin-block-end: 0.55em;
+  color: var(--plate-signal);
+}
+.sat-key-display {
+  position: relative;
+  aspect-ratio: 120 / 28;
+  container-type: inline-size;
+  border: 1px solid var(--plate-grid);
+  background: color-mix(in srgb, var(--term-bg) 95%, var(--sat-blue));
+}
+.sat-key-display pre {
+  position: absolute;
+  inset: 0;
+  font-size: 3.3333cqi;
+}
+.sat-token-rest {
+  color: var(--plate-grid);
+  opacity: 0.68;
+}
+.sat-token-segments {
+  color: var(--sat-blue);
+}
+.sat-token-scale,
+.sat-token-status {
+  color: var(--plate-dim);
+  font-size: 0.85em;
+}
+.sat-token-scale {
+  display: grid;
+  grid-template-columns: 35% 65%;
+  text-align: center;
+  margin-block-start: 0.35em;
+}
+.sat-token-status {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 0.6em;
+}
+.sat-token-status span::before {
+  content: "■";
+  margin-inline-end: 0.55ch;
+  color: var(--sat-blue);
+}
+.sat-token-state::before {
+  opacity: 0.45;
+}
+.sat-key-token:is([data-phase="READ"], [data-phase="VERIFY"], [data-phase="LOCK"]) .sat-token-state::before {
+  opacity: 1;
+  color: var(--sat-pink);
+}
+.sat-key-token[data-phase="FAULT"] .sat-token-state::before {
+  opacity: 1;
+  color: var(--term-red);
+}
+.sat-key-code {
+  border-inline-start: 1px solid var(--plate-grid);
+  font: 0.92em/1 var(--term-font);
+}
+.sat-key-code[data-verdict="pass"] {
+  color: var(--plate-hot);
+  font-weight: bold;
+}
+.sat-key-code[data-verdict="fail"] {
+  color: var(--term-red);
+}
+.sat-key-registers {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1ch;
+  font-size: 0.84em;
+  color: var(--plate-dim);
+}
+.sat-login-array {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  padding-block-start: 0.45em;
+}
+.sat-position {
+  min-width: 0;
+  container-type: inline-size;
+  color: var(--plate-land);
+}
+.sat-position .sat-login-cells {
+  font-size: min(12px, 5cqi);
+  min-height: 22em;
+}
+.sat-position .sat-login-cells {
+  color: var(--sat-blue);
+}
+.sat-position:nth-child(even) .sat-login-cells {
+  color: var(--sat-pink);
+}
+.sat-unit-id,
+.sat-login-values {
+  display: block;
+  font-size: 0.8em;
+  color: var(--plate-dim);
+  line-height: 1.2;
+}
+.sat-position[data-phase="LOCK"] .sat-login-values {
+  color: var(--plate-signal);
+}
+.sat-acq-state {
+  color: var(--plate-hot);
+  font-size: 0.92em;
+  margin: 0.48em 0;
+  white-space: pre-wrap;
+}
+.sat-orbit-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16ch;
+  align-items: center;
+  gap: 1.3ch;
+}
+.sat-limb,
+.sat-login-globe,
+.sat-rx-main,
+.sat-envelope {
+  position: relative;
+  container-type: inline-size;
+}
+.sat-limb {
+  aspect-ratio: 232/112;
+}
+.sat-limb pre,
+.sat-login-globe pre,
+.sat-rx-main pre {
+  position: absolute;
+  inset: 0;
+}
+.sat-limb pre {
+  font-size: 1.7241cqi;
+}
+.sat-orbit-values,
+.sat-rx-registers {
+  font-size: 0.85em;
+  line-height: 1.4;
+  color: var(--plate-dim);
+}
+.sat-grid-ink {
+  color: var(--plate-grid);
+}
+.sat-land-ink {
+  color: var(--plate-land);
+}
+.sat-track-ink {
+  color: var(--plate-predicted);
+}
+.sat-emission {
+  color: var(--plate-hot);
+}
+.sat-rx-plots {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  column-gap: 1.6ch;
+  align-items: start;
+}
+.sat-rx-chart,
+.sat-rx-fov {
+  min-width: 0;
+  container-type: inline-size;
+}
+.sat-rx-main {
+  aspect-ratio: 176/64;
+  margin-top: 0.36em;
+}
+.sat-rx-main pre,
+.sat-envelope {
+  font-size: 2.2727cqi;
+}
+.sat-spectral-area {
+  display: grid;
+  grid-template-columns: 2.6ch minmax(0, 1fr);
+  gap: 0 0.4ch;
+}
+.sat-db-scale,
+.sat-scope-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: clamp(8px, 3.3cqi, 11px);
+  color: var(--plate-dim);
+}
+.sat-db-scale {
+  flex-direction: column;
+  text-align: right;
+}
+.sat-scope-ticks {
+  grid-column: 2;
+  margin-block: 0.2em 0.4em;
+}
+.sat-envelope {
+  min-height: 3em;
+  color: var(--plate-land);
+  border-block: 1px solid var(--plate-grid);
+  margin-block: 0.35em;
+}
+.sat-login-globe {
+  width: min(100%, 26ch);
+  aspect-ratio: 124/120;
+}
+.sat-login-globe pre {
+  font-size: 3.2258cqi;
+}
+.sat-rx-registers {
+  padding-block: 0.35em;
+  border-block-start: 1px solid var(--plate-grid);
+}
+@container satcom (max-width:470px) {
+  .sat-login-array {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 0.5em;
+  }
+  .sat-position .sat-login-values {
+    white-space: pre-line;
+  }
+  .sat-orbit-strip {
+    grid-template-columns: minmax(0, 1fr) 13ch;
+    gap: 0.5ch;
+  }
+  .sat-orbit-values {
+    font-size: 0.76em;
+  }
+  .sat-rx-plots {
+    column-gap: 1ch;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .sat-acquisition {
+    width: min(100%, 84ch);
+  }
+  .sat-acquisition .sat-instrument-head {
+    padding-block: 0.08em;
+  }
+  .sat-position {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 6.4ch;
+    grid-template-rows: auto auto;
+  }
+  .sat-position .sat-login-cells {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    font-size: min(5px, 2.65cqi, 1.15svh);
+    align-self: center;
+  }
+  .sat-position .sat-unit-id {
+    grid-column: 2;
+    align-self: end;
+  }
+  .sat-position .sat-login-values {
+    grid-column: 2;
+    align-self: start;
+  }
+  .sat-acq-state {
+    margin-block: 0.2em;
+  }
+  .sat-orbit-strip {
+    grid-template-columns: min(52%, 64svh) minmax(0, 1fr);
+  }
+  .sat-login-instrument:has(> .sat-map) {
+    width: min(100%, 90ch);
+    display: flex;
+    align-items: center;
+    gap: 2ch;
+  }
+  .sat-login-instrument .sat-map {
+    width: min(55%, 82vh);
+    flex: none;
+  }
+}
+
+/* Keep DOM and text selection in reading order; only the scroll origin moves. */
+.terminal-scroll.sat-login-paper {
+  display: flex;
+  flex-direction: column-reverse;
+  overflow-anchor: none;
+  scroll-behavior: auto;
+}
+.sat-login-paper > .terminal-scroll-inner {
+  flex: none;
+}
+
+/* The command that owns the TTY is printed in scrollback until the loader resumes. */
+.boot-command-line.sat-session-busy {
+  display: none;
+}
+.sat-startup-controls {
+  display: none;
+  justify-content: flex-end;
+  padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--term-panel);
+}
+#boot-terminal .sat-startup-controls {
+  display: flex;
+}
+.sat-startup-controls button {
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 0;
+  border-inline: 1px solid var(--term-line);
+  color: var(--term-bright);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+@media (any-pointer: coarse) {
+  .sat-startup-active .terminal-scroll {
+    touch-action: manipulation;
+  }
+  .sat-startup-controls {
+    display: flex;
+  }
+}
+.sat-alternates {
+  color: var(--sat-predicted);
+  opacity: 0.93;
+}
+.sat-map-label[data-receiver] {
+  transform: translate(0.45em, 15%);
+  color: var(--plate-signal);
+}
+.sat-map-label[data-receiver][data-left] {
+  transform: translate(calc(-100% - 0.45em), 15%);
+}
+.sat-atlas-caption {
+  min-width: 0;
+}
+.sat-atlas-caption .sat-login-register {
+  font-size: 0.85em;
+  margin-top: 0.4em;
+}
+.sat-orbit-tag {
+  position: absolute;
+  transform: translateX(-50%);
+  font: 600 clamp(9px, 2.5cqi, 11px)/1 var(--term-font);
+  color: var(--plate-dim);
+  background: var(--term-bg);
+}
+.sat-orbit-tag[data-primary] {
+  color: var(--plate-hot);
+}
+@media (max-width: 540px) and (orientation: portrait) {
+  .sat-login-array {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 0.35em;
+  }
+  .sat-position .sat-login-cells {
+    font-size: min(5cqi, 4.55px);
+  }
+  .sat-login-values {
+    white-space: pre-line;
+  }
+}
+
+.sat-catalog-ink {
+  color: var(--plate-dim);
+}
+.sat-login-instrument .sat-alternates {
+  text-shadow:
+    0.4px 0 currentColor,
+    0 0.4px currentColor;
+}
+.sat-map-label[data-alternate] {
+  color: var(--plate-dim);
+  font-size: clamp(8px, 1.7cqi, 10px);
+  transform: translate(-50%, 25%);
+}
+
+.sat-terrain-ink {
+  color: var(--plate-land);
+  opacity: 0.4;
+}
+.sat-limb .sat-land-ink {
+  color: var(--plate-signal);
+  text-shadow: 0.4px 0 currentColor;
+}
+.sat-limb .sat-catalog-ink {
+  opacity: 0.52;
+}
+.sat-limb .sat-track-ink {
+  color: var(--plate-hot);
+}
+.sat-object-plate {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 15ch);
+  aspect-ratio: 144 / 64;
+}
+.sat-object-plate pre {
+  position: absolute;
+  inset: 0;
+  font-size: 2.7778cqi;
+}
+.sat-object-plate .sat-land-ink {
+  color: var(--sat-blue);
+}
+.sat-plate-caption {
+  display: block;
+  color: var(--plate-dim);
+  font: 0.68em/1.1 var(--term-font);
+  letter-spacing: 0.05em;
+  white-space: pre-line;
+}
+.sat-orbit-strip {
+  grid-template-columns: minmax(0, 1fr) minmax(16ch, 26%);
+}
+.sat-orbit-data {
+  min-width: 0;
+}
+.sat-catalog-ident {
+  margin-bottom: 0.35em;
+}
+@media (max-width: 540px) and (orientation: portrait) {
+  .sat-orbit-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sat-limb {
+    width: 100%;
+  }
+  .sat-orbit-data {
+    display: grid;
+    grid-template-columns: 23% minmax(0, 1fr);
+    align-items: center;
+    gap: 2ch;
+  }
+  .sat-orbit-values {
+    columns: 2;
+    column-gap: 1ch;
+    font-size: 0.78em;
+    white-space: pre;
+  }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .sat-orbit-strip {
+    grid-template-columns: min(52%, 64svh) minmax(0, 1fr);
+  }
+  .sat-orbit-data {
+    display: grid;
+    grid-template-columns: minmax(6ch, 10ch) minmax(0, 1fr);
+    align-items: center;
+    gap: 1ch;
+  }
+}
+
+.sat-limb {
+  border-block-end: 1px solid var(--plate-grid);
+}
+
+.sat-map[data-held] {
+  opacity: 0.64;
+}
+
+.sat-key-lanes {
+  display: none;
+  color: var(--sat-blue);
+  font: inherit;
+  white-space: pre;
+}
+.sat-ranging-plot {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr);
+  gap: 0.3em 0.6ch;
+  min-width: 0;
+  color: var(--plate-dim);
+}
+.sat-ranging-raster {
+  position: relative;
+  grid-area: 1 / 2;
+  container-type: inline-size;
+  aspect-ratio: 192 / 80;
+}
+.sat-ranging-raster pre {
+  position: absolute;
+  inset: 0;
+  font-size: 2.08333cqi;
+}
+.sat-ranging-labels {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: repeat(5, 1fr);
+  align-items: center;
+}
+.sat-ranging-ticks {
+  grid-column: 2;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8em;
+}
+.sat-ranging-grid {
+  color: var(--plate-grid);
+}
+.sat-ranging-out,
+.sat-ranging-key > :first-child {
+  color: var(--sat-blue);
+}
+.sat-ranging-back,
+.sat-ranging-key > :last-child {
+  color: var(--sat-pink);
+}
+.sat-ranging-key {
+  display: flex;
+  gap: 2ch;
+  margin-block: 0.7em;
+}
+.sat-ranging .sat-login-register {
+  margin-block-start: 0.65em;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .sat-ranging {
+    display: grid;
+    grid-template-columns: minmax(0, min(62%, 132svh)) minmax(0, 1fr);
+    gap: 1.6ch;
+    align-items: center;
+  }
+  .sat-ranging .sat-login-register {
+    font-size: 0.85em;
+  }
+}
+.sat-rx-main .sat-emission {
+  color: var(--sat-blue);
+}
+.sat-envelope {
+  color: var(--sat-pink);
+}
+
+/* These plots share the terminal scrollback. Size against the actual output
+   region so a wide monitor and a narrow embedded CLI get different layouts. */
+.terminal-scroll:has(.sat-login-instrument) {
+  container: sat-buffer / size;
+}
+@container sat-buffer (min-width: 880px) and (min-height: 455px) {
+  .terminal-output:has(.sat-login-instrument) {
+    max-width: none;
+  }
+  .sat-login-instrument {
+    width: 100%;
+    min-block-size: 78cqh;
+  }
+  .sat-login-instrument[data-stage="atlas"],
+  .sat-login-instrument[data-stage="routes"],
+  .sat-ranging {
+    display: grid;
+    grid-template-columns: minmax(0, min(73%, 156cqh)) minmax(0, 1fr);
+    align-items: center;
+    column-gap: clamp(1.5ch, 2.5cqi, 5ch);
+  }
+  .sat-login-instrument .sat-map {
+    width: 100%;
+  }
+  .sat-atlas-caption .sat-login-register,
+  .sat-login-instrument[data-stage="routes"] .sat-login-register,
+  .sat-ranging .sat-login-register {
+    font-size: clamp(0.85em, 1.85cqh, 1.3em);
+  }
+  .sat-key-reader {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: 4ch;
+    align-items: center;
+  }
+  .sat-key-reader > .sat-instrument-head {
+    grid-column: 1 / -1;
+  }
+  .sat-key-word {
+    width: 100%;
+    min-block-size: 42cqh;
+    font-size: clamp(1em, 3.1cqh, 2.35em);
+  }
+  .sat-key-registers {
+    font-size: clamp(0.85em, 2cqh, 1.2em);
+  }
+  .sat-key-lanes {
+    display: grid;
+    grid-template-columns: minmax(4.8ch, 1.3fr) repeat(8, minmax(0, 1fr));
+    align-self: stretch;
+    padding: 0.6em 0 0 2ch;
+    border-inline-start: 1px solid var(--plate-grid);
+    font-size: clamp(0.85em, 2.25cqh, 1.3em);
+  }
+  .sat-key-lanes span {
+    align-content: center;
+    text-align: center;
+    border-block-end: 1px solid var(--plate-grid);
+  }
+  .sat-key-lanes span:nth-child(9n + 1) {
+    color: var(--plate-dim);
+    text-align: start;
+  }
+  .sat-key-bit {
+    border-inline-start: 1px solid var(--plate-grid);
+  }
+  .sat-position .sat-login-cells {
+    font-size: min(5cqi, 1.36cqh);
+  }
+  .sat-orbit-strip {
+    grid-template-columns: minmax(0, min(65%, 79cqh)) minmax(0, 1fr);
+    align-items: end;
+  }
+  .sat-orbit-data {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(17ch, 1fr);
+    gap: 2ch;
+    align-items: center;
+  }
+  .sat-object-plate {
+    width: min(100%, 33cqh);
+  }
+  .sat-orbit-values {
+    font-size: clamp(0.85em, 1.75cqh, 1.15em);
+  }
+  .sat-rx-plots {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    column-gap: 3ch;
+  }
+  .sat-spectral-area {
+    width: min(100%, 130cqh);
+  }
+  .sat-envelope {
+    width: min(100%, 130cqh);
+  }
+  .sat-login-globe {
+    width: min(100%, 63cqh);
+  }
+}

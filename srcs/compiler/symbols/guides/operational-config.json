@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "language": "operational-config",
+  "syntaxVersion": "frozen ATS and Debian integration-fixture subset/1",
+  "guides": {
+    "ats-record": {
+      "titleZh": "ATS records.config：为代理设置类型化运行参数",
+      "bodyZh": "这行在 Apache Traffic Server 启动或重载配置时读取，形式是 CONFIG、参数名、值类型和值。当前冻结文件将 {name} 声明为 {valueType}，写入值 {value}。ATS 按参数名把它交给对应子系统，例如监听、缓存、连接超时或日志；文件行序与运行时默认值、命令行覆盖及安装包版本都会影响最终行为。这里的 CONFIG 是配置指令，不是项目里的函数调用；索引提供原始配置行和规则说明，不猜测实际服务已生效的值。历史 Docker 镜像与 apt 仓库未锁定 ATS 精确版本，因此具体参数是否被该运行时接受、重载是否需要重启必须在部署版本核对。",
+      "sources": [{"title": "Apache Traffic Server records.config", "url": "https://docs.trafficserver.apache.org/en/latest/admin-guide/files/records.config.en.html"}]
+    },
+    "ats-ip-allow": {
+      "titleZh": "ATS ip_allow.config：按客户端地址设置访问动作",
+      "bodyZh": "Traffic Server 在接收连接时读取客户端地址，并用 ip_allow.config 中的范围与动作判断是否允许。冻结规则 {value} 使用 src_ip 指定来源地址区间，action 决定匹配后的处理。这条规则约束到达代理的请求。规则的输入是运行时实际客户端 IP，结果还取决于代理前置网络、其他规则顺序和 ATS 安装版本。若地址格式不合法或文件未被服务加载，不能仅凭静态文本断言请求会被放行；索引只展示可核验的配置行与机制。",
+      "sources": [{"title": "Apache Traffic Server ip_allow.config", "url": "https://docs.trafficserver.apache.org/en/latest/admin-guide/files/ip_allow.config.en.html"}]
+    },
+    "ats-plugin": {
+      "titleZh": "ATS plugin.config：在代理启动时加载插件",
+      "bodyZh": "plugin.config 的有效行写出动态库及可选参数。冻结文件中的 {value} 要求 ATS 在启动时定位并加载该插件，随后由插件注册自己的处理钩子；这不是当前项目源码中的静态函数定义。输入是插件路径和参数，实际效果由安装包里是否存在相同版本的动态库、加载顺序及插件初始化结果决定。库缺失、ABI 不兼容或初始化失败都可能使功能不可用。索引解释插件装载边界并指回配置原文，不把未冻结的系统插件代码伪装成项目内跳转目标。",
+      "sources": [{"title": "Apache Traffic Server plugin.config", "url": "https://docs.trafficserver.apache.org/en/latest/admin-guide/files/plugin.config.en.html"}]
+    },
+    "ats-remap": {
+      "titleZh": "ATS remap.config：将入口 URL 映射到回源目标",
+      "bodyZh": "remap.config 的 map 规则在代理处理请求时匹配入口 URL，再选择回源目标。冻结规则 {value} 把根路径映射到本机 HTTP 服务，并以 @plugin 和 @pparam 指定 cachekey 插件及其 Host header 参数。输入是实际请求 URL 和头部，结果还受规则优先级、插件安装、回源服务状态及运行时 ATS 版本影响。配置文本能证明预期路径，却不能证明插件源码或网络请求一定成功；索引因此只给出规则、执行顺序和失败边界，不建立未经核验的静态函数跳转。",
+      "sources": [{"title": "Apache Traffic Server remap.config", "url": "https://docs.trafficserver.apache.org/en/latest/admin-guide/files/remap.config.en.html"}]
+    },
+    "debian-deb": {
+      "titleZh": "Debian deb 软件源：决定 apt 可获取的软件包范围",
+      "bodyZh": "sources.list 中的 deb 行让 apt 从指定 URI、发行套件和组件读取二进制软件包索引。冻结行 {value} 指向 bullseye 的某一仓库分支；Dockerfile 后续执行 apt-get update，随后安装 trafficserver 等包。输入还包括远端仓库当时的索引和签名，因此未钉住镜像快照时，同一行文字不能证明当年的 ATS 精确包版本。网络不可达、签名失败或仓库更新都会改变安装结果。索引解释 apt 的读取顺序和版本边界，保留原行，不将动态安装结果冒充静态项目定义。",
+      "sources": [{"title": "Debian sources.list 文件格式", "url": "https://manpages.debian.org/bullseye/apt/sources.list.5.en.html"}]
+    }
+  },
+  "allowedPlugins": ["stats_over_http.so"]
+}

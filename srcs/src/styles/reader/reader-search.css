@@ -1,0 +1,1562 @@
+/* Shared, local search transitions. Never animate the reader grid or pane width. */
+.topbar {
+  height: auto;
+  min-height: var(--topbar-h);
+  box-sizing: border-box;
+}
+.app.search-layout-commit {
+  transition: none;
+}
+.app.search-layout-commit > .pane {
+  transition-property: opacity, transform;
+}
+:where(html[data-reader-touch]) {
+  :is(.tb-search, #pane-left, #pane-right) input:is([type="search"], [type="text"]) {
+    font-size: max(16px, 1em);
+  }
+}
+.pane-search-morph {
+  position: relative;
+  flex: 1 1 72px;
+  min-width: 72px;
+  height: 30px;
+  margin-left: auto;
+  isolation: isolate;
+  border: 1px solid var(--border);
+  background: linear-gradient(110deg, var(--accent-soft), transparent 68%), var(--reader-chrome);
+  color: var(--text-secondary);
+  transition:
+    border-color 160ms,
+    box-shadow 160ms;
+}
+.pane-search-morph::after {
+  content: "";
+  position: absolute;
+  inset: auto -1px -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), var(--reader-source));
+  opacity: 0.5;
+  pointer-events: none;
+}
+.pane-search-morph:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+  box-shadow: 0 0 8px var(--accent-soft);
+}
+.pane-search-morph:focus-within::after {
+  opacity: 1;
+}
+.pane-search-icon {
+  position: absolute;
+  left: 9px;
+  top: 6px;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 2;
+}
+.pane-search-morph svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pane-search-morph .pane-search-launcher {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  min-width: 0;
+  width: 100%;
+  padding: 0 8px 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  line-height: 1;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  font: 500 12px/1 var(--reader-sans);
+  letter-spacing: 0;
+}
+html[data-appearance="instrument"] .pane-search-morph .pane-search-launcher {
+  min-height: 0;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.pane-search-morph .pane-search-launcher::after {
+  content: none;
+}
+.pane-search-morph .pane-search-launcher:hover {
+  background: var(--bg-secondary);
+  color: var(--link);
+}
+.pane-search-morph .pane-search-launcher:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+.pane-search-editor {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 3px 0 29px;
+  border: 0;
+  background: linear-gradient(110deg, var(--accent-soft), transparent 68%), var(--reader-chrome);
+  opacity: 0;
+  visibility: hidden;
+  clip-path: inset(0 0 0 calc(100% - 72px));
+  transition:
+    opacity 160ms,
+    clip-path 160ms;
+}
+.pane-search-editor input {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font: 13px/1.5 var(--reader-sans);
+}
+.pane-search-editor input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+html[data-appearance="instrument"] .pane-search-editor input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.pane-search-editor input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.75;
+}
+.pane-search-editor button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 24px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+}
+.pane-search-editor button + button {
+  border-left: 1px solid var(--border-light);
+}
+.pane-search-editor button svg {
+  width: 16px;
+  height: 16px;
+}
+.pane-search-editor button:hover {
+  background: var(--pane-active-bg);
+  color: var(--link);
+}
+.pane-search-editor button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.pane-search-editor button:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+.pane-search-morph[data-search-state="open"] .pane-search-editor {
+  opacity: 1;
+  visibility: visible;
+  clip-path: inset(0);
+}
+.pane-search-morph[data-search-state="open"] .pane-search-launcher {
+  opacity: 0;
+  visibility: hidden;
+}
+.pane-head-group .pane-title {
+  gap: 6px;
+  padding-inline: 12px;
+}
+.pane-head-group .pane-title::before {
+  display: none;
+}
+.pane-head-group .pane-title > span {
+  flex: 0 1 auto;
+  max-width: 130px;
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    max-width 160ms,
+    opacity 160ms;
+}
+.pane-head-group[data-search-open] .pane-title > span {
+  max-width: 0;
+  opacity: 0;
+}
+.pane-head-group[data-search-open] .pane-title {
+  column-gap: 0;
+}
+.pane-search-options,
+.gs-search-controls {
+  padding: 5px 12px;
+  margin: 0;
+  gap: 6px;
+  background: var(--pane-bg);
+  border-bottom: 1px solid var(--border-light);
+}
+.pane-search-options[hidden],
+.gs-search-controls[hidden] {
+  display: none;
+}
+.pane-search-options:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.pane-search .pane-search-field {
+  flex: none;
+  width: auto;
+  padding-inline: 7px;
+}
+.pane-search .pane-search-field svg {
+  width: 15px;
+  height: 15px;
+}
+.pane-search-field:focus-visible {
+  outline: 1px solid var(--reader-focus, var(--link));
+  outline-offset: -2px;
+}
+.pane-search-field-menu {
+  position: fixed;
+  inset: auto;
+  z-index: var(--layer-popover);
+  box-sizing: border-box;
+  inline-size: min(224px, calc(100dvw - 8px));
+  max-inline-size: calc(100dvw - 8px);
+  max-block-size: calc(100dvh - 8px);
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  color: var(--text);
+  box-shadow: 0 8px 20px -8px var(--instrument-shadow);
+}
+.pane-search-field-menu[hidden] {
+  display: none;
+}
+.pane-search-field-menu:not([data-positioned]) {
+  visibility: hidden;
+}
+.pane-search-field-menu .reader-settings-header {
+  grid-template-columns: 1fr;
+  padding-inline: 12px;
+}
+.pane-search-field-menu .reader-settings-card {
+  margin: 7px;
+}
+.pane-search-field-menu .display-option-btn[aria-pressed="true"]:disabled {
+  color: var(--text-secondary);
+  opacity: 0.65;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+.pane-search-field-menu .display-option-btn:disabled > .reader-toggle-state {
+  color: inherit;
+}
+:where(html[data-reader-touch]) {
+  .pane-search-field,
+  .pane-search-field-menu .display-option-btn {
+    min-height: 44px;
+  }
+}
+#pane-right {
+  --search-button-min: 28px;
+}
+:where(html[data-reader-touch]) {
+  #pane-right {
+    --search-button-min: 44px;
+  }
+}
+.gs-search-controls {
+  display: flex;
+  flex-wrap: wrap;
+  container: search-scope / inline-size;
+  align-items: center;
+  flex: none;
+}
+.gs-search-controls .gs-count {
+  margin-left: auto;
+  order: 3;
+}
+.gs-search-controls .search-options {
+  flex: 1 1 auto;
+}
+.search-options {
+  display: flex;
+  gap: 0;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.search-options button,
+.search-tool-button {
+  min-height: 27px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 12px/1.4 var(--reader-sans);
+  cursor: pointer;
+  transition:
+    color var(--motion-feedback, 140ms),
+    background-color var(--motion-feedback, 140ms);
+}
+.search-options button:hover,
+.search-tool-button:hover:hover {
+  color: var(--text);
+  background: var(--bg-secondary);
+}
+.search-options button[aria-pressed="true"] {
+  color: var(--link);
+  background: var(--pane-active-bg);
+  box-shadow: inset 0 -2px var(--link);
+}
+.search-options button:focus-visible,
+.search-tool-button:focus-visible:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+.search-options button:active,
+.search-tool-button:active:active {
+  background: var(--pane-active-bg);
+}
+.search-options button:disabled,
+.search-tool-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.gs-search-controls .search-scope {
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border-light);
+}
+:is(.search-scope, .search-filter-strip > .search-options, .search-options.search-filter-kinds) > button {
+  flex: 1 1 0;
+  min-inline-size: var(--search-button-min);
+  min-block-size: var(--search-button-min);
+  padding-inline: 0;
+  white-space: nowrap;
+}
+@container search-scope (inline-size < 152px) {
+  .search-scope .search-option-label {
+    display: none;
+  }
+}
+.gs-search-controls > .search-options:not(.search-scope) {
+  flex-wrap: wrap;
+}
+.gs-pane {
+  min-width: 0;
+}
+.gs-results {
+  min-height: 64px;
+}
+/* 外观皮肤一律包在 :where() 里，让它的特异性归零。折叠态是「状态」，皮肤是「外观」，
+   状态必须永远压得住外观 —— 否则每加一种外观都要给每条状态规则补一条同前缀的副本，
+   而漏补的那条会静默失效（这里就漏过：data-appearance 是无条件写上的，于是
+   flex:0 1 660px 一直压着折叠态的 flex，搜索栏"收起"后仍占着 660px 的空档）。
+   包 :where() 后与 app-searchbar.css 的 .tb-search 同为 (0,1,0)，靠导入顺序仍然后来者胜。 */
+:where(html[data-appearance="instrument"]) .tb-search {
+  height: auto;
+  min-height: 32px;
+  max-width: 100%;
+  padding: 2px 6px;
+  box-shadow: none;
+  flex: 0 1 660px;
+}
+.tb-search > input {
+  flex: 1 1 160px;
+  min-width: 100px;
+  width: auto;
+}
+.search-tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+}
+/* 折叠态：搜索栏平时只占一个图标的位置，激活时才铺开。只收缩几何、不隐藏输入框，
+   因为直接 input.focus() 或直接赋值都必须仍然生效（隐藏元素拿不到焦点）。
+   折叠与否由 page.ts 依据「有焦点 / 有查询值 / 移动端展开 / 刚点过图标」重算，
+   不由各处自己记标志位。 */
+.tb-search {
+  overflow: hidden;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+/* Reveal a wrapping toolbar after committing its final rows to the reader. */
+.tb-search[data-search-state="open"] {
+  animation: search-toolbar-reveal 180ms ease;
+}
+@keyframes search-toolbar-reveal {
+  from {
+    clip-path: inset(0 calc(100% - 28px) 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+/* 这 28px 要全留给图标，所以去掉的是边框宽度而不是颜色：instrument 皮肤给搜索栏
+   留了 1px 左边框，配合全局 border-box 后内容区只剩 27px，28px 的图标放不下就会
+   换行，收起的搜索栏反而比展开时还高（顶层栏也就一直退不回 48px）。nowrap 是
+   同一件事的兜底。颜色保持 transparent，让展开时那条左边框从透明淡入。 */
+.tb-search[data-search-state="closed"] {
+  flex: none;
+  flex-wrap: nowrap;
+  max-width: 28px;
+  gap: 0;
+  padding: 0;
+  border-width: 0;
+  border-color: transparent;
+  background: transparent;
+}
+.tb-search[data-search-state="closed"] > input {
+  flex: 0 0 0;
+  min-width: 0;
+  width: 0;
+  padding: 0;
+}
+.tb-search[data-search-state="closed"] .search-tools,
+.tb-search[data-search-state="closed"] > .search-clear {
+  display: none;
+}
+.tb-search .ts-launcher {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.tb-search .ts-launcher:hover {
+  background: var(--bg-secondary);
+  color: var(--link);
+}
+.tb-search .ts-launcher:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+/* 展开后图标退回成纯装饰，让位给输入框，但保留可点击的收起入口。 */
+.tb-search:not([data-search-state="closed"]) .ts-launcher {
+  width: 20px;
+}
+#page-search-options {
+  border-left: 1px solid var(--border-light);
+  padding-left: 4px;
+}
+.search-tools .ts-folded {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding-inline: 5px;
+  min-width: 0;
+}
+.search-tools .ts-folded::before,
+.search-tools .ts-folded::after,
+.search-tools .ts-folded-state {
+  display: none;
+}
+.search-tools .ts-folded[aria-pressed="true"] {
+  background: var(--pane-active-bg);
+  color: var(--link);
+  box-shadow: inset 0 -2px var(--link);
+}
+.search-tools .ts-folded-label {
+  display: none;
+}
+.search-tools .ts-count {
+  flex: 0 0 7ch;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 1px solid var(--border-light);
+  padding-left: 5px;
+  margin-left: 3px;
+}
+.search-tools .ts-btn {
+  border-radius: 0;
+}
+@media (max-width: 1350px) {
+  :where(html[data-appearance="instrument"]) .tb-search:not(:where(.tb-search-compact)) {
+    flex-wrap: wrap;
+    flex-basis: 340px;
+  }
+  /* 这一档搜索栏折成两行，工具组独占第二行、宽度就是它自己的 min-content（约
+     235px）。收缩预算不够时它被 overflow:hidden 从右边切掉 —— 1100px 下「上一个」
+     只剩一半、「下一个」整颗消失。给搜索栏一个很小的收缩权重，把收缩让给会截断、
+     且带 .tb-crumb-full 完整提示的面包屑：搜索栏保住自己的内容宽度，面包屑按比例
+     少显示几个字，而不是整颗按钮没了。1050px 以下面包屑本就隐藏，那一档无处分摊，
+     仍按原样收缩。 */
+  .tb-search:not(:where(.tb-search-compact)) {
+    flex-shrink: 0.25;
+  }
+  .tb-search:not(.tb-search-compact) .search-tools {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+    border-top: 1px solid var(--border-light);
+  }
+  #page-search-options {
+    margin-right: auto;
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+@media (max-width: 720px) {
+  .topbar {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 368px) {
+  .search-tools #page-search-options .search-option-label {
+    display: none;
+  }
+  .search-tools :is(#page-search-options button, .ts-folded, .ts-btn) {
+    min-inline-size: 28px;
+    min-block-size: 28px;
+  }
+  .search-tools .ts-count {
+    flex-shrink: 1;
+  }
+  .search-tools :is(.ts-return:not(.show), .ts-count:empty) {
+    display: none;
+  }
+}
+.tb-search-compact {
+  flex-wrap: nowrap;
+}
+.tb-search-compact > input {
+  min-inline-size: 0;
+}
+.tb-search-compact .search-tools {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+.tb-search-compact .ts-count {
+  flex-shrink: 1;
+}
+.tb-search-compact :is(.ts-count:empty, .ts-return:not(.show)) {
+  display: none;
+}
+:where(.topbar:not([data-reader-search-drawer])) {
+  /* Compact search stays on one row, so changing its width never changes the reader's top inset. */
+  .tb-search-compact {
+    flex: 0 1 auto;
+    inline-size: 340px;
+    min-inline-size: 0;
+    margin-inline-start: auto;
+    transition:
+      inline-size 220ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+  .tb-search-compact[data-search-state="closed"] {
+    flex: 0 1 auto;
+    inline-size: 28px;
+    max-width: none;
+  }
+  .tb-search-compact[data-search-state="open"] {
+    animation: none;
+  }
+}
+.topbar[data-reader-search-drawer] .tb-search-mobile {
+  display: inline-flex;
+}
+.topbar[data-reader-search-drawer] .tb-search[data-search-state="closed"] {
+  display: none;
+}
+.topbar[data-reader-search-drawer] .tb-search[data-search-state="open"] {
+  position: fixed;
+  inset: calc(var(--reader-toolbar-height, var(--topbar-h)) + 6px) 8px auto;
+  display: flex;
+  inline-size: auto;
+  min-inline-size: 0;
+  max-inline-size: none;
+  margin: 0;
+  background: var(--pane-bg);
+  box-shadow: 0 8px 24px var(--shadow);
+  z-index: var(--layer-transient);
+}
+.topbar[data-reader-search-drawer] .tb-search > input {
+  flex: 1 1 8ch;
+  min-inline-size: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tb-search[data-search-state="open"] {
+    animation: none;
+  }
+  .pane-search-editor,
+  .pane-head-group .pane-title > span,
+  .tb-search-compact {
+    transition: none;
+  }
+}
+
+/* One reading order: ordinal, document, section, sample, source. */
+.gs-result.gs-ft,
+.page-result {
+  display: grid;
+  grid-template-columns: minmax(32px, max-content) minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 12px 14px 12px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border-light);
+  border-radius: 0;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.gs-result.gs-ft::before {
+  content: none;
+}
+.gs-result.gs-ft:hover,
+.gs-result.gs-ft:focus-visible,
+.gs-result.gs-ft[aria-selected="true"] {
+  background: var(--reader-outline-hover, var(--bg-secondary));
+  border-color: var(--border-light);
+}
+.search-result-number {
+  display: block;
+  padding-top: 1px;
+  color: var(--accent);
+  font: 650 20px/1.2 var(--reader-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+}
+.search-result-body {
+  display: block;
+  min-width: 0;
+}
+.gs-r-document-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+  font: 11px/1.5 var(--reader-sans);
+}
+.gs-r-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: 600 13px/1.5 var(--reader-sans);
+}
+.gs-r-snip {
+  font: 13px/1.65 var(--reader-sans);
+  color: var(--text);
+  margin-top: 0;
+}
+.gs-r-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--text-secondary);
+  font: 11px/1.5 var(--reader-sans);
+  margin-top: 6px;
+}
+.gs-r-count {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.gs-r-source {
+  font-family: var(--reader-mono);
+  overflow-wrap: anywhere;
+}
+.gs-results {
+  padding: 0 10px 24px 0;
+}
+.gs-results[data-region-scroller="right"],
+.page-search-results[data-region-scroller="right"] {
+  padding-inline-start: var(--rail-w, 8px) !important;
+}
+
+/* The page result workspace temporarily covers the existing right pane. */
+#pane-right[data-page-search] > :not(.page-search-panel) {
+  display: none;
+}
+.page-search-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.page-search-panel[hidden],
+.page-search-panel [hidden] {
+  display: none;
+}
+.page-search-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+.page-search-head strong {
+  font: 600 13px/1.5 var(--reader-sans);
+}
+.page-search-query-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 30px;
+  margin: 6px 12px;
+  padding: 0 8px 0 29px;
+}
+.page-results-query {
+  appearance: none;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  font: 13px/1.5 var(--reader-sans);
+}
+.search-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 26px;
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.search-clear[hidden] {
+  display: none;
+}
+.search-clear:hover {
+  color: var(--link);
+  background: var(--pane-active-bg);
+}
+.search-clear:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+.search-clear svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+/* Match the outline editor in the top bar and the result workspace. */
+.page-search-query-shell,
+.pane-search-editor,
+.tb-search:not([data-search-state="closed"]) {
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--bg-secondary);
+  box-shadow: none;
+}
+.page-search-query-shell:focus-within,
+.pane-search-editor:focus-within,
+.tb-search:not([data-search-state="closed"]):focus-within {
+  border-color: var(--link);
+  box-shadow: inset 0 -1px var(--link);
+}
+.page-search-query-shell svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.page-results-options {
+  flex: none;
+  padding: 0 8px 5px;
+  border-bottom: 1px solid var(--border-light);
+}
+.page-results-tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border-light);
+}
+.page-results-tools [role="status"] {
+  margin-left: auto;
+  min-width: 0;
+  color: var(--text-secondary);
+  font: 11px/1.5 var(--reader-sans);
+  overflow-wrap: anywhere;
+}
+.page-search-results {
+  --page-result-height: 112px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  position: relative;
+  margin-right: 10px;
+}
+.page-results-spacer {
+  position: relative;
+  min-width: 0;
+}
+.page-result {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font: 12px/1.5 var(--reader-sans);
+  transition:
+    background-color var(--reader-feedback),
+    transform var(--reader-feedback);
+}
+.page-result > .search-result-branch {
+  margin-top: 0;
+}
+.page-result:hover {
+  transform: translateX(2px);
+}
+.page-result:hover,
+.page-result:focus-visible {
+  background: var(--bg-secondary);
+}
+.page-result:focus-visible {
+  outline: 1px solid var(--link);
+  outline-offset: -2px;
+}
+.page-result[aria-current="true"] {
+  background: var(--pane-active-bg);
+  box-shadow: inset 2px 0 var(--link);
+}
+.page-result-heading,
+.page-result-snippet {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  flex: none;
+}
+.page-result-heading {
+  font-weight: 600;
+  color: var(--link);
+}
+.page-result-snippet {
+  white-space: pre-wrap;
+  margin-top: 5px;
+}
+.page-result mark {
+  color: var(--text);
+  background: color-mix(in srgb, var(--ctx-retry, #eac06a) 35%, transparent);
+}
+.page-result-facts,
+.page-result-source {
+  margin-top: 5px;
+  display: block;
+  flex: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+.page-result-source {
+  display: inline;
+  margin: 0;
+  font-family: var(--reader-mono);
+}
+/* Retrieval controls already carry focus/selection. CV callouts must not cover them. */
+#reticle[data-workspace-target],
+#reticle-links[data-workspace-target],
+#reticle-edge-indicator[data-workspace-target] {
+  visibility: hidden !important;
+}
+.search-tools #search-results-toggle {
+  width: auto;
+  min-width: 32px;
+  padding-inline: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-result {
+    transition: none;
+  }
+  .page-result:hover {
+    transform: none;
+  }
+}
+
+/* Search shares the outline rail, folding knots and real parent groups. */
+.search-tree-heading {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 8px 12px 8px calc(var(--search-tree-x, 24px) + 12px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: left;
+  color: var(--text);
+  cursor: pointer;
+  font: 600 13px/1.5 var(--reader-sans);
+  transition: background-color var(--reader-feedback);
+}
+.page-results-spacer > .search-tree-heading {
+  position: absolute;
+  left: 0;
+}
+.search-tree-heading:hover,
+.search-tree-heading:focus-visible {
+  background: var(--reader-outline-hover, var(--bg-secondary));
+}
+.search-tree-heading:focus-visible {
+  outline: 1px solid var(--link);
+  outline-offset: -2px;
+}
+.search-tree-label {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.search-tree-count {
+  flex: none;
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font: 10px/1.5 var(--reader-mono);
+}
+.search-tree-rail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.search-tree-rail path {
+  fill: none;
+  stroke: var(--reader-outline-guide, var(--border));
+  stroke-width: 1.5;
+}
+.search-tree-knot {
+  position: absolute;
+  left: calc(var(--search-tree-x, 24px) - 7px);
+  top: 10px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--reader-outline-guide, var(--border));
+  border-radius: 2px;
+  background: var(--pane-bg);
+  z-index: 1;
+}
+.search-tree-knot::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 4px;
+  height: 4px;
+  border-right: 1.5px solid var(--text-secondary);
+  border-bottom: 1.5px solid var(--text-secondary);
+  transform: rotate(45deg);
+  transition: transform var(--reader-feedback);
+}
+[aria-expanded="false"] > .search-tree-knot::after {
+  transform: rotate(-45deg);
+}
+.gs-result.gs-ft,
+.page-result {
+  padding-left: calc(var(--search-tree-x, 32px) + 12px);
+  grid-template-columns: minmax(20px, max-content) minmax(0, 1fr);
+  gap: 6px;
+}
+:is(.gs-result.gs-ft, .page-result) > .search-result-number {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.gs-result.gs-ft:hover,
+.gs-result.gs-ft:focus-visible,
+.page-result:hover {
+  transform: none;
+}
+.search-result-body {
+  transition: transform var(--reader-feedback);
+}
+.gs-result:hover > .search-result-body,
+.page-result:hover > .search-result-body {
+  transform: translateX(2px);
+}
+.page-result-snippet {
+  margin-top: 0;
+  -webkit-line-clamp: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-result-body,
+  .search-tree-heading,
+  .search-tree-knot::after {
+    transition: none;
+  }
+}
+
+.search-result-preview p {
+  margin: 8px 0 0;
+}
+.search-preview-document,
+.search-preview-location,
+.search-preview-facts {
+  color: var(--text-secondary);
+  font: 11px/1.6 var(--reader-sans);
+  overflow-wrap: anywhere;
+}
+.search-preview-sample {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.search-preview-sample mark {
+  color: inherit;
+  background: color-mix(in srgb, var(--search-match) 28%, transparent);
+}
+
+/* Transient reading-through keeps the workspace's hit testing and stack intact. */
+.app > :is(.pane.right, .reading-map, #div-right, .right-edge, .pane-drawer-backdrop) {
+  transition: opacity 180ms ease;
+}
+.app.search-match-peek > :is(.pane.right, .reading-map, #div-right, .right-edge) {
+  opacity: 0.14;
+}
+.app.search-match-peek > .pane-drawer-backdrop {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app > :is(.pane.right, .reading-map, #div-right, .right-edge, .pane-drawer-backdrop) {
+    transition: none;
+  }
+}
+
+.search-options button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.search-control-icon {
+  flex: none;
+  display: block;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.page-results-query {
+  height: 28px;
+}
+.page-search-query-shell {
+  margin-top: 10px;
+}
+
+.app.search-match-peek ~ .region-scrollbar[data-scroll-region="right"] {
+  opacity: 0.14;
+}
+
+/* Match provenance borrows the visual grammar of its authored surface. */
+.search-location-cue {
+  display: block;
+  margin-top: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 11px/1.6 var(--reader-sans);
+  color: var(--text-secondary);
+}
+.search-location-code {
+  font-family: var(--reader-mono);
+  color: var(--code-comment, #6a9955);
+}
+.search-location-prose {
+  border-left: 2px solid var(--border-blockquote, var(--border));
+  padding-left: 7px;
+}
+.search-location-dsl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  color: var(--reader-source);
+  font: 11px/1.5 var(--reader-mono);
+  letter-spacing: 0.05em;
+}
+.search-location-dsl > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+.search-location-dsl > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.page-search-results {
+  --page-result-height: 128px;
+}
+.page-result-snippet,
+.gs-r-snip {
+  -webkit-line-clamp: 4;
+}
+.page-result {
+  padding-block: 10px;
+}
+.gs-result[data-content-kind="code"] .gs-r-snip {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 12px/1.6 var(--reader-mono);
+}
+.search-tree-range {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding-top: 1px;
+  color: var(--accent);
+  font: 650 14px/1.15 var(--reader-mono);
+  white-space: nowrap;
+}
+.search-tree-range-bridge {
+  width: 1px;
+  height: 8px;
+  background: linear-gradient(var(--accent), var(--reader-source));
+}
+.search-tree-range .search-result-number {
+  font: inherit;
+  padding: 0;
+}
+.search-tree-heading:has(.search-tree-range-bridge) {
+  min-height: 64px;
+}
+
+/* The bookmark cache takes over the left sidebar body. */
+#bookmark-cache-shell[hidden] {
+  display: none;
+}
+.reader-sidebar-body > .sidebar-bookmarks {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--pane-bg);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: none;
+  overflow: hidden;
+}
+.reader-sidebar-body > .sidebar-bookmarks[hidden] {
+  display: none;
+}
+.sidebar-bookmarks .bookmark-cache-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  height: auto;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border-light);
+}
+.sidebar-bookmarks .bookmark-cache-head [hidden] {
+  display: none;
+}
+/* 容量光条贴住书签区顶边，是书签区自身的边界而不是控件。每格切同一条渐变，
+   填充与拖动反馈仍按书签槽位落在对应位置上。 */
+.bookmark-slots {
+  flex: none;
+  width: 100%;
+  height: 3px;
+  display: grid;
+  grid-template-columns: repeat(var(--bookmark-capacity), minmax(0, 1fr));
+  background: color-mix(in srgb, var(--text-secondary) 14%, transparent);
+  transition: background-color 180ms ease;
+}
+.bookmark-slots > i {
+  display: block;
+  min-width: 0;
+  opacity: 0;
+  background: linear-gradient(90deg, #80bba0, #c0bc90 45%, #d4ae85 68%, #cc819a) no-repeat
+    calc(var(--bookmark-slot-at) * 100%) 0 / calc(var(--bookmark-capacity) * 100%) 100%;
+  box-shadow: 0 1px 6px -1px color-mix(in srgb, #c0bc90 55%, transparent);
+  transition:
+    background-color 180ms ease,
+    filter 180ms ease,
+    opacity 180ms ease;
+}
+.bookmark-slots > .is-filled {
+  opacity: 1;
+}
+.bookmark-slots > .is-active {
+  filter: brightness(1.2) saturate(1.2);
+}
+.bookmark-slots > .is-lifted {
+  opacity: 0.45;
+}
+.bookmark-slots > .is-removing {
+  background: var(--ctx-fatal, #cc819a);
+  opacity: 0.7;
+}
+.bookmark-controls {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.bookmark-controls .bookmark-clear {
+  margin-inline-start: auto;
+}
+.sidebar-bookmarks .bookmark-cache-head button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 24px;
+  min-height: 0;
+  padding: 3px;
+  gap: 0;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+  transition:
+    color var(--reader-feedback),
+    background-color var(--reader-feedback),
+    border-color var(--reader-feedback);
+}
+.sidebar-bookmarks .bookmark-cache-head button:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 34%, var(--border-light));
+  background: var(--reader-outline-hover);
+}
+.sidebar-bookmarks .bookmark-cache-head button:is(:hover, :focus-visible, :active) {
+  box-shadow: none;
+  transform: none;
+}
+.sidebar-bookmarks .bookmark-cache-head button:active:not(:disabled) {
+  background: var(--accent-soft);
+}
+.sidebar-bookmarks .bookmark-cache-head button:disabled {
+  opacity: 0.25;
+}
+.sidebar-bookmarks .bookmark-cache-head .bookmark-clear:is(:hover, :focus-visible):not(:disabled) {
+  color: var(--ctx-fatal, #cc819a);
+}
+.sidebar-bookmarks .bookmark-cache-head button svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  margin: auto;
+}
+.sidebar-bookmarks .bookmark-history-return output {
+  position: absolute;
+  right: -1px;
+  bottom: -2px;
+  display: block;
+  min-width: 8px;
+  width: auto;
+  height: 10px;
+  padding: 0 1px;
+  color: var(--link);
+  background: var(--pane-bg);
+  border-radius: 0;
+  font:
+    700 8px/10px ui-monospace,
+    monospace;
+}
+.sidebar-bookmarks .bookmark-list {
+  overflow-anchor: none;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  display: block;
+  margin: 0;
+  padding: 8px 10px 12px 8px;
+}
+.sidebar-bookmarks :is(.bookmark-list, .bookmark-empty)[hidden] {
+  display: none;
+}
+.sidebar-bookmarks .bookmark-empty {
+  flex: 1;
+  min-height: 0;
+  padding: 12px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.sidebar-bookmarks .bookmark-empty > svg {
+  width: 27px;
+  height: 27px;
+  opacity: 0.35;
+}
+.sidebar-bookmarks .bookmark-empty {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.sidebar-bookmarks .bookmark-item {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) 22px;
+  touch-action: pan-y;
+  min-height: 0;
+  margin: 0 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--pane-bg) 86%, var(--bg-code));
+  box-shadow: none;
+}
+.sidebar-bookmarks .bookmark-item:is(:hover, :focus-within) {
+  background: var(--reader-outline-hover);
+  box-shadow: none;
+}
+.sidebar-bookmarks .bookmark-grip {
+  position: relative;
+  align-self: stretch;
+  cursor: grab;
+  touch-action: none;
+  color: var(--text-secondary);
+  border-right: 1px solid var(--border-light);
+}
+.sidebar-bookmarks .bookmark-grip::before {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 17px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.55;
+  background: repeating-linear-gradient(180deg, currentColor 0 1px, transparent 1px 4px);
+}
+.sidebar-bookmarks .bookmark-grip:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.sidebar-bookmarks .bookmark-item.is-dragging .bookmark-grip {
+  cursor: grabbing;
+  color: var(--accent);
+}
+:where(html[data-reader-touch]) {
+  .sidebar-bookmarks .bookmark-item {
+    grid-template-columns: 28px minmax(0, 1fr) 28px;
+  }
+  .app:has(> #pane-left[data-bookmarks-open]:not(.collapsed)) > .left-bookmark-edge {
+    pointer-events: none;
+  }
+}
+.sidebar-bookmarks .bookmark-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: stretch;
+  padding: 9px 8px;
+  cursor: pointer;
+  min-width: 0;
+}
+.sidebar-bookmarks .bookmark-card .bookmark-section {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: 600 13px/1.5 var(--reader-sans);
+}
+.sidebar-bookmarks .bookmark-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: 12px/1.6 var(--reader-sans);
+}
+.sidebar-bookmarks .bookmark-location {
+  font: 10px/1.5 var(--reader-sans);
+}
+.sidebar-bookmarks .bookmark-remove {
+  align-self: stretch;
+  width: 22px;
+  height: auto;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--border-light);
+  border-radius: 0;
+}
+.sidebar-bookmarks .bookmark-remove:hover {
+  color: var(--ctx-fatal, #f28198);
+  background: color-mix(in srgb, #f28198 10%, transparent);
+}
+.sidebar-bookmarks .bookmark-item::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 18px;
+  width: 12px;
+  height: 2px;
+  background: var(--bookmark-slot-ink, var(--border));
+}
+.sidebar-bookmarks .bookmark-item.is-new {
+  animation: none;
+}
+.bookmark-placeholder {
+  box-sizing: border-box;
+  list-style: none;
+  margin: 0 0 8px;
+  border: 1px dashed color-mix(in srgb, var(--bookmark-slot-ink) 55%, var(--border));
+  background: color-mix(in srgb, var(--bookmark-slot-ink) 4%, var(--pane-bg));
+  transition: border-color 150ms ease;
+}
+.sidebar-bookmarks.will-remove .bookmark-placeholder {
+  border-color: var(--border-light);
+}
+.bookmark-drag-layer {
+  position: fixed;
+  z-index: var(--layer-drag);
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--text);
+  pointer-events: none;
+}
+.bookmark-drag-layer::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+.bookmark-drag-layer .bookmark-item.is-dragging {
+  opacity: 1;
+  border-color: var(--bookmark-slot-ink, var(--accent));
+  background: var(--pane-bg);
+  box-shadow: none;
+  transition: border-color 150ms ease;
+  will-change: transform;
+  pointer-events: none;
+}
+.bookmark-drag-layer .bookmark-item.will-remove {
+  border-color: var(--ctx-fatal, #cc819a);
+}
+.bookmark-drag-layer .will-remove .bookmark-remove {
+  color: var(--ctx-fatal, #cc819a);
+  background: color-mix(in srgb, var(--ctx-fatal, #cc819a) 14%, transparent);
+}
+.sidebar-bookmarks .bookmark-remove svg {
+  width: 13px;
+  height: 13px;
+  margin: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-bookmarks *,
+  .bookmark-drag-layer * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.sidebar-bookmarks.did-evict .bookmark-slots,
+.sidebar-bookmarks.did-clear .bookmark-slots {
+  animation: bookmark-stack-release 0.44s ease;
+}
+@keyframes bookmark-stack-release {
+  40% {
+    background-color: color-mix(in srgb, var(--ctx-fatal, #cc819a) 55%, transparent);
+  }
+}
+.left-bookmark-edge {
+  position: fixed;
+  left: 0;
+  top: var(--topbar-h);
+  bottom: 0;
+  width: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  z-index: calc(var(--layer-pane-edge) + 1);
+  background: transparent;
+  cursor: pointer;
+}
+.left-bookmark-edge::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 6px;
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  transition: background-color var(--reader-feedback);
+}
+.app:has(> .reader-explorer-edge[data-reader-panel-trigger]) > .left-bookmark-edge {
+  bottom: 14px;
+}
+.left-bookmark-edge:is(:hover, :focus-visible, [aria-expanded="true"], .has-new-bookmark)::before {
+  background: var(--accent);
+}
+.left-bookmark-edge[aria-expanded="true"]::before {
+  box-shadow: 0 0 8px var(--glow);
+}
+body.tb-hidden .left-bookmark-edge {
+  top: 0;
+}

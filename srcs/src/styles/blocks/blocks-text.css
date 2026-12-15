@@ -1,0 +1,115 @@
+/* Comment is a text role, independent of the graph renderer. Inline code
+   retains its literal text and monospace font without competing token colors. */
+.dsl-readable-glyph {
+  display: inline-block;
+  position: relative;
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  vertical-align: -0.1em;
+  white-space: nowrap;
+}
+.dsl-readable-glyph-text {
+  opacity: 0;
+}
+.dsl-readable-glyph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+:is(.custom-block, .dsl-detail-popover)
+  :is(.xt-note, [data-dsl-text-role="comment"], .ft-description)
+  :is(code, .code-sem) {
+  color: inherit;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+:is(.custom-block, .dsl-detail-popover) :is(.xt-note, [data-dsl-text-role="comment"], .ft-description) {
+  color: var(--code-comment, #6a9955);
+}
+.custom-block :is(.xt-code, .xt-type, code.xt-tick) {
+  word-break: normal;
+}
+.custom-block code.xt-tick {
+  overflow-wrap: normal;
+}
+.custom-block .code-sem:not(.code-sem-operator):not(.code-sem-string) {
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.code-sem-part {
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+.code-sem:has(> .code-sem-part) {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  vertical-align: baseline;
+}
+.custom-block .code-sem-string {
+  white-space: break-spaces;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.custom-block .code-sem-operator {
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
+/* The occupied field widths are measured once, then committed together.
+   Grid items share the first line while multiline explanations retain their
+   own readable width. The DSL's existing scroller owns horizontal overflow. */
+:is(.custom-block, .dsl-pinned-matrix) .dsl-suffix-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 0;
+  align-items: start;
+  min-width: var(--dsl-suffix-span);
+}
+:is(.custom-block, .dsl-pinned-matrix) .dsl-suffix-row .dsl-suffix-contents {
+  display: contents;
+}
+:is(.custom-block, .dsl-pinned-matrix) .dsl-suffix-row .dsl-suffix-cell {
+  box-sizing: border-box;
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  align-self: start;
+  margin: 0 0 0 var(--dsl-suffix-start);
+  width: var(--dsl-suffix-width);
+  min-width: 0;
+  max-width: none;
+}
+:is(.custom-block, .dsl-pinned-matrix) .dsl-suffix-row > .mx-sources {
+  grid-column: 1;
+  grid-row: 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .custom-block *,
+  .dsl-detail-popover {
+    transition-duration: 0s;
+    animation-duration: 0s;
+  }
+}
+
+/* String whitespace is a legal break; punctuation inside one run is not. */
+.custom-block .code-sem-string-part {
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+.custom-block .dsl-suffix-stacked {
+  row-gap: 4px;
+}

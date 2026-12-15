@@ -1,0 +1,352 @@
+/* A single disclosure lives inside each existing component shell. */
+.reader-block-shell {
+  position: relative;
+  min-width: 0;
+  container-type: inline-size;
+}
+/* Block layout fills the line between margins and gives the component's
+   container queries the same width that its contents receive. */
+.content .custom-block {
+  margin-inline: var(--section-indent);
+}
+/* Code uses the available width up to the glow band. Source excerpts and
+   diffs share this boundary. */
+.content :is(.reader-code, .source-context, .review-diff:not(:where(.source-context *))) {
+  margin-inline-start: 0;
+  margin-inline-end: calc(var(--reader-edge-glow-gutter) - var(--reader-inline-end-gutter));
+}
+/* One local horizontal scroller per wide surface. Do not turn the
+   enclosing disclosure, captions or toolbars into horizontal scrollers. */
+@container reader-column (max-width: 32em) {
+  .content .custom-block {
+    margin-inline: 0;
+  }
+  .content :is(.source-context, .reader-code, .reader-block-shell, .review-diff) {
+    min-inline-size: 0;
+  }
+  .content :is(pre[data-code-surface], .reader-block-body > pre) {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    overscroll-behavior-inline: contain;
+  }
+  .reader-block-shell .reader-block-title {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}
+.reader-code {
+  --reader-block-tone: var(--reader-source);
+  margin-block: 18px;
+  border: 1px solid var(--pre-border, var(--border));
+}
+.reader-block {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+}
+.custom-block > .reader-block {
+  border-radius: inherit;
+  overflow: clip;
+}
+.reader-block-shell > .reader-block > .reader-block-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 39px;
+  padding: 7px 14px;
+  box-sizing: border-box;
+  list-style: none;
+  cursor: pointer;
+  user-select: text;
+  font: 600 var(--dsl-support-size, 12px)/1.5 var(--reader-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--reader-block-tone, var(--text-secondary));
+  background: color-mix(in srgb, var(--reader-block-tone, var(--border)) 7%, var(--bg-secondary));
+  border: 0;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color var(--motion-feedback, 140ms),
+    color var(--motion-feedback, 140ms);
+}
+.reader-block-toggle::-webkit-details-marker {
+  display: none;
+}
+.reader-block-shell > .reader-block > .reader-block-toggle::before {
+  content: "";
+  display: block;
+  position: static;
+  flex: 0 0 auto;
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  background: none;
+  box-shadow: none;
+  transform-origin: center;
+  transform: rotate(-45deg);
+  transition: transform var(--motion-feedback, 140ms);
+}
+.reader-block-shell > .reader-block[open] > .reader-block-toggle::before {
+  transform: rotate(45deg);
+}
+.reader-block-shell > .reader-block[open] > .reader-block-toggle {
+  border-bottom-color: var(--border-light);
+}
+.reader-block-shell > .reader-block > .reader-block-toggle:hover {
+  color: var(--text);
+  background: var(--bg-secondary);
+}
+.reader-block-shell > .reader-block > .reader-block-toggle:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+.reader-block-shell .cb-head-title {
+  padding: 0;
+}
+.reader-details {
+  margin-block: 1em;
+  border: 1px solid var(--border-light);
+}
+.reader-details-body {
+  display: flow-root;
+  padding: 0.8em 14px;
+  overflow-wrap: anywhere;
+}
+.reader-details-body > :first-child {
+  margin-block-start: 0;
+}
+.reader-details-body > :last-child {
+  margin-block-end: 0;
+}
+.reader-details .reader-block-title {
+  overflow-wrap: anywhere;
+}
+.reader-block-with-guide {
+  --reader-block-guide-width: 44px;
+  --reader-block-line-center: calc(var(--dsl-support-size, 15px) * 0.75 + 7px);
+  --reader-block-source-width: 0px;
+  --reader-block-action-height: max(39px, calc(var(--dsl-support-size, 15px) * 1.5 + 15px));
+  --reader-block-action-ink-offset: calc(
+    var(--reader-block-first-line-center, var(--reader-block-line-center)) -
+      var(--reader-block-action-height) / 2
+  );
+}
+.reader-block-with-guide:has(> .reader-block-tools > .xt-source-toggle) {
+  --reader-block-source-width: 42px;
+}
+.reader-block-with-guide > .reader-block > .reader-block-toggle {
+  padding-right: calc(var(--reader-block-guide-width) + var(--reader-block-source-width) + 10px);
+}
+.reader-block-with-guide > .reader-block > .reader-block-toggle.cb-head {
+  align-items: flex-start;
+  min-height: var(--reader-block-action-height);
+}
+.reader-block-with-guide > .reader-block > .reader-block-toggle.cb-head::before {
+  align-self: flex-start;
+  margin-top: calc(var(--reader-block-first-line-center, var(--reader-block-line-center)) - 10px);
+}
+.reader-block-with-guide > .reader-block[open] > .reader-block-toggle.cb-head::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+.reader-block-with-context {
+  --reader-context-tool-width: 48px;
+}
+.reader-block-with-context > .reader-block > .reader-block-toggle {
+  padding-inline-end: calc(var(--reader-context-tool-width) + 14px);
+}
+.reader-block-with-context:has(> .reader-block[open]) > .reader-block-tools {
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border-light);
+}
+.reader-block-shell > .reader-block-tools {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: stretch;
+  height: var(--reader-block-header-height, 39px);
+  margin: 0;
+}
+.reader-block-with-guide > .reader-block-tools {
+  height: var(--reader-block-action-height);
+}
+.reader-block-with-guide > .reader-block-tools > .reader-block-guide > summary::before,
+.reader-block-with-guide > .reader-block-tools > .xt-source-toggle > svg {
+  translate: 0 var(--reader-block-action-ink-offset);
+}
+:where(html[data-reader-touch]) {
+  .reader-block-with-guide {
+    --reader-block-action-height: max(44px, calc(var(--dsl-support-size, 15px) * 1.5 + 15px));
+  }
+}
+/* Reserve an independent controls row in genuinely narrow reading columns,
+ * including desktop sidebars and native browser zoom. The action reservation
+ * must never reduce a Chinese title to one character per line.
+ * Only paint changes are animated; this layout responds synchronously. */
+@container (max-width: 280px) or (max-width: 16em) {
+  .reader-block-with-guide > .reader-block > .reader-block-toggle.cb-head {
+    min-height: calc(var(--reader-block-action-height) * 2);
+    padding: 7px 14px calc(var(--reader-block-action-height) + 7px);
+  }
+  .reader-block-with-guide .reader-block-toggle.cb-head > .cb-head-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: block;
+  }
+  .reader-block-with-guide > .reader-block-tools {
+    --reader-block-action-ink-offset: 0px;
+    top: calc(
+      var(--reader-block-header-height, var(--reader-block-action-height) * 2) -
+        var(--reader-block-action-height)
+    );
+    height: var(--reader-block-action-height);
+    border-top: 1px solid var(--border-light);
+    box-sizing: border-box;
+  }
+}
+.reader-block-tools > .reader-block-guide {
+  position: relative;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+.reader-block-guide > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 39px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  list-style: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font: inherit;
+}
+.reader-block-guide > summary::-webkit-details-marker {
+  display: none;
+}
+.reader-block-shell > .reader-block-tools > .reader-block-guide:is([open], :hover, :focus-within) > summary {
+  color: var(--link);
+  background: var(--bg-secondary);
+}
+.reader-block-guide > summary:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -3px;
+}
+.reader-block-shell:has(> .reader-block-tools > .reader-block-guide[open]) {
+  overflow: visible;
+  z-index: 8;
+}
+.reader-block-tools > .xt-source-toggle {
+  width: 42px;
+  height: 100%;
+  border-inline-start-color: var(--border-light);
+}
+.reader-block-shell > .reader-block-tools > .xt-source-toggle:is(:hover, :focus-visible) {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--link) 7%, transparent);
+}
+.reader-block-shell > .reader-block-tools > .xt-source-toggle[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.context-host .reader-block-tools > .ctx-entry.ctx-collapse {
+  height: 100%;
+  width: var(--reader-context-tool-width);
+  padding-inline: 6px;
+  color: var(--accent);
+}
+.reader-block-tools > .reader-block-guide > summary {
+  /* The generic DSL action is inline-flex. In a details line box that
+     baseline shifts the entire control below the independently sized header. */
+  display: flex;
+  min-width: 44px;
+  height: 100%;
+}
+.reader-block-tools > .reader-block-guide > summary > :is(span, i) {
+  display: none;
+}
+.reader-block-tools > .reader-block-guide > summary::before {
+  content: "";
+}
+.reader-block-guide > .cb-guide-panel {
+  position: absolute;
+  inset: 100% 0 auto auto;
+  margin: 0;
+  max-height: 65dvh;
+}
+.reader-block-guide .hp-title {
+  justify-content: space-between;
+}
+.reader-block-guide .hp-title > span {
+  flex: 1;
+}
+.reader-block-guide .lg-row:has(.xt-rpc) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reader-block-guide .cb-guide-panel:popover-open {
+    animation: reader-guide-show var(--reader-motion, 180ms) ease-out;
+  }
+  @keyframes reader-guide-show {
+    from {
+      opacity: 0;
+      translate: 0 -3px;
+    }
+  }
+}
+.cb-guide-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+}
+.cb-guide-close svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.cb-guide-close:is(:hover, :focus-visible) {
+  color: var(--accent);
+  background: var(--accent-soft);
+  outline: 1px solid var(--border);
+  outline-offset: -1px;
+}
+.reader-block-shell > .reader-block > .ctx-source {
+  flex-wrap: wrap;
+}
+.reader-block-shell .reader-block > pre,
+.reader-block-shell .reader-block > .airi-code-frame > pre {
+  margin: 0;
+  border: 0;
+}
+html[data-appearance="instrument"] .reader-block > pre[data-code-surface],
+html[data-appearance="instrument"] .reader-block > .airi-code-frame > pre[data-code-surface] {
+  margin: 0;
+  border: 0;
+}
+html[data-appearance="instrument"] .reader-block > pre[data-code-surface]::before,
+html[data-appearance="instrument"] .reader-block > .airi-code-frame > pre[data-code-surface]::before {
+  content: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reader-block-toggle,
+  .reader-block-toggle::before {
+    transition: none !important;
+  }
+}

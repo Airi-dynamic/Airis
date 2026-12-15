@@ -1,0 +1,10 @@
+version: 1
+description: 随附 Git bundle 固定的两个真实版本，通过原生 review 作者准入。
+pipeline: review
+# The review pipeline requires its own frozen Git/manifest admission and does
+# not run the ordinary language-service symbol provider.
+symbols: off
+search:
+  includeInSite: false
+mode: local
+minimap: false

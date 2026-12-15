@@ -1,0 +1,75 @@
+/* 阅读端样式按此清单依次加载。特异度相同的规则按清单顺序参与层叠。
+ * Astro 通过 Vite 读取这些文件，单文件阅读页通过 loadReaderStyles() 拼接内容，
+ * 编译器通过 captureReaderStyles() 将同一批文件计入渲染指纹。
+ * 各文件直接列在本清单中，路径可包含子目录。两个编译端消费者都只展开这一层 @import。 */
+
+@import "./reader-fonts.css";
+@import "./controls.css";
+@import "./scrollbars.css";
+@import "./terminal/terminal.css";
+@import "./app/app-tokens.css";
+@import "./reader/reader-theme.css";
+@import "./app/app-topbar.css";
+@import "./app/app-display.css";
+@import "./app/app-cv.css";
+@import "./app/app-bookmark.css";
+@import "./app/app-frame.css";
+@import "./app/app-prose.css";
+@import "./app/app-source.css";
+@import "./blocks/blocks-scaffold.css";
+@import "./blocks/dsl-glyphs.css";
+@import "./blocks/blocks-tree.css";
+@import "./blocks/blocks-swimlane.css";
+@import "./blocks/blocks-ownership-badges.css";
+@import "./blocks/blocks-tree-rpc.css";
+@import "./blocks/blocks-swimlane-state.css";
+@import "./blocks/blocks-timeline.css";
+@import "./blocks/blocks-ownership-links.css";
+@import "./blocks/blocks-tail-prose.css";
+@import "./blocks/blocks-bytelayout.css";
+@import "./blocks/blocks-matrix.css";
+@import "./blocks/blocks-tree-unwind.css";
+@import "./blocks/blocks-ownership-canvas.css";
+@import "./blocks/blocks-chain.css";
+@import "./blocks/blocks-analytic.css";
+@import "./blocks/blocks-gantt.css";
+@import "./blocks/blocks-gauge.css";
+@import "./blocks/blocks-gmatrix.css";
+@import "./interaction/reticle.css";
+@import "./reticle/word-highlights.css";
+@import "./reticle/bracket-scan.css";
+@import "./reticle/image-inspection.css";
+@import "./app/app-searchbar.css";
+@import "./blocks/diagram.css";
+@import "./blocks/blocks-typography.css";
+@import "./interaction/cv-annotation.css";
+@import "./interaction/instrument.css";
+@import "./interaction/instrument-code.css";
+@import "./interaction/instrument-cv.css";
+@import "./reader/reader-space.css";
+@import "./reader/reader-blocks.css";
+@import "./reader/reader-media.css";
+@import "./reader/reader-beacons.css";
+@import "./reader/reader-sections.css";
+@import "./reader/reader-details.css";
+@import "./reader/reader-context.css";
+@import "./blocks/dsl-inspection.css";
+@import "./interaction/review-diff.css";
+@import "./reader/reader-arrows.css";
+@import "./blocks/blocks-text.css";
+@import "./blocks/blocks-ownership-reading.css";
+@import "./interaction/search-filters.css";
+@import "./reader/reader-search.css";
+@import "./reader/reader-labels.css";
+@import "./reader/reader-experience.css";
+
+@import "./reader/reader-file-icons.css";
+@import "./reader/reader-navigation.css";
+@import "./reader/reader-states.css";
+@import "./reader/reader-notices.css";
+@import "./reader/reader-typography.css";
+@import "./reader/reader-sash.css";
+
+@import "./blocks/inline-app.css";
+
+@import "./interaction/code-surfaces.css";

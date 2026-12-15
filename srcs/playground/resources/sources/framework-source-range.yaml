@@ -1,0 +1,6 @@
+kind: local
+path: srcs/playground/framework/source-range/source
+include:
+  - "src/**/*.ts"
+  - "tsconfig.json"
+exclude: []

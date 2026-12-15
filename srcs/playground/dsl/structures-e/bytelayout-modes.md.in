@@ -1,0 +1,33 @@
+# 【结构范围】符号偏移与低位优先
+
+表达式保持符号形式；位段的声明顺序由布局方向决定。ABI 的逻辑重组也可以引用后面声明的物理片段。
+
+~~~bytelayout 可变长度记录
+mode bytes
+> 固定头先确定，正文长度在输入到达后才知道。
+field 0 header_bytes Prefix => 固定头 // 保留长度表达式
+group ByteLayoutReading_Symbolic
+field header_bytes payload_bytes Body => 正文
+total header_bytes+payload_bytes byte // 表达式合计
+~~~
+
+~~~bytelayout 从低位阅读的状态字
+mode bits
+word 8 lsb-to-msb
+bits 2..0 status => 状态
+reserved 3 保留
+bits 7..4 kind => 类型
+total 8 bit
+~~~
+
+~~~bytelayout 先描述逻辑值再声明存储
+mode packed
+abi 片段声明与组合关系分别保存
+compose value 8 from low high
+unit 0 1 uint8_t
+  part 4 low => value[3:0]
+  part 4 high => value[7:4]
+total 1 byte
+~~~
+
+ByteLayoutReading_ModesEnd，符号布局与另外两种布局使用相同的阅读操作。

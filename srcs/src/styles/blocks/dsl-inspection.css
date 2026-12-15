@@ -1,0 +1,200 @@
+.dsl-inspection-start :is(summary, a) {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--term-cyan);
+}
+
+.dsl-inspection-start a {
+  margin-inline-start: 2ch;
+}
+
+.dsl-inspection-start :is(summary, a):is(:focus-visible, :hover) {
+  color: var(--term-bg);
+  background: var(--term-cyan);
+}
+
+.dsl-inspection-controls {
+  position: fixed;
+  z-index: var(--layer-inspection);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  width: min(700px, calc(100vw - 48px));
+  transform: translateX(-50%);
+  color: var(--text);
+  font: 13px/1.5 var(--reader-sans);
+}
+
+.dsl-inspection-controls > details > summary {
+  width: fit-content;
+  margin: 0 auto;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--bg);
+  box-shadow: 0 4px 20px rgb(0 0 0 / 14%);
+  cursor: pointer;
+  user-select: none;
+}
+
+.dsl-inspection-panel {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  width: 100%;
+  max-height: min(60vh, 520px);
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 18%);
+}
+
+.dsl-inspection-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 6px;
+}
+
+.dsl-inspection-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dsl-inspection-controls :is(button, select, input) {
+  min-height: 36px;
+  padding: 5px 9px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--bg-secondary, var(--bg));
+  font: inherit;
+}
+
+.dsl-inspection-controls :is(button, select, summary):focus-visible,
+.dsl-inspection-controls input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dsl-inspection-controls button:not(:disabled) {
+  cursor: pointer;
+}
+
+.dsl-inspection-controls button:disabled {
+  opacity: 0.55;
+}
+
+.dsl-inspection-controls input {
+  flex: 1 1 200px;
+  min-width: 160px;
+}
+
+.dsl-inspection-controls p,
+.dsl-inspection-controls output {
+  color: var(--text-secondary);
+}
+
+.dsl-inspection-controls output {
+  display: block;
+  min-height: 1.5em;
+  margin-block: 8px;
+}
+
+.dsl-inspection-dialog {
+  width: min(800px, calc(100vw - 72px));
+  max-height: calc(100vh - 100px);
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--bg);
+  overscroll-behavior: contain;
+}
+
+.dsl-inspection-dialog::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+
+.dsl-inspection-dialog h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 18px;
+}
+
+.dsl-inspection-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dsl-inspection-row > span {
+  flex: 1 1 280px;
+  overflow-wrap: anywhere;
+}
+
+.dsl-inspection-preview {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  background: var(--bg-secondary, var(--bg));
+  font: 12px/1.6 var(--reader-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dsl-inspection-dialog > button {
+  margin-top: 16px;
+}
+
+.section-fold-toggle:disabled {
+  cursor: default;
+}
+.section-fold-toggle:disabled i {
+  visibility: hidden;
+}
+.dsl-inspection-block-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 12px;
+  font: 12px/1.5 var(--reader-sans);
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.dsl-inspection-block-controls button {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  background: var(--bg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.dsl-inspection-block-controls button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+:where(html[data-reader-touch]) {
+  .dsl-inspection-block-controls button,
+  .dsl-inspection-controls :is(button, select, input) {
+    min-height: 44px;
+  }
+}

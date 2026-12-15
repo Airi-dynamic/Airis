@@ -1,0 +1,24 @@
+/* Ownership names and types are identifiers; explanatory prose can wrap.
+   Types keep their natural size and move as a whole to the next line. */
+.ownership .xt-tree-primary > .own-content {
+  flex: 0 1 auto;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.ownership .xt-tree-primary > .own-content > .xt-code {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: normal;
+}
+.ownership .xt-tree-primary > .xt-type {
+  flex: 0 1 auto;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.ownership .own-tree-title {
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: normal;
+}

@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "language": "css",
+  "syntaxVersion": "CSS historical subset; PostCSS 8.5.25",
+  "guides": {
+    "selector": {"titleZh": "CSS 选择器与运行时匹配", "bodyZh": "选择器描述哪些 DOM 元素可能接受一组样式；类、`id`、状态伪类和祖先关系都在浏览器当前节点树上求值。同一源码选择器可以匹配零个或多个节点，脚本还能在运行中增删类名，因此静态索引解释匹配规则和源码位置，但不会把选择器冒充某个唯一元素定义。", "sources": [{"title": "W3C Selectors Level 4", "url": "https://www.w3.org/TR/selectors-4/"}]},
+    "declaration": {"titleZh": "CSS 属性声明与层叠", "bodyZh": "声明把属性和值写入规则块；浏览器按来源、重要性、层叠顺序、选择器优先级与继承决定最终计算值。同名属性后出现不保证一定覆盖前者，因为媒体条件、伪类和重要性也参与。索引只记录源码中可证明的声明，不计算未冻结页面在某个视口下的最终样式。", "sources": [{"title": "W3C CSS Cascading and Inheritance", "url": "https://www.w3.org/TR/css-cascade-5/"}]},
+    "keyframes": {"titleZh": "CSS 关键帧动画", "bodyZh": "`@keyframes` 以名称登记动画的若干阶段，具体插值在浏览器渲染时间轴上发生。带厂商前缀的版本是兼容路径，不能简单与标准规则合并；动画属性可能经变量、简写或脚本动态指定，因此本索引只给字面声明建立位置，不猜测所有引用。", "sources": [{"title": "W3C CSS Animations", "url": "https://www.w3.org/TR/css-animations-1/"}]},
+    "charset": {"titleZh": "样式表字符集声明", "bodyZh": "`@charset` 在样式表开头声明字节解码提示。HTTP 头和字节顺序标记也可能影响解码优先级；此处只核对冻结源码确有该指令，并不假装知道发布时的响应头或浏览器最终选择。错误编码会导致选择器和值解析变化，故其语义边界应单独保留。", "sources": [{"title": "W3C CSS Syntax Level 3", "url": "https://www.w3.org/TR/css-syntax-3/"}]},
+    "custom-property": {"titleZh": "CSS 自定义属性", "bodyZh": "以 `--` 开头的声明在元素上建立可继承的自定义属性候选值；`var()` 在计算值时根据当前元素、层叠和回退参数解析。相同名字可在多个规则和元素上各自取不同值，因此静态索引可展示源码声明集合，却不能把 `var()` 一律连接到单一全局定义。", "sources": [{"title": "W3C CSS Custom Properties", "url": "https://www.w3.org/TR/css-variables-1/"}]}
+  }
+}

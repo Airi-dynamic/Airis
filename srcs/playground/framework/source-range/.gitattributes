@@ -1,0 +1,5 @@
+# This source intentionally preserves BOM and CRLF for real coordinate/copy checks.
+source/src/reader.ts -text whitespace=cr-at-eol,-blank-at-eof
+source/src/long-line.ts -text whitespace=cr-at-eol
+source/tsconfig.json text eol=lf
+source/src/window-bom.ts -text whitespace=cr-at-eol

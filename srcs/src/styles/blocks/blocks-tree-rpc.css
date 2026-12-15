@@ -1,0 +1,89 @@
+/* RPC cards occupy their own grid row height. Centering their full box on
+   the call's first line would paint the endpoints over the preceding row. */
+.xt.callchain .xt-row:has(> .xt-tree-structural > .xt-rpc) {
+  --reader-align-role: columns;
+}
+.xt.callchain .xt-row:has(> .xt-tree-structural > .xt-rpc) > :is(.xt-tree-primary, .xt-tree-comment) {
+  --reader-align-role: normal;
+}
+
+/* Each endpoint owns operation + process. The link glyph never stretches. */
+.xt .xt-rpc {
+  --reader-align-role: columns;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+  padding-block: 5px;
+  font-size: var(--dsl-support-size, 12px);
+  line-height: 1.5;
+  vertical-align: middle;
+}
+.xt .xt-rpc-endpoint {
+  --reader-align-role: columns;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  min-width: 0;
+  padding: 7px 11px 7px 8px;
+  border: 1px solid var(--instrument-line-strong);
+  background: var(--instrument-surface-deep);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-heading) 8%, transparent);
+}
+.xt .xt-rpc-emblem {
+  width: 28px;
+  height: 28px;
+  color: var(--text-secondary);
+}
+.xt .xt-rpc-description {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.xt .xt-rpc-operation {
+  color: var(--text-heading);
+}
+.xt .xt-rpc-identity {
+  font-size: 0.88em;
+  color: var(--reader-comment, var(--text-secondary));
+}
+.xt .xt-rpc-arrow {
+  flex: 0 0 84px;
+  width: 84px;
+  height: 32px;
+  color: var(--accent);
+}
+.callchain .lg-row:has(.xt-rpc) {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
+}
+.xt .xt-band {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-heading);
+  background: var(--pane-active-bg);
+  border-left: 3px solid var(--accent);
+  border-radius: 2px;
+  padding: 1px 10px;
+  font-family: var(--reader-sans);
+}
+.xt .xt-wave {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-family: var(--reader-sans);
+}
+.xt .xt-wave::before {
+  content: "～～～ ";
+  opacity: 0.6;
+  letter-spacing: 2px;
+}
+.xt .xt-wave::after {
+  content: " ～～～";
+  opacity: 0.6;
+  letter-spacing: 2px;
+}

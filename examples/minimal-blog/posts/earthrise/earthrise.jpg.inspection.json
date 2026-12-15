@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "imageSha256": "24fd2a4f833534ca6741ed96d03b028ac1d8fda2cd129ded4d208535f541d4da",
+  "viewport": [2400, 2400],
+  "crop": [0, 0, 1, 1],
+  "regions": [
+    { "id": "0", "label": "EARTH", "family": "object", "box": [1180, 1103, 1540, 1374] }
+  ],
+  "relations": []
+}

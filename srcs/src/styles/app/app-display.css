@@ -1,0 +1,114 @@
+/* 显示选项：字号与主题等阅读偏好控件。 */
+
+.display-option-btn {
+  min-width: 158px;
+  height: 30px;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+  font:
+    13px/1.2 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  transition:
+    color 0.16s ease,
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+.display-option-btn:hover,
+.display-option-btn:focus-visible {
+  color: var(--text);
+  border-color: var(--border);
+  outline: none;
+}
+.display-option-btn[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.display-option-btn output {
+  min-width: 24px;
+  color: currentColor;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.display-range-setting {
+  min-width: 158px;
+  margin-top: 5px;
+  padding: 7px 8px 8px;
+  box-sizing: border-box;
+  display: block;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--bg-secondary) 68%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font:
+    calc(12px * var(--ui-font-scale, 1))/1.25 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+}
+.display-range-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 7px;
+}
+.display-range-row input {
+  width: 112px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.display-range-row output {
+  min-width: 36px;
+  color: var(--accent);
+  text-align: right;
+  font-weight: 700;
+}
+
+/* CV 识别框：主按钮控制显示，悬浮面板单独控制自动元素锁定。 */
+.tb-cv {
+  position: relative;
+  display: inline-flex;
+}
+.tb-cv-pop {
+  position: absolute;
+  top: 100%;
+  right: -6px;
+  z-index: var(--layer-popover);
+  width: max-content;
+  padding: 7px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s;
+}
+.tb-cv:hover .tb-cv-pop,
+.tb-cv:focus-within .tb-cv-pop {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(4px);
+}
+.tb-cv-pop::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: -6px;
+  height: 6px;
+}

@@ -1,0 +1,8 @@
+/* ══ callchain 回调解套行(行首 ^ ):▲ 逆构造方向剥洋葱 ══ */
+.xt .xt-unwind::before {
+  content: "▲";
+  color: var(--accent);
+  margin-right: 6px;
+  font-size: 11px;
+  vertical-align: 1px;
+}

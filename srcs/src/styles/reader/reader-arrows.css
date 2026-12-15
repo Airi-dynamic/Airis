@@ -1,0 +1,54 @@
+/* Shaft and head share y=0. Separate centered shapes avoid CSS border rounding
+ * (a 1.5px border becomes 1px on DPR=1), which otherwise moves the shaft axis. */
+:is(.swimlane .sw-line:not(svg), .gauge .gg-axis) {
+  --arrow-stroke: 2px;
+  height: 0;
+  border: 0;
+}
+.gauge .gg-axis {
+  --arrow-stroke: 1.5px;
+}
+:is(.swimlane .sw-line:not(svg), .gauge .gg-axis)::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--arrow-stroke);
+  background: currentColor;
+  transform: translateY(-50%);
+}
+:is(.swimlane .sw-line:not(svg), .gauge .gg-axis)::after {
+  top: 0;
+  transform: translateY(-50%);
+}
+.swimlane .sw-async .sw-line:not(svg)::before {
+  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 11px);
+}
+/* The two RPC strokes are symmetric about that very same axis. */
+.swimlane .sw-rpc .sw-line:not(svg) {
+  height: 0;
+  border: 0;
+}
+/* Two crisp strokes that merge into a solid bar before meeting the head.
+ *
+ * Stops are whole pixels. The previous 1.5px/4.5px stops fell on half pixels at
+ * DPR=1, so each stroke rendered as two half-covered rows instead of one solid
+ * row -- a blurry double line, which is most of why this arrow read as "glued
+ * together" rather than drawn.
+ *
+ * The first layer keeps the right 9px solid so the two strokes become one bar
+ * exactly where the arrowhead sits on top. Without it the transparent notch ran
+ * straight into the head's flat back edge and split it into two prongs. Layer
+ * order matters: the solid bar is listed first so it paints over the notch. */
+.swimlane .sw-rpc .sw-line:not(svg)::before {
+  height: 6px;
+  background:
+    linear-gradient(currentColor, currentColor) right / 9px 100% no-repeat,
+    linear-gradient(currentColor 0 2px, transparent 2px 4px, currentColor 4px 6px);
+}
+/* SVG route markers already share the path tangent. Their fill must not inherit
+ * a path stroke: that expands the tip asymmetrically at different line widths. */
+:is(.dg-svg, .ch-svg, .own-link-svg) marker path {
+  stroke: none;
+}

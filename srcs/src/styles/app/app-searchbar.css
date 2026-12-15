@@ -1,0 +1,279 @@
+/* 顶栏搜索框与状态区。 */
+
+.tb-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 30px;
+  padding: 0 6px 0 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.tb-search:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px var(--glow);
+}
+.tb-search .ts-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.tb-search input {
+  width: 168px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-family: inherit;
+}
+.tb-search input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+.tb-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.ts-folded {
+  position: relative;
+  height: 28px;
+  padding: 0 7px 0 11px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font:
+    11px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    Consolas,
+    monospace;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease;
+}
+.ts-folded::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 7px;
+  bottom: 7px;
+  width: 1px;
+  background: var(--border);
+}
+.ts-folded::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 7px;
+  bottom: 1px;
+  height: 1px;
+  background: var(--accent);
+  opacity: 0;
+  transform: scaleX(0.25);
+  transform-origin: center;
+  transition:
+    opacity 0.15s ease,
+    transform 0.2s ease;
+}
+.ts-folded:hover {
+  color: var(--text);
+  background: linear-gradient(90deg, transparent, var(--accent-soft));
+}
+.ts-folded:focus-visible {
+  color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+}
+.ts-folded[aria-pressed="true"] {
+  color: var(--accent);
+  background: linear-gradient(90deg, transparent, var(--accent-soft));
+}
+.ts-folded:is(:hover, :focus-visible, [aria-pressed="true"])::after {
+  opacity: 0.85;
+  transform: scaleX(1);
+}
+.ts-folded-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ts-folded-state {
+  width: 5px;
+  height: 5px;
+  flex: none;
+  box-sizing: border-box;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.55;
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.ts-folded[aria-pressed="true"] .ts-folded-state {
+  opacity: 1;
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--glow);
+}
+.ts-count {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ts-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+.ts-btn svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ts-btn:hover {
+  color: var(--accent);
+  border-color: var(--border);
+}
+.ts-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.ts-return {
+  visibility: hidden;
+}
+.ts-return.show {
+  visibility: visible;
+  color: var(--accent);
+}
+.tb-search-mobile {
+  display: none;
+}
+
+/* ---- 字号缩放（Cmd+滚轮）：正文基于 --font-scale，代码块与 DSL 块
+   各乘独立的 --code-font-scale / --dsl-font-scale 倍率 ---- */
+.content {
+  font-size: calc(16px * var(--font-scale, 1));
+}
+.content div.highlight pre,
+.content pre:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  font-size: calc(15px * var(--font-scale, 1) * var(--code-font-scale, 1));
+}
+.content table:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  font-size: calc(15px * var(--font-scale, 1));
+}
+
+/* ---- 窄屏：侧栏变为覆盖式抽屉，正文始终保有完整视口宽度 ---- */
+@media (max-width: 1050px) {
+  /* 先让掉长的「仓库@提交」；版本号短，留着。 */
+  .tb-origin {
+    display: none;
+  }
+  .tb-crumb {
+    display: none;
+  }
+  .tb-search input {
+    width: 120px;
+  }
+}
+@media (max-width: 720px) {
+  .topbar {
+    gap: 8px;
+    padding-inline: 8px;
+  }
+  .tb-help,
+  .tb-divider {
+    display: none;
+  }
+  .tb-actions {
+    margin-left: auto;
+    gap: 3px;
+  }
+  .content-wrap {
+    min-height: calc(100vh - var(--topbar-h));
+    border-inline: none;
+  }
+  .content {
+    width: 92%;
+  }
+  body.tb-hidden .content-wrap {
+    min-height: 100vh;
+  }
+  .mascot-backdrop {
+    left: 12px;
+    right: 12px;
+  }
+  .mascot-backdrop img {
+    width: min(86%, 420px);
+    height: min(76vh, 640px);
+  }
+  /* 深层 Markdown 列表若每级仍固定缩进 28px，七八级后会把普通文字区压到
+     近乎为零，并让长符号把整个页面撑宽。这里只收紧定制图块之外的递归
+     缩进与 token 换行；pre 和增强图仍由自己的横向滚动容器承接宽内容。 */
+  .content :is(p, li, blockquote, strong):not(.custom-block *) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .content :is(ul, ol):not(:where(.monaco-editor *, .airi-monaco-overlays *)):not(.custom-block *) {
+    max-width: 100%;
+    padding-left: 20px;
+  }
+  .content
+    :is(ul, ol):not(:where(.monaco-editor *, .airi-monaco-overlays *)):not(.custom-block *)
+    :is(ul, ol):not(.custom-block *) {
+    padding-left: 16px;
+  }
+}
+@media (max-width: 430px) {
+  .tb-wordmark {
+    display: none;
+  }
+  .tb-btn {
+    width: 28px;
+  }
+  .content {
+    width: 90%;
+  }
+}
+
+/* ---- 连线 DSL：StateChart / Topology 的 ELK 画布 ---- */

@@ -1,0 +1,566 @@
+# 【结构范围】文件树共享父组与连续声明
+
+同一文件树按真实父组共享类型列与注释列。检查长标签、离屏宽度约束、不同父组、源码开关、Unicode、折叠及范围复制。
+
+~~~filetree 真实父组与离屏布局事实
+dir reader/ : FiletreeLayout_Root，同一棵树的连续成员
+  @source: reader/
+  file unicode_é_👩🏽‍💻.cpp : FiletreeGroup_0001，文件仍有自己的说明组
+    symbol ReadTree_0001() -> ReadTreeResult_0001 : FiletreeLayout_0001_1，此声明的类型与说明按同一父组对齐
+      @source: reader/component_0001.cpp:L1-L5
+    symbol ReleaseTree_0001() -> ReleaseTreeResult_0001 : FiletreeLayout_0001_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0001() -> PeekTreeResult_0001 : FiletreeLayout_0001_3，此声明的类型与说明按同一父组对齐
+  file component_0002.cpp : FiletreeGroup_0002，文件仍有自己的说明组
+    symbol ReadTree_0002() -> ReadTreeResult_0002 : FiletreeLayout_0002_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0002() -> ReleaseTreeResult_0002 : FiletreeLayout_0002_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0002() -> PeekTreeResult_0002 : FiletreeLayout_0002_3，此声明的类型与说明按同一父组对齐
+  file component_0003.cpp : FiletreeGroup_0003，文件仍有自己的说明组
+    symbol ReadTree_0003() -> ReadTreeResult_0003 : FiletreeLayout_0003_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0003() -> ReleaseTreeResult_0003 : FiletreeLayout_0003_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0003() -> PeekTreeResult_0003 : FiletreeLayout_0003_3，此声明的类型与说明按同一父组对齐
+  file component_0004.cpp : FiletreeGroup_0004，文件仍有自己的说明组
+    symbol ReadTree_0004() -> ReadTreeResult_0004 : FiletreeLayout_0004_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0004() -> ReleaseTreeResult_0004 : FiletreeLayout_0004_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0004() -> PeekTreeResult_0004 : FiletreeLayout_0004_3，此声明的类型与说明按同一父组对齐
+  file component_0005.cpp : FiletreeGroup_0005，文件仍有自己的说明组
+    symbol ReadTree_0005() -> ReadTreeResult_0005 : FiletreeLayout_0005_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0005() -> ReleaseTreeResult_0005 : FiletreeLayout_0005_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0005() -> PeekTreeResult_0005 : FiletreeLayout_0005_3，此声明的类型与说明按同一父组对齐
+  file component_0006.cpp : FiletreeGroup_0006，文件仍有自己的说明组
+    symbol ReadTree_0006() -> ReadTreeResult_0006 : FiletreeLayout_0006_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0006() -> ReleaseTreeResult_0006 : FiletreeLayout_0006_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0006() -> PeekTreeResult_0006 : FiletreeLayout_0006_3，此声明的类型与说明按同一父组对齐
+  file component_0007.cpp : FiletreeGroup_0007，文件仍有自己的说明组
+    symbol ReadTree_0007() -> ReadTreeResult_0007 : FiletreeLayout_0007_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0007() -> ReleaseTreeResult_0007 : FiletreeLayout_0007_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0007() -> PeekTreeResult_0007 : FiletreeLayout_0007_3，此声明的类型与说明按同一父组对齐
+  file component_0008.cpp : FiletreeGroup_0008，文件仍有自己的说明组
+    symbol ReadTree_0008() -> ReadTreeResult_0008 : FiletreeLayout_0008_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0008() -> ReleaseTreeResult_0008 : FiletreeLayout_0008_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0008() -> PeekTreeResult_0008 : FiletreeLayout_0008_3，此声明的类型与说明按同一父组对齐
+  file component_0009.cpp : FiletreeGroup_0009，文件仍有自己的说明组
+    symbol ReadTree_0009() -> ReadTreeResult_0009 : FiletreeLayout_0009_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0009() -> ReleaseTreeResult_0009 : FiletreeLayout_0009_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0009() -> PeekTreeResult_0009 : FiletreeLayout_0009_3，此声明的类型与说明按同一父组对齐
+  file component_0010.cpp : FiletreeGroup_0010，文件仍有自己的说明组
+    symbol ReadTree_0010() -> ReadTreeResult_0010 : FiletreeLayout_0010_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0010() -> ReleaseTreeResult_0010 : FiletreeLayout_0010_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0010() -> PeekTreeResult_0010 : FiletreeLayout_0010_3，此声明的类型与说明按同一父组对齐
+  file component_0011.cpp : FiletreeGroup_0011，文件仍有自己的说明组
+    symbol ReadTree_0011() -> ReadTreeResult_0011 : FiletreeLayout_0011_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0011() -> ReleaseTreeResult_0011 : FiletreeLayout_0011_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0011() -> PeekTreeResult_0011 : FiletreeLayout_0011_3，此声明的类型与说明按同一父组对齐
+  file component_0012.cpp : FiletreeGroup_0012，文件仍有自己的说明组
+    symbol ReadTree_0012() -> ReadTreeResult_0012 : FiletreeLayout_0012_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0012() -> ReleaseTreeResult_0012 : FiletreeLayout_0012_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0012() -> PeekTreeResult_0012 : FiletreeLayout_0012_3，此声明的类型与说明按同一父组对齐
+  file component_0013.cpp : FiletreeGroup_0013，文件仍有自己的说明组
+    symbol ReadTree_0013() -> ReadTreeResult_0013 : FiletreeLayout_0013_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0013() -> ReleaseTreeResult_0013 : FiletreeLayout_0013_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0013() -> PeekTreeResult_0013 : FiletreeLayout_0013_3，此声明的类型与说明按同一父组对齐
+  file component_0014.cpp : FiletreeGroup_0014，文件仍有自己的说明组
+    symbol ReadTree_0014() -> ReadTreeResult_0014 : FiletreeLayout_0014_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0014() -> ReleaseTreeResult_0014 : FiletreeLayout_0014_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0014() -> PeekTreeResult_0014 : FiletreeLayout_0014_3，此声明的类型与说明按同一父组对齐
+  file component_0015.cpp : FiletreeGroup_0015，文件仍有自己的说明组
+    symbol ReadTree_0015() -> ReadTreeResult_0015 : FiletreeLayout_0015_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0015() -> ReleaseTreeResult_0015 : FiletreeLayout_0015_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0015() -> PeekTreeResult_0015 : FiletreeLayout_0015_3，此声明的类型与说明按同一父组对齐
+  file component_0016.cpp : FiletreeGroup_0016，文件仍有自己的说明组
+    symbol ReadTree_0016() -> ReadTreeResult_0016 : FiletreeLayout_0016_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0016() -> ReleaseTreeResult_0016 : FiletreeLayout_0016_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0016() -> PeekTreeResult_0016 : FiletreeLayout_0016_3，此声明的类型与说明按同一父组对齐
+    region Nested_0016 : FiletreeNested_0016，嵌套的声明拥有另一组对齐起点
+      symbol NestedRead_0016_1() -> NestedResult_1 : FiletreeNestedLeaf_0016_1，保留嵌套组与缩进
+      symbol NestedRead_0016_2() -> NestedResult_2 : FiletreeNestedLeaf_0016_2，保留嵌套组与缩进
+      symbol NestedRead_0016_3() -> NestedResult_3 : FiletreeNestedLeaf_0016_3，保留嵌套组与缩进
+      symbol NestedRead_0016_4() -> NestedResult_4 : FiletreeNestedLeaf_0016_4，保留嵌套组与缩进
+  file component_0017.cpp : FiletreeGroup_0017，文件仍有自己的说明组
+    symbol ReadTree_0017() -> ReadTreeResult_0017 : FiletreeLayout_0017_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0017() -> ReleaseTreeResult_0017 : FiletreeLayout_0017_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0017() -> PeekTreeResult_0017 : FiletreeLayout_0017_3，此声明的类型与说明按同一父组对齐
+  file component_0018.cpp : FiletreeGroup_0018，文件仍有自己的说明组
+    symbol ReadTree_0018() -> ReadTreeResult_0018 : FiletreeLayout_0018_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0018() -> ReleaseTreeResult_0018 : FiletreeLayout_0018_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0018() -> PeekTreeResult_0018 : FiletreeLayout_0018_3，此声明的类型与说明按同一父组对齐
+  file component_0019.cpp : FiletreeGroup_0019，文件仍有自己的说明组
+    symbol ReadTree_0019() -> ReadTreeResult_0019 : FiletreeLayout_0019_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0019() -> ReleaseTreeResult_0019 : FiletreeLayout_0019_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0019() -> PeekTreeResult_0019 : FiletreeLayout_0019_3，此声明的类型与说明按同一父组对齐
+  file component_0020.cpp : FiletreeGroup_0020，文件仍有自己的说明组
+    symbol ReadTree_0020() -> ReadTreeResult_0020 : FiletreeLayout_0020_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0020() -> ReleaseTreeResult_0020 : FiletreeLayout_0020_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0020() -> PeekTreeResult_0020 : FiletreeLayout_0020_3，此声明的类型与说明按同一父组对齐
+  file component_0021.cpp : FiletreeGroup_0021，文件仍有自己的说明组
+    symbol ReadTree_0021() -> ReadTreeResult_0021 : FiletreeLayout_0021_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0021() -> ReleaseTreeResult_0021 : FiletreeLayout_0021_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0021() -> PeekTreeResult_0021 : FiletreeLayout_0021_3，此声明的类型与说明按同一父组对齐
+  file component_0022.cpp : FiletreeGroup_0022，文件仍有自己的说明组
+    symbol ReadTree_0022() -> ReadTreeResult_0022 : FiletreeLayout_0022_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0022() -> ReleaseTreeResult_0022 : FiletreeLayout_0022_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0022() -> PeekTreeResult_0022 : FiletreeLayout_0022_3，此声明的类型与说明按同一父组对齐
+  file component_0023.cpp : FiletreeGroup_0023，文件仍有自己的说明组
+    symbol ReadTree_0023() -> ReadTreeResult_0023 : FiletreeLayout_0023_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0023() -> ReleaseTreeResult_0023 : FiletreeLayout_0023_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0023() -> PeekTreeResult_0023 : FiletreeLayout_0023_3，此声明的类型与说明按同一父组对齐
+  file component_0024.cpp : FiletreeGroup_0024，文件仍有自己的说明组
+    symbol ReadTree_0024() -> ReadTreeResult_0024 : FiletreeLayout_0024_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0024() -> ReleaseTreeResult_0024 : FiletreeLayout_0024_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0024() -> PeekTreeResult_0024 : FiletreeLayout_0024_3，此声明的类型与说明按同一父组对齐
+  file component_0025.cpp : FiletreeGroup_0025，文件仍有自己的说明组
+    symbol ReadTree_0025() -> ReadTreeResult_0025 : FiletreeLayout_0025_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0025() -> ReleaseTreeResult_0025 : FiletreeLayout_0025_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0025() -> PeekTreeResult_0025 : FiletreeLayout_0025_3，此声明的类型与说明按同一父组对齐
+  file component_0026.cpp : FiletreeGroup_0026，文件仍有自己的说明组
+    symbol ReadTree_0026() -> ReadTreeResult_0026 : FiletreeLayout_0026_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0026() -> ReleaseTreeResult_0026 : FiletreeLayout_0026_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0026() -> PeekTreeResult_0026 : FiletreeLayout_0026_3，此声明的类型与说明按同一父组对齐
+  file component_0027.cpp : FiletreeGroup_0027，文件仍有自己的说明组
+    symbol ReadTree_0027() -> ReadTreeResult_0027 : FiletreeLayout_0027_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0027() -> ReleaseTreeResult_0027 : FiletreeLayout_0027_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0027() -> PeekTreeResult_0027 : FiletreeLayout_0027_3，此声明的类型与说明按同一父组对齐
+  file component_0028.cpp : FiletreeGroup_0028，文件仍有自己的说明组
+    symbol ReadTree_0028() -> ReadTreeResult_0028 : FiletreeLayout_0028_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0028() -> ReleaseTreeResult_0028 : FiletreeLayout_0028_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0028() -> PeekTreeResult_0028 : FiletreeLayout_0028_3，此声明的类型与说明按同一父组对齐
+  file component_0029.cpp : FiletreeGroup_0029，文件仍有自己的说明组
+    symbol ReadTree_0029() -> ReadTreeResult_0029 : FiletreeLayout_0029_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0029() -> ReleaseTreeResult_0029 : FiletreeLayout_0029_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0029() -> PeekTreeResult_0029 : FiletreeLayout_0029_3，此声明的类型与说明按同一父组对齐
+  file component_0030.cpp : FiletreeGroup_0030，文件仍有自己的说明组
+    symbol ReadTree_0030() -> ReadTreeResult_0030 : FiletreeLayout_0030_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0030() -> ReleaseTreeResult_0030 : FiletreeLayout_0030_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0030() -> PeekTreeResult_0030 : FiletreeLayout_0030_3，此声明的类型与说明按同一父组对齐
+  file component_0031.cpp : FiletreeGroup_0031，文件仍有自己的说明组
+    symbol ReadTree_0031() -> ReadTreeResult_0031 : FiletreeLayout_0031_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0031() -> ReleaseTreeResult_0031 : FiletreeLayout_0031_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0031() -> PeekTreeResult_0031 : FiletreeLayout_0031_3，此声明的类型与说明按同一父组对齐
+  file component_0032.cpp : FiletreeGroup_0032，文件仍有自己的说明组
+    symbol ReadTree_0032() -> ReadTreeResult_0032 : FiletreeLayout_0032_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0032() -> ReleaseTreeResult_0032 : FiletreeLayout_0032_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0032() -> PeekTreeResult_0032 : FiletreeLayout_0032_3，此声明的类型与说明按同一父组对齐
+    region Nested_0032 : FiletreeNested_0032，嵌套的声明拥有另一组对齐起点
+      symbol NestedRead_0032_1() -> NestedResult_1 : FiletreeNestedLeaf_0032_1，保留嵌套组与缩进
+      symbol NestedRead_0032_2() -> NestedResult_2 : FiletreeNestedLeaf_0032_2，保留嵌套组与缩进
+      symbol NestedRead_0032_3() -> NestedResult_3 : FiletreeNestedLeaf_0032_3，保留嵌套组与缩进
+      symbol NestedRead_0032_4() -> NestedResult_4 : FiletreeNestedLeaf_0032_4，保留嵌套组与缩进
+  file component_0033.cpp : FiletreeGroup_0033，文件仍有自己的说明组
+    symbol ReadTree_0033() -> ReadTreeResult_0033 : FiletreeLayout_0033_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0033() -> ReleaseTreeResult_0033 : FiletreeLayout_0033_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0033() -> PeekTreeResult_0033 : FiletreeLayout_0033_3，此声明的类型与说明按同一父组对齐
+  file component_0034.cpp : FiletreeGroup_0034，文件仍有自己的说明组
+    symbol ReadTree_0034() -> ReadTreeResult_0034 : FiletreeLayout_0034_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0034() -> ReleaseTreeResult_0034 : FiletreeLayout_0034_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0034() -> PeekTreeResult_0034 : FiletreeLayout_0034_3，此声明的类型与说明按同一父组对齐
+  file component_0035.cpp : FiletreeGroup_0035，文件仍有自己的说明组
+    symbol ReadTree_0035() -> ReadTreeResult_0035 : FiletreeLayout_0035_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0035() -> ReleaseTreeResult_0035 : FiletreeLayout_0035_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0035() -> PeekTreeResult_0035 : FiletreeLayout_0035_3，此声明的类型与说明按同一父组对齐
+  file component_0036.cpp : FiletreeGroup_0036，文件仍有自己的说明组
+    symbol ReadTree_0036() -> ReadTreeResult_0036 : FiletreeLayout_0036_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0036() -> ReleaseTreeResult_0036 : FiletreeLayout_0036_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0036() -> PeekTreeResult_0036 : FiletreeLayout_0036_3，此声明的类型与说明按同一父组对齐
+  file component_0037.cpp : FiletreeGroup_0037，文件仍有自己的说明组
+    symbol ReadTree_0037() -> ReadTreeResult_0037 : FiletreeLayout_0037_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0037() -> ReleaseTreeResult_0037 : FiletreeLayout_0037_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0037() -> PeekTreeResult_0037 : FiletreeLayout_0037_3，此声明的类型与说明按同一父组对齐
+  file component_0038.cpp : FiletreeGroup_0038，文件仍有自己的说明组
+    symbol ReadTree_0038() -> ReadTreeResult_0038 : FiletreeLayout_0038_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0038() -> ReleaseTreeResult_0038 : FiletreeLayout_0038_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0038() -> PeekTreeResult_0038 : FiletreeLayout_0038_3，此声明的类型与说明按同一父组对齐
+  file component_0039.cpp : FiletreeGroup_0039，文件仍有自己的说明组
+    symbol ReadTree_0039() -> ReadTreeResult_0039 : FiletreeLayout_0039_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0039() -> ReleaseTreeResult_0039 : FiletreeLayout_0039_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0039() -> PeekTreeResult_0039 : FiletreeLayout_0039_3，此声明的类型与说明按同一父组对齐
+  file component_0040.cpp : FiletreeGroup_0040，文件仍有自己的说明组
+    symbol ReadTree_0040() -> ReadTreeResult_0040 : FiletreeLayout_0040_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0040() -> ReleaseTreeResult_0040 : FiletreeLayout_0040_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0040() -> PeekTreeResult_0040 : FiletreeLayout_0040_3，此声明的类型与说明按同一父组对齐
+  file component_0041.cpp : FiletreeGroup_0041，文件仍有自己的说明组
+    symbol ReadTree_0041() -> ReadTreeResult_0041 : FiletreeLayout_0041_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0041() -> ReleaseTreeResult_0041 : FiletreeLayout_0041_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0041() -> PeekTreeResult_0041 : FiletreeLayout_0041_3，此声明的类型与说明按同一父组对齐
+  file component_0042.cpp : FiletreeGroup_0042，文件仍有自己的说明组
+    symbol ReadTree_0042() -> ReadTreeResult_0042 : FiletreeLayout_0042_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0042() -> ReleaseTreeResult_0042 : FiletreeLayout_0042_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0042() -> PeekTreeResult_0042 : FiletreeLayout_0042_3，此声明的类型与说明按同一父组对齐
+  file component_0043.cpp : FiletreeGroup_0043，文件仍有自己的说明组
+    symbol ReadTree_0043() -> ReadTreeResult_0043 : FiletreeLayout_0043_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0043() -> ReleaseTreeResult_0043 : FiletreeLayout_0043_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0043() -> PeekTreeResult_0043 : FiletreeLayout_0043_3，此声明的类型与说明按同一父组对齐
+  file component_0044.cpp : FiletreeGroup_0044，文件仍有自己的说明组
+    symbol ReadTree_0044() -> ReadTreeResult_0044 : FiletreeLayout_0044_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0044() -> ReleaseTreeResult_0044 : FiletreeLayout_0044_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0044() -> PeekTreeResult_0044 : FiletreeLayout_0044_3，此声明的类型与说明按同一父组对齐
+  file component_0045.cpp : FiletreeGroup_0045，文件仍有自己的说明组
+    symbol ReadTree_0045() -> ReadTreeResult_0045 : FiletreeLayout_0045_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0045() -> ReleaseTreeResult_0045 : FiletreeLayout_0045_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0045() -> PeekTreeResult_0045 : FiletreeLayout_0045_3，此声明的类型与说明按同一父组对齐
+  file component_0046.cpp : FiletreeGroup_0046，文件仍有自己的说明组
+    symbol ReadTree_0046() -> ReadTreeResult_0046 : FiletreeLayout_0046_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0046() -> ReleaseTreeResult_0046 : FiletreeLayout_0046_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0046() -> PeekTreeResult_0046 : FiletreeLayout_0046_3，此声明的类型与说明按同一父组对齐
+  file component_0047.cpp : FiletreeGroup_0047，文件仍有自己的说明组
+    symbol ReadTree_0047() -> ReadTreeResult_0047 : FiletreeLayout_0047_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0047() -> ReleaseTreeResult_0047 : FiletreeLayout_0047_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0047() -> PeekTreeResult_0047 : FiletreeLayout_0047_3，此声明的类型与说明按同一父组对齐
+  file component_0048.cpp : FiletreeGroup_0048，文件仍有自己的说明组
+    symbol ReadTree_0048() -> ReadTreeResult_0048 : FiletreeLayout_0048_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0048() -> ReleaseTreeResult_0048 : FiletreeLayout_0048_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0048() -> PeekTreeResult_0048 : FiletreeLayout_0048_3，此声明的类型与说明按同一父组对齐
+    region Nested_0048 : FiletreeNested_0048，嵌套的声明拥有另一组对齐起点
+      symbol NestedRead_0048_1() -> NestedResult_1 : FiletreeNestedLeaf_0048_1，保留嵌套组与缩进
+      symbol NestedRead_0048_2() -> NestedResult_2 : FiletreeNestedLeaf_0048_2，保留嵌套组与缩进
+      symbol NestedRead_0048_3() -> NestedResult_3 : FiletreeNestedLeaf_0048_3，保留嵌套组与缩进
+      symbol NestedRead_0048_4() -> NestedResult_4 : FiletreeNestedLeaf_0048_4，保留嵌套组与缩进
+  file component_0049.cpp : FiletreeGroup_0049，文件仍有自己的说明组
+    symbol ReadTree_0049() -> ReadTreeResult_0049 : FiletreeLayout_0049_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0049() -> ReleaseTreeResult_0049 : FiletreeLayout_0049_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0049() -> PeekTreeResult_0049 : FiletreeLayout_0049_3，此声明的类型与说明按同一父组对齐
+  file component_0050.cpp : FiletreeGroup_0050，文件仍有自己的说明组
+    symbol ReadTree_0050() -> ReadTreeResult_0050 : FiletreeLayout_0050_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0050() -> ReleaseTreeResult_0050 : FiletreeLayout_0050_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0050() -> PeekTreeResult_0050 : FiletreeLayout_0050_3，此声明的类型与说明按同一父组对齐
+  file component_0051.cpp : FiletreeGroup_0051，文件仍有自己的说明组
+    symbol ReadTree_0051() -> ReadTreeResult_0051 : FiletreeLayout_0051_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0051() -> ReleaseTreeResult_0051 : FiletreeLayout_0051_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0051() -> PeekTreeResult_0051 : FiletreeLayout_0051_3，此声明的类型与说明按同一父组对齐
+  file component_0052.cpp : FiletreeGroup_0052，文件仍有自己的说明组
+    symbol ReadTree_0052() -> ReadTreeResult_0052 : FiletreeLayout_0052_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0052() -> ReleaseTreeResult_0052 : FiletreeLayout_0052_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0052() -> PeekTreeResult_0052 : FiletreeLayout_0052_3，此声明的类型与说明按同一父组对齐
+  file component_0053.cpp : FiletreeGroup_0053，文件仍有自己的说明组
+    symbol ReadTree_0053() -> ReadTreeResult_0053 : FiletreeLayout_0053_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0053() -> ReleaseTreeResult_0053 : FiletreeLayout_0053_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0053() -> PeekTreeResult_0053 : FiletreeLayout_0053_3，此声明的类型与说明按同一父组对齐
+  file component_0054.cpp : FiletreeGroup_0054，文件仍有自己的说明组
+    symbol ReadTree_0054() -> ReadTreeResult_0054 : FiletreeLayout_0054_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0054() -> ReleaseTreeResult_0054 : FiletreeLayout_0054_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0054() -> PeekTreeResult_0054 : FiletreeLayout_0054_3，此声明的类型与说明按同一父组对齐
+  file component_0055.cpp : FiletreeGroup_0055，文件仍有自己的说明组
+    symbol ReadTree_0055() -> ReadTreeResult_0055 : FiletreeLayout_0055_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0055() -> ReleaseTreeResult_0055 : FiletreeLayout_0055_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0055() -> PeekTreeResult_0055 : FiletreeLayout_0055_3，此声明的类型与说明按同一父组对齐
+  file component_0056.cpp : FiletreeGroup_0056，文件仍有自己的说明组
+    symbol ReadTree_0056() -> ReadTreeResult_0056 : FiletreeLayout_0056_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0056() -> ReleaseTreeResult_0056 : FiletreeLayout_0056_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0056() -> PeekTreeResult_0056 : FiletreeLayout_0056_3，此声明的类型与说明按同一父组对齐
+  file component_0057.cpp : FiletreeGroup_0057，文件仍有自己的说明组
+    symbol ReadTree_0057() -> ReadTreeResult_0057 : FiletreeLayout_0057_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0057() -> ReleaseTreeResult_0057 : FiletreeLayout_0057_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0057() -> PeekTreeResult_0057 : FiletreeLayout_0057_3，此声明的类型与说明按同一父组对齐
+  file component_0058.cpp : FiletreeGroup_0058，文件仍有自己的说明组
+    symbol ReadTree_0058() -> ReadTreeResult_0058 : FiletreeLayout_0058_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0058() -> ReleaseTreeResult_0058 : FiletreeLayout_0058_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0058() -> PeekTreeResult_0058 : FiletreeLayout_0058_3，此声明的类型与说明按同一父组对齐
+  file component_0059.cpp : FiletreeGroup_0059，文件仍有自己的说明组
+    symbol ReadTree_0059() -> ReadTreeResult_0059 : FiletreeLayout_0059_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0059() -> ReleaseTreeResult_0059 : FiletreeLayout_0059_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0059() -> PeekTreeResult_0059 : FiletreeLayout_0059_3，此声明的类型与说明按同一父组对齐
+  file component_0060.cpp : FiletreeGroup_0060，文件仍有自己的说明组
+    symbol ReadTree_0060() -> ReadTreeResult_0060 : FiletreeLayout_0060_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0060() -> ReleaseTreeResult_0060 : FiletreeLayout_0060_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0060() -> PeekTreeResult_0060 : FiletreeLayout_0060_3，此声明的类型与说明按同一父组对齐
+  file component_0061.cpp : FiletreeGroup_0061，文件仍有自己的说明组
+    symbol ReadTree_0061() -> ReadTreeResult_0061 : FiletreeLayout_0061_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0061() -> ReleaseTreeResult_0061 : FiletreeLayout_0061_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0061() -> PeekTreeResult_0061 : FiletreeLayout_0061_3，此声明的类型与说明按同一父组对齐
+  file component_0062.cpp : FiletreeGroup_0062，文件仍有自己的说明组
+    symbol ReadTree_0062() -> ReadTreeResult_0062 : FiletreeLayout_0062_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0062() -> ReleaseTreeResult_0062 : FiletreeLayout_0062_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0062() -> PeekTreeResult_0062 : FiletreeLayout_0062_3，此声明的类型与说明按同一父组对齐
+  file component_0063.cpp : FiletreeGroup_0063，文件仍有自己的说明组
+    symbol ReadTree_0063() -> ReadTreeResult_0063 : FiletreeLayout_0063_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0063() -> ReleaseTreeResult_0063 : FiletreeLayout_0063_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0063() -> PeekTreeResult_0063 : FiletreeLayout_0063_3，此声明的类型与说明按同一父组对齐
+  file component_0064.cpp : FiletreeGroup_0064，文件仍有自己的说明组
+    symbol ReadTree_0064() -> ReadTreeResult_0064 : FiletreeLayout_0064_1，此声明的类型与说明按同一父组对齐
+      @source: reader/component_0064.cpp:L64-L68
+    symbol ReleaseTree_0064() -> ReleaseTreeResult_0064 : FiletreeLayout_0064_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0064() -> PeekTreeResult_0064 : FiletreeLayout_0064_3，此声明的类型与说明按同一父组对齐
+    region Nested_0064 : FiletreeNested_0064，嵌套的声明拥有另一组对齐起点
+      symbol NestedRead_0064_1() -> NestedResult_1 : FiletreeNestedLeaf_0064_1，保留嵌套组与缩进
+      symbol NestedRead_0064_2() -> NestedResult_2 : FiletreeNestedLeaf_0064_2，保留嵌套组与缩进
+      symbol NestedRead_0064_3() -> NestedResult_3 : FiletreeNestedLeaf_0064_3，保留嵌套组与缩进
+      symbol NestedRead_0064_4() -> NestedResult_4 : FiletreeNestedLeaf_0064_4，保留嵌套组与缩进
+  file component_0065.cpp : FiletreeGroup_0065，文件仍有自己的说明组
+    symbol ReadTree_0065() -> ReadTreeResult_0065 : FiletreeLayout_0065_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0065() -> ReleaseTreeResult_0065 : FiletreeLayout_0065_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0065() -> PeekTreeResult_0065 : FiletreeLayout_0065_3，此声明的类型与说明按同一父组对齐
+  file component_0066.cpp : FiletreeGroup_0066，文件仍有自己的说明组
+    symbol ReadTree_0066() -> ReadTreeResult_0066 : FiletreeLayout_0066_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0066() -> ReleaseTreeResult_0066 : FiletreeLayout_0066_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0066() -> PeekTreeResult_0066 : FiletreeLayout_0066_3，此声明的类型与说明按同一父组对齐
+  file component_0067.cpp : FiletreeGroup_0067，文件仍有自己的说明组
+    symbol ReadTree_0067() -> ReadTreeResult_0067 : FiletreeLayout_0067_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0067() -> ReleaseTreeResult_0067 : FiletreeLayout_0067_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0067() -> PeekTreeResult_0067 : FiletreeLayout_0067_3，此声明的类型与说明按同一父组对齐
+  file component_0068.cpp : FiletreeGroup_0068，文件仍有自己的说明组
+    symbol ReadTree_0068() -> ReadTreeResult_0068 : FiletreeLayout_0068_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0068() -> ReleaseTreeResult_0068 : FiletreeLayout_0068_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0068() -> PeekTreeResult_0068 : FiletreeLayout_0068_3，此声明的类型与说明按同一父组对齐
+  file component_0069.cpp : FiletreeGroup_0069，文件仍有自己的说明组
+    symbol ReadTree_0069() -> ReadTreeResult_0069 : FiletreeLayout_0069_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0069() -> ReleaseTreeResult_0069 : FiletreeLayout_0069_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0069() -> PeekTreeResult_0069 : FiletreeLayout_0069_3，此声明的类型与说明按同一父组对齐
+  file component_0070.cpp : FiletreeGroup_0070，文件仍有自己的说明组
+    symbol ReadTree_0070() -> ReadTreeResult_0070 : FiletreeLayout_0070_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0070() -> ReleaseTreeResult_0070 : FiletreeLayout_0070_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0070() -> PeekTreeResult_0070 : FiletreeLayout_0070_3，此声明的类型与说明按同一父组对齐
+  file component_0071.cpp : FiletreeGroup_0071，文件仍有自己的说明组
+    symbol ReadTree_0071() -> ReadTreeResult_0071 : FiletreeLayout_0071_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0071() -> ReleaseTreeResult_0071 : FiletreeLayout_0071_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0071() -> PeekTreeResult_0071 : FiletreeLayout_0071_3，此声明的类型与说明按同一父组对齐
+  file component_0072.cpp : FiletreeGroup_0072，文件仍有自己的说明组
+    symbol ReadTree_0072() -> ReadTreeResult_0072 : FiletreeLayout_0072_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0072() -> ReleaseTreeResult_0072 : FiletreeLayout_0072_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0072() -> PeekTreeResult_0072 : FiletreeLayout_0072_3，此声明的类型与说明按同一父组对齐
+  file component_0073.cpp : FiletreeGroup_0073，文件仍有自己的说明组
+    symbol ReadTree_0073() -> ReadTreeResult_0073 : FiletreeLayout_0073_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0073() -> ReleaseTreeResult_0073 : FiletreeLayout_0073_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0073() -> PeekTreeResult_0073 : FiletreeLayout_0073_3，此声明的类型与说明按同一父组对齐
+  file component_0074.cpp : FiletreeGroup_0074，文件仍有自己的说明组
+    symbol ReadTree_0074() -> ReadTreeResult_0074 : FiletreeLayout_0074_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0074() -> ReleaseTreeResult_0074 : FiletreeLayout_0074_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0074() -> PeekTreeResult_0074 : FiletreeLayout_0074_3，此声明的类型与说明按同一父组对齐
+  file component_0075.cpp : FiletreeGroup_0075，文件仍有自己的说明组
+    symbol ReadTree_0075() -> ReadTreeResult_0075 : FiletreeLayout_0075_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0075() -> ReleaseTreeResult_0075 : FiletreeLayout_0075_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0075() -> PeekTreeResult_0075 : FiletreeLayout_0075_3，此声明的类型与说明按同一父组对齐
+  file component_0076.cpp : FiletreeGroup_0076，文件仍有自己的说明组
+    symbol ReadTree_0076() -> ReadTreeResult_0076 : FiletreeLayout_0076_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0076() -> ReleaseTreeResult_0076 : FiletreeLayout_0076_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0076() -> PeekTreeResult_0076 : FiletreeLayout_0076_3，此声明的类型与说明按同一父组对齐
+  file component_0077.cpp : FiletreeGroup_0077，文件仍有自己的说明组
+    symbol ReadTree_0077() -> ReadTreeResult_0077 : FiletreeLayout_0077_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0077() -> ReleaseTreeResult_0077 : FiletreeLayout_0077_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0077() -> PeekTreeResult_0077 : FiletreeLayout_0077_3，此声明的类型与说明按同一父组对齐
+  file component_0078.cpp : FiletreeGroup_0078，文件仍有自己的说明组
+    symbol ReadTree_0078() -> ReadTreeResult_0078 : FiletreeLayout_0078_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0078() -> ReleaseTreeResult_0078 : FiletreeLayout_0078_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0078() -> PeekTreeResult_0078 : FiletreeLayout_0078_3，此声明的类型与说明按同一父组对齐
+  file component_0079.cpp : FiletreeGroup_0079，文件仍有自己的说明组
+    symbol ReadTree_0079() -> ReadTreeResult_0079 : FiletreeLayout_0079_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0079() -> ReleaseTreeResult_0079 : FiletreeLayout_0079_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0079() -> PeekTreeResult_0079 : FiletreeLayout_0079_3，此声明的类型与说明按同一父组对齐
+  file component_0080.cpp : FiletreeGroup_0080，文件仍有自己的说明组
+    symbol ReadTree_0080() -> ReadTreeResult_0080 : FiletreeLayout_0080_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0080() -> ReleaseTreeResult_0080 : FiletreeLayout_0080_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0080() -> PeekTreeResult_0080 : FiletreeLayout_0080_3，此声明的类型与说明按同一父组对齐
+    region Nested_0080 : FiletreeNested_0080，嵌套的声明拥有另一组对齐起点
+      symbol NestedRead_0080_1() -> NestedResult_1 : FiletreeNestedLeaf_0080_1，保留嵌套组与缩进
+      symbol NestedRead_0080_2() -> NestedResult_2 : FiletreeNestedLeaf_0080_2，保留嵌套组与缩进
+      symbol NestedRead_0080_3() -> NestedResult_3 : FiletreeNestedLeaf_0080_3，保留嵌套组与缩进
+      symbol NestedRead_0080_4() -> NestedResult_4 : FiletreeNestedLeaf_0080_4，保留嵌套组与缩进
+  file component_0081.cpp : FiletreeGroup_0081，文件仍有自己的说明组
+    symbol ReadTree_0081() -> ReadTreeResult_0081 : FiletreeLayout_0081_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0081() -> ReleaseTreeResult_0081 : FiletreeLayout_0081_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0081() -> PeekTreeResult_0081 : FiletreeLayout_0081_3，此声明的类型与说明按同一父组对齐
+  file component_0082.cpp : FiletreeGroup_0082，文件仍有自己的说明组
+    symbol ReadTree_0082() -> ReadTreeResult_0082 : FiletreeLayout_0082_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0082() -> ReleaseTreeResult_0082 : FiletreeLayout_0082_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0082() -> PeekTreeResult_0082 : FiletreeLayout_0082_3，此声明的类型与说明按同一父组对齐
+  file component_0083.cpp : FiletreeGroup_0083，文件仍有自己的说明组
+    symbol ReadTree_0083() -> ReadTreeResult_0083 : FiletreeLayout_0083_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0083() -> ReleaseTreeResult_0083 : FiletreeLayout_0083_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0083() -> PeekTreeResult_0083 : FiletreeLayout_0083_3，此声明的类型与说明按同一父组对齐
+  file component_0084.cpp : FiletreeGroup_0084，文件仍有自己的说明组
+    symbol ReadTree_0084() -> ReadTreeResult_0084 : FiletreeLayout_0084_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0084() -> ReleaseTreeResult_0084 : FiletreeLayout_0084_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0084() -> PeekTreeResult_0084 : FiletreeLayout_0084_3，此声明的类型与说明按同一父组对齐
+  file component_0085.cpp : FiletreeGroup_0085，文件仍有自己的说明组
+    symbol ReadTree_0085() -> ReadTreeResult_0085 : FiletreeLayout_0085_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0085() -> ReleaseTreeResult_0085 : FiletreeLayout_0085_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0085() -> PeekTreeResult_0085 : FiletreeLayout_0085_3，此声明的类型与说明按同一父组对齐
+  file component_0086.cpp : FiletreeGroup_0086，文件仍有自己的说明组
+    symbol ReadTree_0086() -> ReadTreeResult_0086 : FiletreeLayout_0086_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0086() -> ReleaseTreeResult_0086 : FiletreeLayout_0086_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0086() -> PeekTreeResult_0086 : FiletreeLayout_0086_3，此声明的类型与说明按同一父组对齐
+  file component_0087.cpp : FiletreeGroup_0087，文件仍有自己的说明组
+    symbol ReadTree_0087() -> ReadTreeResult_0087 : FiletreeLayout_0087_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0087() -> ReleaseTreeResult_0087 : FiletreeLayout_0087_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0087() -> PeekTreeResult_0087 : FiletreeLayout_0087_3，此声明的类型与说明按同一父组对齐
+  file component_0088.cpp : FiletreeGroup_0088，文件仍有自己的说明组
+    symbol ReadTree_0088() -> ReadTreeResult_0088 : FiletreeLayout_0088_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0088() -> ReleaseTreeResult_0088 : FiletreeLayout_0088_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0088() -> PeekTreeResult_0088 : FiletreeLayout_0088_3，此声明的类型与说明按同一父组对齐
+  file component_0089.cpp : FiletreeGroup_0089，文件仍有自己的说明组
+    symbol ReadTree_0089() -> ReadTreeResult_0089 : FiletreeLayout_0089_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0089() -> ReleaseTreeResult_0089 : FiletreeLayout_0089_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0089() -> PeekTreeResult_0089 : FiletreeLayout_0089_3，此声明的类型与说明按同一父组对齐
+  file component_0090.cpp : FiletreeGroup_0090，文件仍有自己的说明组
+    symbol ReadTree_0090() -> ReadTreeResult_0090 : FiletreeLayout_0090_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0090() -> ReleaseTreeResult_0090 : FiletreeLayout_0090_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0090() -> PeekTreeResult_0090 : FiletreeLayout_0090_3，此声明的类型与说明按同一父组对齐
+  file component_0091.cpp : FiletreeGroup_0091，文件仍有自己的说明组
+    symbol ReadTree_0091() -> ReadTreeResult_0091 : FiletreeLayout_0091_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0091() -> ReleaseTreeResult_0091 : FiletreeLayout_0091_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0091() -> PeekTreeResult_0091 : FiletreeLayout_0091_3，此声明的类型与说明按同一父组对齐
+  file component_0092.cpp : FiletreeGroup_0092，文件仍有自己的说明组
+    symbol ReadTree_0092() -> ReadTreeResult_0092 : FiletreeLayout_0092_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0092() -> ReleaseTreeResult_0092 : FiletreeLayout_0092_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0092() -> PeekTreeResult_0092 : FiletreeLayout_0092_3，此声明的类型与说明按同一父组对齐
+  file component_0093.cpp : FiletreeGroup_0093，文件仍有自己的说明组
+    symbol ReadTree_0093() -> ReadTreeResult_0093 : FiletreeLayout_0093_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0093() -> ReleaseTreeResult_0093 : FiletreeLayout_0093_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0093() -> PeekTreeResult_0093 : FiletreeLayout_0093_3，此声明的类型与说明按同一父组对齐
+  file component_0094.cpp : FiletreeGroup_0094，文件仍有自己的说明组
+    symbol ReadTree_0094() -> ReadTreeResult_0094 : FiletreeLayout_0094_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0094() -> ReleaseTreeResult_0094 : FiletreeLayout_0094_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0094() -> PeekTreeResult_0094 : FiletreeLayout_0094_3，此声明的类型与说明按同一父组对齐
+  file component_0095.cpp : FiletreeGroup_0095，文件仍有自己的说明组
+    symbol ReadTree_0095() -> ReadTreeResult_0095 : FiletreeLayout_0095_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0095() -> ReleaseTreeResult_0095 : FiletreeLayout_0095_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0095() -> PeekTreeResult_0095 : FiletreeLayout_0095_3，此声明的类型与说明按同一父组对齐
+  file component_0096.cpp : FiletreeGroup_0096，文件仍有自己的说明组
+    symbol ReadTree_0096() -> ReadTreeResult_0096 : FiletreeLayout_0096_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0096() -> ReleaseTreeResult_0096 : FiletreeLayout_0096_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0096() -> PeekTreeResult_0096 : FiletreeLayout_0096_3，此声明的类型与说明按同一父组对齐
+    region Nested_0096 : FiletreeNested_0096，嵌套的声明拥有另一组对齐起点
+      symbol NestedRead_0096_1() -> NestedResult_1 : FiletreeNestedLeaf_0096_1，保留嵌套组与缩进
+      symbol NestedRead_0096_2() -> NestedResult_2 : FiletreeNestedLeaf_0096_2，保留嵌套组与缩进
+      symbol NestedRead_0096_3() -> NestedResult_3 : FiletreeNestedLeaf_0096_3，保留嵌套组与缩进
+      symbol NestedRead_0096_4() -> NestedResult_4 : FiletreeNestedLeaf_0096_4，保留嵌套组与缩进
+  file component_0097.cpp : FiletreeGroup_0097，文件仍有自己的说明组
+    symbol ReadTree_0097() -> ReadTreeResult_0097 : FiletreeLayout_0097_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0097() -> ReleaseTreeResult_0097 : FiletreeLayout_0097_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0097() -> PeekTreeResult_0097 : FiletreeLayout_0097_3，此声明的类型与说明按同一父组对齐
+  file component_0098.cpp : FiletreeGroup_0098，文件仍有自己的说明组
+    symbol ReadTree_0098() -> ReadTreeResult_0098 : FiletreeLayout_0098_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0098() -> ReleaseTreeResult_0098 : FiletreeLayout_0098_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0098() -> PeekTreeResult_0098 : FiletreeLayout_0098_3，此声明的类型与说明按同一父组对齐
+  file component_0099.cpp : FiletreeGroup_0099，文件仍有自己的说明组
+    symbol ReadTree_0099() -> ReadTreeResult_0099 : FiletreeLayout_0099_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0099() -> ReleaseTreeResult_0099 : FiletreeLayout_0099_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0099() -> PeekTreeResult_0099 : FiletreeLayout_0099_3，此声明的类型与说明按同一父组对齐
+  file component_0100.cpp : FiletreeGroup_0100，文件仍有自己的说明组
+    symbol ReadTree_0100() -> ReadTreeResult_0100 : FiletreeLayout_0100_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0100() -> ReleaseTreeResult_0100 : FiletreeLayout_0100_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0100() -> PeekTreeResult_0100 : FiletreeLayout_0100_3，此声明的类型与说明按同一父组对齐
+  file component_0101.cpp : FiletreeGroup_0101，文件仍有自己的说明组
+    symbol ReadTree_0101() -> ReadTreeResult_0101 : FiletreeLayout_0101_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0101() -> ReleaseTreeResult_0101 : FiletreeLayout_0101_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0101() -> PeekTreeResult_0101 : FiletreeLayout_0101_3，此声明的类型与说明按同一父组对齐
+  file component_0102.cpp : FiletreeGroup_0102，文件仍有自己的说明组
+    symbol ReadTree_0102() -> ReadTreeResult_0102 : FiletreeLayout_0102_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0102() -> ReleaseTreeResult_0102 : FiletreeLayout_0102_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0102() -> PeekTreeResult_0102 : FiletreeLayout_0102_3，此声明的类型与说明按同一父组对齐
+  file component_0103.cpp : FiletreeGroup_0103，文件仍有自己的说明组
+    symbol ReadTree_0103() -> ReadTreeResult_0103 : FiletreeLayout_0103_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0103() -> ReleaseTreeResult_0103 : FiletreeLayout_0103_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0103() -> PeekTreeResult_0103 : FiletreeLayout_0103_3，此声明的类型与说明按同一父组对齐
+  file component_0104.cpp : FiletreeGroup_0104，文件仍有自己的说明组
+    symbol ReadTree_0104() -> ReadTreeResult_0104 : FiletreeLayout_0104_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0104() -> ReleaseTreeResult_0104 : FiletreeLayout_0104_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0104() -> PeekTreeResult_0104 : FiletreeLayout_0104_3，此声明的类型与说明按同一父组对齐
+  file component_0105.cpp : FiletreeGroup_0105，文件仍有自己的说明组
+    symbol ReadTree_0105() -> ReadTreeResult_0105 : FiletreeLayout_0105_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0105() -> ReleaseTreeResult_0105 : FiletreeLayout_0105_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0105() -> PeekTreeResult_0105 : FiletreeLayout_0105_3，此声明的类型与说明按同一父组对齐
+  file component_0106.cpp : FiletreeGroup_0106，文件仍有自己的说明组
+    symbol ReadTree_0106() -> ReadTreeResult_0106 : FiletreeLayout_0106_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0106() -> ReleaseTreeResult_0106 : FiletreeLayout_0106_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0106() -> PeekTreeResult_0106 : FiletreeLayout_0106_3，此声明的类型与说明按同一父组对齐
+  file component_0107.cpp : FiletreeGroup_0107，文件仍有自己的说明组
+    symbol ReadTree_0107() -> ReadTreeResult_0107 : FiletreeLayout_0107_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0107() -> ReleaseTreeResult_0107 : FiletreeLayout_0107_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0107() -> PeekTreeResult_0107 : FiletreeLayout_0107_3，此声明的类型与说明按同一父组对齐
+  file component_0108.cpp : FiletreeGroup_0108，文件仍有自己的说明组
+    symbol ReadTree_0108() -> ReadTreeResult_0108 : FiletreeLayout_0108_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0108() -> ReleaseTreeResult_0108 : FiletreeLayout_0108_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0108() -> PeekTreeResult_0108 : FiletreeLayout_0108_3，此声明的类型与说明按同一父组对齐
+  file component_0109.cpp : FiletreeGroup_0109，文件仍有自己的说明组
+    symbol ReadTree_0109() -> ReadTreeResult_0109 : FiletreeLayout_0109_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0109() -> ReleaseTreeResult_0109 : FiletreeLayout_0109_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0109() -> PeekTreeResult_0109 : FiletreeLayout_0109_3，此声明的类型与说明按同一父组对齐
+  file component_0110.cpp : FiletreeGroup_0110，文件仍有自己的说明组
+    symbol ReadTree_0110() -> ReadTreeResult_0110 : FiletreeLayout_0110_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0110() -> ReleaseTreeResult_0110 : FiletreeLayout_0110_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0110() -> PeekTreeResult_0110 : FiletreeLayout_0110_3，此声明的类型与说明按同一父组对齐
+  file component_0111.cpp : FiletreeGroup_0111，文件仍有自己的说明组
+    symbol ReadTree_0111() -> ReadTreeResult_0111 : FiletreeLayout_0111_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0111() -> ReleaseTreeResult_0111 : FiletreeLayout_0111_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0111() -> PeekTreeResult_0111 : FiletreeLayout_0111_3，此声明的类型与说明按同一父组对齐
+  file component_0112.cpp : FiletreeGroup_0112，文件仍有自己的说明组
+    symbol ReadTree_0112() -> ReadTreeResult_0112 : FiletreeLayout_0112_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0112() -> ReleaseTreeResult_0112 : FiletreeLayout_0112_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0112() -> PeekTreeResult_0112 : FiletreeLayout_0112_3，此声明的类型与说明按同一父组对齐
+    region Nested_0112 : FiletreeNested_0112，嵌套的声明拥有另一组对齐起点
+      symbol NestedRead_0112_1() -> NestedResult_1 : FiletreeNestedLeaf_0112_1，保留嵌套组与缩进
+      symbol NestedRead_0112_2() -> NestedResult_2 : FiletreeNestedLeaf_0112_2，保留嵌套组与缩进
+      symbol NestedRead_0112_3() -> NestedResult_3 : FiletreeNestedLeaf_0112_3，保留嵌套组与缩进
+      symbol NestedRead_0112_4() -> NestedResult_4 : FiletreeNestedLeaf_0112_4，保留嵌套组与缩进
+  file component_0113.cpp : FiletreeGroup_0113，文件仍有自己的说明组
+    symbol ReadTree_0113() -> ReadTreeResult_0113 : FiletreeLayout_0113_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0113() -> ReleaseTreeResult_0113 : FiletreeLayout_0113_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0113() -> PeekTreeResult_0113 : FiletreeLayout_0113_3，此声明的类型与说明按同一父组对齐
+  file component_0114.cpp : FiletreeGroup_0114，文件仍有自己的说明组
+    symbol ReadTree_0114() -> ReadTreeResult_0114 : FiletreeLayout_0114_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0114() -> ReleaseTreeResult_0114 : FiletreeLayout_0114_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0114() -> PeekTreeResult_0114 : FiletreeLayout_0114_3，此声明的类型与说明按同一父组对齐
+  file component_0115.cpp : FiletreeGroup_0115，文件仍有自己的说明组
+    symbol ReadTree_0115() -> ReadTreeResult_0115 : FiletreeLayout_0115_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0115() -> ReleaseTreeResult_0115 : FiletreeLayout_0115_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0115() -> PeekTreeResult_0115 : FiletreeLayout_0115_3，此声明的类型与说明按同一父组对齐
+  file component_0116.cpp : FiletreeGroup_0116，文件仍有自己的说明组
+    symbol ReadTree_0116() -> ReadTreeResult_0116 : FiletreeLayout_0116_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0116() -> ReleaseTreeResult_0116 : FiletreeLayout_0116_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0116() -> PeekTreeResult_0116 : FiletreeLayout_0116_3，此声明的类型与说明按同一父组对齐
+  file component_0117.cpp : FiletreeGroup_0117，文件仍有自己的说明组
+    symbol ReadTree_0117() -> ReadTreeResult_0117 : FiletreeLayout_0117_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0117() -> ReleaseTreeResult_0117 : FiletreeLayout_0117_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0117() -> PeekTreeResult_0117 : FiletreeLayout_0117_3，此声明的类型与说明按同一父组对齐
+  file component_0118.cpp : FiletreeGroup_0118，文件仍有自己的说明组
+    symbol ReadTree_0118() -> ReadTreeResult_0118 : FiletreeLayout_0118_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0118() -> ReleaseTreeResult_0118 : FiletreeLayout_0118_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0118() -> PeekTreeResult_0118 : FiletreeLayout_0118_3，此声明的类型与说明按同一父组对齐
+  file component_0119.cpp : FiletreeGroup_0119，文件仍有自己的说明组
+    symbol ReadTree_0119() -> ReadTreeResult_0119 : FiletreeLayout_0119_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0119() -> ReleaseTreeResult_0119 : FiletreeLayout_0119_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0119() -> PeekTreeResult_0119 : FiletreeLayout_0119_3，此声明的类型与说明按同一父组对齐
+  file component_0120.cpp : FiletreeGroup_0120，文件仍有自己的说明组
+    symbol ReadTree_0120() -> ReadTreeResult_0120 : FiletreeLayout_0120_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0120() -> FiletreeLongType_TypeMemberTypeMemberTypeMemberTypeMemberTypeMemberTypeMemberTypeMemberTypeMemberTypeMemberTypeMemberTypeMemberTypeMemberTypeMemberTypeMemberTypeMemberTypeMember : FiletreeLayout_0120_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0120() -> PeekTreeResult_0120 : FiletreeLayout_0120_3，此声明的类型与说明按同一父组对齐
+  file component_0121.cpp : FiletreeGroup_0121，文件仍有自己的说明组
+    symbol ReadTree_0121() -> ReadTreeResult_0121 : FiletreeLayout_0121_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0121() -> ReleaseTreeResult_0121 : FiletreeLayout_0121_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0121() -> PeekTreeResult_0121 : FiletreeLayout_0121_3，此声明的类型与说明按同一父组对齐
+  file component_0122.cpp : FiletreeGroup_0122，文件仍有自己的说明组
+    symbol ReadTree_0122() -> ReadTreeResult_0122 : FiletreeLayout_0122_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0122() -> ReleaseTreeResult_0122 : FiletreeLayout_0122_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0122() -> PeekTreeResult_0122 : FiletreeLayout_0122_3，此声明的类型与说明按同一父组对齐
+  file component_0123.cpp : FiletreeGroup_0123，文件仍有自己的说明组
+    symbol ReadTree_0123() -> ReadTreeResult_0123 : FiletreeLayout_0123_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0123() -> ReleaseTreeResult_0123 : FiletreeLayout_0123_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0123() -> PeekTreeResult_0123 : FiletreeLayout_0123_3，此声明的类型与说明按同一父组对齐
+  file component_0124.cpp : FiletreeGroup_0124，文件仍有自己的说明组
+    symbol ReadTree_0124() -> ReadTreeResult_0124 : FiletreeLayout_0124_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0124() -> ReleaseTreeResult_0124 : FiletreeLayout_0124_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0124() -> PeekTreeResult_0124 : FiletreeLayout_0124_3，此声明的类型与说明按同一父组对齐
+  file component_0125.cpp : FiletreeGroup_0125，文件仍有自己的说明组
+    symbol ReadTree_0125() -> ReadTreeResult_0125 : FiletreeLayout_0125_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0125() -> ReleaseTreeResult_0125 : FiletreeLayout_0125_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0125() -> PeekTreeResult_0125 : FiletreeLayout_0125_3，此声明的类型与说明按同一父组对齐
+  file FiletreeLongLabel_IdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifier.cpp : FiletreeGroup_0126，文件仍有自己的说明组
+    symbol ReadTree_0126() -> ReadTreeResult_0126 : FiletreeLayout_0126_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0126() -> ReleaseTreeResult_0126 : FiletreeLayout_0126_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0126() -> PeekTreeResult_0126 : FiletreeLayout_0126_3，此声明的类型与说明按同一父组对齐
+  file component_0127.cpp : FiletreeGroup_0127，文件仍有自己的说明组
+    symbol ReadTree_0127() -> ReadTreeResult_0127 : FiletreeLayout_0127_1，此声明的类型与说明按同一父组对齐
+    symbol ReleaseTree_0127() -> ReleaseTreeResult_0127 : FiletreeLayout_0127_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0127() -> PeekTreeResult_0127 : FiletreeLayout_0127_3，此声明的类型与说明按同一父组对齐
+  file component_0128.cpp : FiletreeGroup_0128，文件仍有自己的说明组
+    symbol ReadTree_0128() -> ReadTreeResult_0128 : FiletreeLayout_0128_1，此声明的类型与说明按同一父组对齐
+      @source: reader/component_0128.cpp:L128-L132
+    symbol ReleaseTree_0128() -> ReleaseTreeResult_0128 : FiletreeLayout_0128_2，此声明的类型与说明按同一父组对齐
+    symbol PeekTree_0128() -> PeekTreeResult_0128 : FiletreeLayout_0128_3，此声明的类型与说明按同一父组对齐
+    region Nested_0128 : FiletreeNested_0128，嵌套的声明拥有另一组对齐起点
+      symbol NestedRead_0128_1() -> NestedResult_1 : FiletreeNestedLeaf_0128_1，保留嵌套组与缩进
+      symbol NestedRead_0128_2() -> NestedResult_2 : FiletreeNestedLeaf_0128_2，保留嵌套组与缩进
+      symbol NestedRead_0128_3() -> NestedResult_3 : FiletreeNestedLeaf_0128_3，保留嵌套组与缩进
+      symbol NestedRead_0128_4() -> NestedResult_4 : FiletreeNestedLeaf_0128_4，保留嵌套组与缩进
+> FiletreeLayout_Tail，树内的原始尾注。
+~~~
+
+FiletreeLayout_End，离开文件树后继续普通正文。

@@ -1,0 +1,13 @@
+# 【结构范围】深层对象与叶节点定位
+
+对象的包含深度与页面 DOM 的嵌套深度不是同一个量。沿对象关系进入深层叶节点时，原生图仍应保留完整名称、接口和阅读相机；搜索可以从远处回到指定对象。
+
+~~~structure 少量对象的包含关系
+object outer: StructureDepthReading_Outer 外层对象
+  object middle: StructureDepthReading_Middle 中间对象
+    member leaf: StructureDepthReading_SmallLeaf 最内层成员
+~~~
+
+<!-- STRUCTURE_DEPTH -->
+
+StructureDepthReading_End，深层图之后的正文继续使用同一篇文档的阅读操作。

@@ -1,0 +1,774 @@
+/* filetree / callchain / ownership：树与调用关系。 */
+
+.filetree .ft-scroll {
+  overflow-x: auto;
+}
+.filetree .ft-root {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  padding: 12px 18px 14px;
+}
+.filetree .ft-row {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+}
+.filetree .ft-kind {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 20px;
+  box-sizing: border-box;
+  margin-top: 2px;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 0;
+  font:
+    650 10px/16px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  text-align: center;
+  letter-spacing: 0.045em;
+}
+.filetree .ft-kind-dir {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.filetree .ft-kind-file {
+  color: var(--text-primary);
+  background: var(--bg-code);
+}
+.filetree .ft-kind-region {
+  color: var(--purple, #7c5ce0);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.filetree .ft-kind-symbol {
+  color: var(--text-secondary);
+  background: transparent;
+}
+.filetree .ft-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  font:
+    600 13px/20px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  color: var(--text-primary);
+}
+.filetree .ft-type {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+.filetree .ft-description {
+  flex: 1 1 18rem;
+  min-width: 0;
+  max-width: 100%;
+  padding-left: 9px;
+  border-left: 1px dashed var(--border-light);
+  color: var(--text-secondary);
+  font: 13px/20px var(--reader-sans);
+  overflow-wrap: break-word;
+}
+.filetree .ft-description:not(:empty)::before {
+  content: "// ";
+  font-family: ui-monospace, Menlo, monospace;
+  opacity: 0.6;
+}
+.filetree .ft-comment-only .ft-description::before {
+  content: none;
+}
+.filetree .ft-comment-only .xt-tgl {
+  display: none;
+}
+.filetree .ft-comment-only .ft-label {
+  color: var(--text-secondary);
+  font-weight: normal;
+}
+@media (max-width: 520px) {
+  .xt.filetree .ft-root {
+    padding-inline: 12px;
+  }
+  /* 紧凑坐标只改这三个变量：横臂与竖带的横坐标都由 `--xt-guide-inset` 按
+     gutter/indent/折叠轴推出，不再各写一份 `left`/`width`。此前那版把
+     `-16px`/`14px` 与桌面的 `-23px`/`21px` 并列写死，改一处漏一处就是三角
+     与竖带错轴。变量声明在 `.xt.filetree` 上，比公共 `.xt` 多一级作用域，
+     避免被源码顺序在后的同权重桌面值覆盖。
+
+     三个量必须落在**同一个元素**上：自定义属性里的 `var()` 在「声明它的那个
+     元素」上就完成替换，后代继承到的已是替换结果。`--xt-guide-inset` 声明在
+     `.xt` 上，所以它取的是 `.xt` 这个元素自己的折叠轴 —— 折叠轴若只写在后代
+     `.ft-root` 上，inset 仍按桌面的 9px 算出 `9-4-17=-12`，竖带比三角右移 4px
+     （visual-audit 的 `tree-toggle-off-stem` 正是这样量到的）。 */
+  .xt.filetree {
+    --xt-toggle-axis: 5px;
+    --xt-children-gutter: 4px;
+    --xt-children-indent: 17px;
+  }
+}
+.callchain .xt-root {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+.xt details {
+  margin: 0;
+}
+.xt details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.xt summary::-webkit-details-marker {
+  display: none;
+}
+
+.xt {
+  --xt-first-line-center: 12px;
+  --xt-toggle-axis: 9px;
+  /* 子列表的左外边距与左内边距。引导带的横坐标全部由这两个量与折叠轴推出，
+     所以窄屏那版紧凑坐标只需改这三个变量，不必再逐条改 ::before/::after 的
+     偏移 —— 此前 `-23px`/`21px` 与 `-16px`/`14px` 各写一份，改一处漏一处就是
+     三角与竖带错轴。 */
+  --xt-children-gutter: 8px;
+  --xt-children-indent: 24px;
+  /* 兜底值，实际取值由下方 `.xt details` 按深度给出。线宽只用整数 px：
+     边框宽度会向下取整到设备像素，DPR 1 下 1.5px 与 1.75px 都只画出 1px，
+     小数分级等于没有分级（改版时实测每一深度都是 `w=1px` 才发现这一点）。 */
+  --xt-guide-width: 2px;
+  --xt-guide-color: var(--xt-line);
+  /* 线宽的一半。所有引导带坐标都按「墨迹中心」表达，而 border 是自盒边向内画的，
+     所以落到 left/top 时必须减掉这半格。
+     少了这一步就是全树一致的 0.5×线宽错位：三角用 `translate(-50%)`，它的墨迹中心
+     **就是** left；竖带画 2px border-left，墨迹中心却在 left+1。两者的 left 完全相等，
+     所以只比 left 的门禁读数恒为 0，而眼睛看到的是每一层都差 1px —— 实测 11 个样本
+     全部 `spread=1.00`，横臂同理（墨迹中线 15.64 对首行中线 14.64）。 */
+  --xt-guide-half: calc(var(--xt-guide-width) / 2);
+  /* 引导带相对 `.xt-node` 的横坐标：节点左缘在「父行原点 + gutter + indent」，
+     而竖带的**墨迹中心**必须落在折叠三角那条轴上，于是偏移是三者之差再减半格线宽。
+     把它写成推导式而不是常量，三角与竖带共轴就成了结构性的，不再依赖
+     visual-audit 的 `tree-toggle-off-stem` 事后发现两个数字走散。 */
+  --xt-guide-inset: calc(
+    var(--xt-toggle-axis) - var(--xt-children-gutter) - var(--xt-children-indent) - var(--xt-guide-half)
+  );
+}
+/* Structural branches share their box edges; prose list margins would break every join. */
+.content .xt :is(.xt-root, .xt-children, .xt-node) {
+  margin-block: 0;
+}
+.xt .xt-children {
+  margin-left: var(--xt-children-gutter);
+  padding-left: var(--xt-children-indent);
+}
+/* 深度分级：浅层的带更重，让层级本身由线的视觉重量表达，而不是全树一个灰度、
+   靠读者数缩进。
+
+   分级方向是「浅层加强」，不是「深层减弱」—— 这一点实测过才定下来：`--xt-line`
+   满色对底色只有 3.61:1（深色主题 5.07:1），而同行正文是 13.39:1，连线本来就只占
+   正文观感的 27%，正是「树形反而被文本盖过」的量化形态。若按深度往 transparent
+   衰减，深层会掉到 1.72:1 —— 低于 WCAG 对非文本内容的 3:1 下限，等于看不见。
+   所以改为按深度向正文色（`currentColor`）靠拢：浅层显著强于 `--xt-line`，深层
+   回落到 `--xt-line` 本身作为地板，任何深度都不会低于改版前的对比度。
+   用 `currentColor` 而不是写死颜色，明暗两主题各自取本主题的正文色，无需两套常量。
+
+   线宽不参与分级：边框宽度向下取整到设备像素，DPR 1 下 1.5px 与 1.75px 都只画出
+   1px，小数分级实测每一深度都是 `w=1px`，纯属自欺。整数档只有 2px→1px 一跳，而
+   1px 的深层带正是要修掉的「不显眼」，因此统一 2px，分级全交给颜色。
+
+   `--xt-depth` 由构建期写在 `details` 上而不是 `.xt-children` 上：一个 details
+   画的正是「父行 d 到子列表 d+1」这一段完整连接，而它分成父行那截桥（画在
+   `summary::after`）和各子节点那截带（画在 `.xt-node::after`）两处。summary 是
+   `.xt-children` 的兄弟而非后代，变量声明在子列表上时它取不到，桥会永远按
+   顶层强度画、和它相接的带子对不上。声明在共同祖先上两处才同源。 */
+.xt details {
+  --xt-guide-ink: max(0%, calc(46% - 11% * var(--xt-depth, 0)));
+  --xt-guide-color: color-mix(in srgb, currentColor var(--xt-guide-ink), var(--xt-line));
+}
+.xt .xt-children > .xt-node {
+  position: relative;
+}
+/* 展开的父节点：从首行中线一直画到 summary 盒底，与子列表首个节点的竖带相接。
+   `bottom: 0` 正是此前由脚本实测写入的 `--xt-parent-bridge`（父行高 − 首行中线），
+   区别是它由布局引擎在每次重排时自己得出：不需要第二个读写批次，折行结果变了
+   也不会留下一段过期的接缝。折叠态不画，免得留出一截悬空的残桩。 */
+.xt details > summary {
+  position: relative;
+}
+.xt .xt-node > details[open] > summary::after {
+  content: "";
+  position: absolute;
+  /* 减半格：三角的墨迹中心就是 --xt-toggle-axis（它用 translate(-50%)），
+     而 border-left 从盒边向内画，盒边落在轴上就意味着墨迹整体右移半格。 */
+  left: calc(var(--xt-toggle-axis) - var(--xt-guide-half));
+  top: var(--xt-first-line-center);
+  bottom: 0;
+  border-left: var(--xt-guide-width) solid var(--xt-guide-color);
+  pointer-events: none;
+}
+/* 横臂：从竖带伸到节点正文前 2px。终点由 inset 推出，同样不写死宽度。
+   纵向同样按墨迹中心对齐首行中线：border-top 从盒顶向下画，`top` 直接取
+   首行中线会让墨迹中线落在 中线+半格（实测 15.64 对 14.64）。 */
+.xt .xt-children > .xt-node::before {
+  content: "";
+  position: absolute;
+  left: var(--xt-guide-inset);
+  top: calc(var(--xt-first-line-center) - var(--xt-guide-half));
+  width: calc(-1 * var(--xt-guide-inset) - 2px);
+  /* This arm intentionally stops before the text, rather than joining its box. */
+  --reader-connector-open-ends: end;
+  border-top: var(--xt-guide-width) solid var(--xt-guide-color);
+  pointer-events: none;
+}
+/* 竖带：每个兄弟节点各画自己那一段，相邻 li 之间无外边距，因此逐段相接成一条
+   不间断的带；末个兄弟收在自己的首行中线，带子不越过最后一个分叉。 */
+.xt .xt-children > .xt-node::after {
+  content: "";
+  position: absolute;
+  left: var(--xt-guide-inset);
+  top: 0;
+  bottom: 0;
+  border-left: var(--xt-guide-width) solid var(--xt-guide-color);
+  pointer-events: none;
+}
+/* 末个兄弟收在横臂处（└）。要收到横臂墨迹的**下**缘而不是中线，否则拐角缺半格，
+   放大看就是竖带与横臂之间一个小缺口。 */
+.xt .xt-children > .xt-node:not(:has(~ .xt-node))::after {
+  bottom: calc(100% - var(--xt-first-line-center) - var(--xt-guide-half));
+}
+/* Parent-owned explanations occupy their original position in the child
+   sequence, but have no invocation arm or folding placeholder. Only carry the
+   parent's vertical guide through a note when another real branch follows. */
+.xt .xt-owned-prose {
+  position: relative;
+}
+.xt .xt-children > .xt-owned-prose:has(~ .xt-node)::after {
+  content: "";
+  position: absolute;
+  left: var(--xt-guide-inset);
+  top: 0;
+  bottom: 0;
+  border-left: var(--xt-guide-width) solid var(--xt-guide-color);
+  pointer-events: none;
+}
+.xt .xt-owned-prose > [role="note"] > .xt-row {
+  padding: 4px 6px 5px 9px;
+  border-left: 2px solid var(--border-light);
+  color: var(--text-secondary);
+}
+.xt .xt-owned-prose .xt-main > .xt-tgl {
+  display: none;
+}
+/* 祖先链高亮：hover/focus 某行时，包含该行的每一层节点把自己那段带子点亮，
+   交互中路径自明。用 `:has()` 让每层自己认领，不必由 JS 逐层加类。
+   高亮直接打在伪元素上而不是改继承变量 —— 后者会连同整棵子树一起点亮。
+   这只是装饰性提示：结构信息本身由缩进与 DOM 层级承载，高亮不是唯一通道。 */
+.xt .xt-children > .xt-node:has(.xt-row:is(:hover, :focus-visible), summary:focus-visible > .xt-row)::before,
+.xt .xt-children > .xt-node:has(.xt-row:is(:hover, :focus-visible), summary:focus-visible > .xt-row)::after,
+.xt
+  .xt-node
+  > details[open]:has(.xt-row:is(:hover, :focus-visible), summary:focus-visible > .xt-row)
+  > summary::after {
+  border-color: var(--xt-guide-active, var(--link));
+  --reader-connector-emphasis: 1;
+}
+.xt .xt-children > .xt-node::before,
+.xt .xt-children > .xt-node::after,
+.xt .xt-node > details[open] > summary::after {
+  transition: border-color var(--motion-feedback, 140ms) ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .xt .xt-children > .xt-node::before,
+  .xt .xt-children > .xt-node::after,
+  .xt .xt-node > details[open] > summary::after {
+    transition: none;
+  }
+}
+
+/* 行布局：主体 + 当前节点拥有的局部标签（类型/文件/行号/注释）。
+   flex-start + 统一首行行高：多行折行时首行仍与树形接臂（top:12px）对齐。 */
+.xt .xt-row {
+  align-items: flex-start;
+  min-height: 24px;
+  box-sizing: border-box;
+  padding: 2px 4px 2px 0;
+  line-height: 1.58;
+  border-radius: 3px;
+}
+.xt .xt-row.is-hot {
+  background: var(--accent-soft);
+}
+/* Rows already end at the body canvas; the source track is positioned outside
+   them. Keep one background surface in both visibility states. Subtracting a
+   legacy source-column width here truncates emphasis and interaction fills. */
+.callchain .xt-row,
+.filetree .ft-row {
+  width: 100%;
+}
+:is(.callchain, .filetree, .ownership) :is(.xt-row, .ft-row):is(:hover, :focus-visible),
+:is(.callchain, .filetree, .ownership) summary:focus-visible > .xt-row {
+  outline: none;
+  background: color-mix(in srgb, var(--link) 10%, var(--instrument-surface));
+}
+.xt .xt-main {
+  flex: 1 1 22rem;
+  min-width: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  column-gap: 8px;
+  align-items: flex-start;
+}
+/* 展开图标与主体文字必须共用首行。只让文字元素在自己的剩余宽度内换行，
+   首字符中线始终落在树枝横线处。 */
+.xt .xt-main > :is(.xt-code, .xt-prose) {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+/* 调用主句优先使用当前行的剩余空间；附属标签放不下时整体换到下一行，
+   不会反向把主句压缩成逐字断行的窄列。 */
+.xt.callchain .xt-main > :is(.xt-code, .xt-prose, .xt-cond, .xt-moment) {
+  flex: 0 1 auto;
+  min-width: min(12rem, 100%);
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+/* 中线对齐:首行统一 20px 行高 → 文字中线 = padding 2px + 10px = 12px,
+   首行中线随字号变化；芯片与文字再由可见行的字体度量校准。 */
+.xt .xt-main > * {
+  line-height: 1.58;
+}
+/* 芯片中线对准树边 12px: display:inline-block 使 margin-top 生效。
+   这里**不含** `.xt-rpc`：它要的是 `inline-flex`（见下方 `.xt .xt-rpc`），
+   而本条选择器 0,3,0 的特异性压过那条 0,2,0，会把它按 inline-block 布局。
+   代价不是「外观略有不同」而是两条规则整体失效：RPC 芯片不再是 flex 容器，
+   于是自身的 `gap: 4px` 不生效（名字、箭头、对端三段贴在一起），内部那个纯绘制
+   箭头也不再是 flex item —— 它的 `width/height/flex` 在 inline 盒上一律被忽略，
+   实测渲染成 0×16，整个双线箭头不可见。
+   margin-top 在 inline-flex 上同样生效，所以居中不必靠 inline-block。 */
+.xt .xt-main > :is(.xt-loc, .xt-file) {
+  display: inline-block;
+  line-height: 15px;
+  margin-top: 2.5px;
+}
+/* Ownership 的关系徽章与主体仍在第一语义列内部横排。 */
+.ownership .xt-tree-primary > .own-kind {
+  flex: 0 0 auto;
+  text-align: left;
+  min-width: 0;
+  line-height: 1.58;
+}
+.ownership .xt-tree-primary > .xt-type,
+.ownership .xt-tree-structural > .xt-result {
+  flex: 0 1 auto;
+  max-width: 100%;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* Ownership 类型位于正文后，视觉上读作“节点 → 类型”。卡片保持左对齐，
+   长模板类型仅在自身卡片内换行，避免覆盖后续注释或来源。 */
+.ownership .xt-tree-primary > .xt-type,
+.ownership .cb-guide .xt-type {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  width: fit-content;
+  /* A type longer than the row wraps inside its own card at token
+     boundaries; it never paints past the card border. */
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 18px;
+  padding: 0 6px;
+  border: 1px solid color-mix(in srgb, var(--link) 32%, var(--border-light));
+  border-radius: 2px;
+  color: var(--text-heading);
+  background: color-mix(in srgb, var(--link) 7%, var(--bg-code));
+  font:
+    600 11px/17px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.ownership .cb-guide .xt-type::before {
+  content: "→";
+  flex: none;
+  color: var(--link);
+  opacity: 0.82;
+  font-size: 12px;
+  line-height: inherit;
+}
+.ownership .xt-tree-primary > .xt-type::before {
+  content: "→";
+  flex: none;
+  color: var(--link);
+  opacity: 0.82;
+  font-size: 12px;
+  line-height: inherit;
+}
+.ownership .xt-tree-primary > .xt-type > .xt-type-value {
+  min-width: 0;
+  line-height: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* Each semantic token is atomic, so the type breaks between tokens
+   (after `::`, `<`, `,`) before it ever breaks inside an identifier.
+   Only a single identifier wider than the whole card breaks internally.
+   `.code-sem` is named so this outranks the shared keep-all token rule. */
+.ownership .xt-tree-primary > .xt-type > .xt-type-value > :is(*, .code-sem) {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+/* 树行的首屏回退；测量后由共享尾缀管线依次排列类型、RPC、结果和注释。
+   来源仍是独立的末尾轨道，只扩展图块自身的横向画布。 */
+.xt .xt-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(12rem, 1fr);
+  column-gap: 14px;
+  row-gap: 3px;
+  width: max(0px, calc(var(--tree-content-width, 100%) - var(--tree-row-offset, 0px)));
+}
+.xt .xt-row:not(.has-tree-comment) > .xt-tree-primary {
+  grid-column: 1 / 3;
+}
+.xt .xt-tree-primary {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2px 9px;
+  min-width: 0;
+  max-width: var(--tree-available-width, 100%);
+}
+.xt .xt-tree-primary > .xt-main {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+}
+.xt .xt-tree-primary > .xt-type {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.xt .xt-tree-comment {
+  grid-column: 2;
+  box-sizing: border-box;
+  max-width: 100%;
+  grid-row: 1;
+  align-self: start;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2px 10px;
+  min-width: 0;
+  padding-left: 10px;
+  border-left: 1px dashed var(--border-light);
+  line-height: 1.58;
+}
+.xt .xt-tree-comment > * {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.xt .xt-tree-structural {
+  grid-column: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  padding: 2px 0 1px 25px;
+}
+.xt .xt-tree-structural > :is(.xt-result, .xt-rpc) {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding-left: 9px;
+  border-left: 1px dashed var(--border-light);
+}
+.xt .xt-tree-sources {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  display: flex;
+  justify-content: flex-end;
+  width: 0;
+  min-width: 0;
+  max-width: none;
+  overflow: clip;
+  padding-left: 10px;
+  border-left: 1px solid var(--instrument-line);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.xt.is-tree-source-visible .xt-tree-sources {
+  /* Low-priority metadata is attached after body geometry has settled. Its
+     one-line trailing lane expands only the horizontal scroll canvas. */
+  position: absolute;
+  left: var(--tree-source-offset, calc(100% + 18px));
+  top: 0;
+  box-sizing: border-box;
+  width: var(--tree-source-width, max-content);
+  min-width: 0;
+  overflow: visible;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+  background: var(--instrument-surface);
+}
+.xt.is-tree-source-visible .xt-row.is-hot > .xt-tree-sources {
+  /* Metadata belongs to the emphasized row, including its stacked track.
+     An opaque normal surface must not punch a hole in the row highlight. */
+  background: inherit;
+}
+.xt .xt-tree-sources .dsl-inline-sources {
+  /* Preserve a measurable intrinsic box even while its hidden parent clips
+     only metadata. The actual tree must stay independently scrollable. */
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  width: calc(var(--tree-source-width, 560px) - 11px);
+  flex-wrap: nowrap;
+}
+.xt .xt-tree-sources .dsl-inline-source {
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+.filetree .ft-row,
+.ownership .own-row {
+  display: grid;
+  width: max(0px, calc(var(--tree-content-width, 100%) - var(--tree-row-offset, 0px)));
+  max-width: none;
+}
+.filetree .ft-primary {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.filetree .ft-comment {
+  color: var(--text-secondary);
+}
+.filetree .ft-description {
+  flex: 0 1 auto;
+  padding-left: 0;
+  border-left: 0;
+}
+.ownership .xt-tree-primary > .own-kind {
+  flex: 0 0 auto;
+}
+.xt.ownership .xt-row {
+  /* The guide and all visible row fields share the first text line. Nested
+     typography translations would move a cell outside its allocated row. */
+  --reader-align-role: columns;
+  --own-first-line: calc(var(--dsl-text-size) * 1.58);
+}
+.xt.ownership .xt-main > .own-kind {
+  flex: none;
+  display: grid;
+  align-items: center;
+  min-block-size: var(--own-first-line);
+}
+.xt.ownership .own-kind > .own-badge {
+  margin: 0;
+  text-box: none;
+  line-height: 1.25;
+}
+.xt.ownership .xt-main.own-content > :is(.xt-hot, .xt-li) {
+  flex: none;
+  line-height: var(--own-first-line);
+}
+.xt.ownership .xt-tree-primary > .xt-type {
+  text-box: none;
+  line-height: 1.25;
+  padding-block: 1px;
+  margin-block-start: max(0px, calc((var(--own-first-line) - 1lh - 4px) / 2));
+}
+.xt.ownership .xt-row {
+  /* The guide and all visible row fields share the first text line. Nested
+     typography translations would move a cell outside its allocated row. */
+  --reader-align-role: columns;
+  --own-first-line: calc(var(--dsl-text-size) * 1.58);
+}
+.xt.ownership .xt-main > .own-kind {
+  flex: none;
+  display: grid;
+  align-items: center;
+  min-block-size: var(--own-first-line);
+}
+.xt.ownership .own-kind > .own-badge {
+  margin: 0;
+  text-box: none;
+  line-height: 1.25;
+}
+.xt.ownership .xt-main.own-content > :is(.xt-hot, .xt-li) {
+  flex: none;
+  line-height: var(--own-first-line);
+}
+.xt.ownership .xt-tree-primary > .xt-type {
+  text-box: none;
+  line-height: 1.25;
+  padding-block: 1px;
+  margin-block-start: max(0px, calc((var(--own-first-line) - 1lh - 4px) / 2));
+}
+/* A structural file/declaration label is atomic. A callchain or ownership
+   leaf may contain explanatory prose, so topology must not disable wrapping
+   for its entire row; shared inline code atoms protect actual identifiers. */
+.xt.filetree .xt-leaf > .xt-row:not(.dsl-suffix-row) > .xt-tree-primary {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.xt.filetree .xt-leaf > .xt-row:not(.dsl-suffix-row) > .xt-tree-primary > .xt-main,
+.xt.filetree .xt-leaf > .xt-row:not(.dsl-suffix-row) > .xt-tree-primary > .own-content {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+}
+.xt.filetree .xt-leaf > .xt-row :is(.xt-code, .ft-label, .xt-type) {
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+/* Tree rows follow their measured reader budget at every viewport width.
+   Atomic paths and types can still overflow naturally; a blanket 700px floor
+   only manufactures empty canvas and separates source tags from short trees. */
+/* A group of files is not one unbreakable identifier. Its renderer exposes
+   legal boundaries between complete file names without losing separators. */
+.xt.filetree
+  .xt-leaf:has(:is([data-ft-label-role="path-list"], [data-ft-label-role="symbol-list"]))
+  > .xt-row:not(.dsl-suffix-row)
+  > .xt-tree-primary {
+  flex-wrap: nowrap;
+  max-width: 100%;
+}
+.xt.filetree
+  .xt-leaf:has(:is([data-ft-label-role="path-list"], [data-ft-label-role="symbol-list"]))
+  > .xt-row:not(.dsl-suffix-row)
+  > .xt-tree-primary
+  > .xt-main {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+}
+.xt.filetree
+  .xt-leaf
+  > .xt-row
+  .ft-label:is([data-ft-label-role="path-list"], [data-ft-label-role="symbol-list"]) {
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* 折叠三角：中心落在直属子树的竖线轴上。父级横臂在图标左侧收口，
+   展开后向下的三角形便自然接续下方树干；窄屏 Filetree 使用其紧凑轴。 */
+.xt .xt-tgl {
+  /* 折叠位是固定留位，宽度由这里唯一决定。ownership 的 grid 树里它被显式轨道
+     拉伸，量它只会量到脚本上一轮自己写下的值，因此列宽预算改为读这个声明
+     （见 custom-block-text-layout.ts 的 decorationWidth）。 */
+  --xt-decoration-width: 15px;
+  flex: 0 0 var(--xt-decoration-width);
+  height: 20px;
+  position: relative;
+}
+.xt .xt-tgl::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 11px;
+  left: var(--xt-toggle-axis);
+  top: 50%;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translate(-50%, -50%);
+  transform-origin: 50% 50%;
+  transition: transform var(--motion-feedback, 140ms) ease;
+}
+.xt details[open] > summary .xt-tgl::before {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.xt .xt-tgl-none::before {
+  content: none;
+}
+.xt details > summary:hover .xt-tgl::before {
+  filter: drop-shadow(0 0 3px var(--glow));
+}
+/* 树行内 `- ` 无序列表项的项目符号：固定宽度、弱化、对齐首行文字中线 */
+.xt .xt-li {
+  flex: 0 0 9px;
+  line-height: 1.58;
+  color: var(--text-secondary);
+  opacity: 0.7;
+  user-select: none;
+}
+
+/* ══ 泳道时序（swimlane）══
+   横向 = 泳道（进程/线程），纵向 = 时间。生命线为点线，
+   事件行与生命线共用同一 grid 模板，天然对齐。 */
+
+/* Allocated suffix tracks already reserve the complete code atom and fold
+   marker. A second 12rem floor on the child would overrun short tracks. */
+.xt.callchain .dsl-suffix-row .xt-main > :is(.xt-code, .xt-prose, .xt-cond, .xt-moment) {
+  min-width: 0;
+}
+
+.filetree .ft-kind-glyph {
+  width: 18px;
+  height: 18px;
+}
+
+/* A path owns its extension and trailing directory separator. Lists expose
+   boundaries between complete objects, never inside a filename. */
+.filetree .ft-label-atom {
+  display: inline-block;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.filetree .ft-kind-dir,
+.filetree .ft-kind-file {
+  background: transparent;
+}
+
+.filetree .ft-label[data-ft-label-role="path"] {
+  white-space: normal;
+}
+.filetree .dsl-path-segment {
+  display: inline-block;
+  white-space: nowrap;
+}
+.xt.filetree
+  .xt-leaf:has([data-ft-label-role="path"])
+  > .xt-row:not(.dsl-suffix-row)
+  > .xt-tree-primary
+  > .xt-main {
+  flex: 0 1 auto;
+  max-width: 100%;
+  width: auto;
+}

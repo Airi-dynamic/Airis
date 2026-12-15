@@ -1,0 +1,963 @@
+/* Modern, compact reader. Layout and state remain owned by their controllers. */
+html[data-appearance="instrument"] body {
+  font-family: var(--reader-sans);
+  transition: none;
+}
+html[data-appearance="instrument"] :is(.topbar, .tb-restore) {
+  background: var(--topbar-bg);
+  backdrop-filter: none;
+  border-color: var(--border-light);
+  box-shadow: none;
+}
+html[data-appearance="instrument"] .topbar {
+  gap: 12px;
+  padding-inline: 16px;
+}
+html[data-appearance="instrument"]
+  :is(
+    .tb-wordmark,
+    .tb-crumb,
+    .pane-title,
+    .cb-head,
+    .ctx-collapse,
+    .display-option-btn,
+    .cv-mode-btn,
+    .cv-setting,
+    .display-range-setting
+  ) {
+  font-family: var(--reader-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+html[data-appearance="instrument"] :is(.topbar, .pane, .divider) {
+  text-shadow: none;
+}
+html[data-appearance="instrument"] .tb-actions {
+  gap: 4px;
+}
+html[data-appearance="instrument"]
+  :is(.tb-btn, .ts-btn, .pane-search-launcher, .display-option-btn, .cv-mode-btn) {
+  min-height: 28px;
+  border: 1px solid transparent;
+  border-radius: var(--reader-radius);
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-secondary);
+  transition:
+    background-color var(--motion-feedback, 140ms),
+    color var(--motion-feedback, 140ms);
+}
+html[data-appearance="instrument"] .tb-btn {
+  min-width: 32px;
+  height: 32px;
+  width: auto;
+  gap: 5px;
+  padding: 5px 7px;
+}
+html[data-appearance="instrument"] .tb-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.tb-action-label {
+  font: 500 12px/1.2 var(--reader-sans);
+  white-space: nowrap;
+}
+@media (any-hover: hover) {
+  html[data-appearance="instrument"]
+    :is(.tb-btn, .ts-btn, .display-option-btn, .cv-mode-btn, .pane-search-launcher):hover {
+    background: var(--bg-secondary);
+    color: var(--text-heading);
+    border-color: transparent;
+  }
+}
+html[data-appearance="instrument"]
+  :is(
+    .tb-btn.on,
+    .tb-btn[aria-pressed="true"],
+    .display-option-btn[aria-pressed="true"],
+    .cv-mode-btn[aria-pressed="true"]
+  ) {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: transparent;
+}
+html[data-appearance="instrument"] :is(button, a, input, select, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--reader-focus);
+  outline-offset: 2px;
+}
+html[data-appearance="instrument"] :is(button, input):disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+html[data-appearance="instrument"] .pane-title {
+  min-height: 44px;
+  padding: 8px 12px;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-heading);
+  background: var(--reader-chrome);
+  border-color: var(--border);
+}
+html[data-appearance="instrument"] .pane-title::before {
+  content: "";
+}
+html[data-appearance="instrument"] .toc-depth-control {
+  padding-block: 4px;
+  border: 0;
+}
+html[data-appearance="instrument"] .toc-depth-label {
+  font: 12px var(--reader-sans);
+  letter-spacing: 0;
+}
+html[data-appearance="instrument"]
+  :is(
+    .tb-display-pop,
+    .pane-search-field-menu,
+    .reader-help-panel,
+    .bookmark-cache,
+    .tb-crumb-full,
+    .dsl-detail-popover,
+    .reader-project-details
+  ) {
+  background: var(--reader-floating);
+  border: 1px solid var(--border);
+  border-radius: 0;
+  box-shadow: var(--reader-popover-shadow);
+  backdrop-filter: none;
+}
+/* Hover previews settings; pinning, keyboard focus and range drags retain the panel. */
+html[data-appearance="instrument"] .tb-display-pop {
+  position: fixed;
+  inset: var(--reader-settings-top, calc(var(--reader-toolbar-height, var(--topbar-h)) + 8px)) auto auto
+    var(--reader-settings-left, max(12px, calc(100% - 408px)));
+  margin: 0;
+  width: var(--reader-settings-width, min(396px, calc(100vw - 24px)));
+  max-height: var(
+    --reader-settings-height,
+    calc(100dvh - var(--reader-toolbar-height, var(--topbar-h)) - 24px)
+  );
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+  resize: none;
+  padding: 0;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  z-index: var(--layer-popover);
+  animation: reader-enter var(--reader-motion, 180ms) ease-out;
+}
+.tb-display-pop[hidden] {
+  display: none !important;
+}
+.reader-settings-header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding: 9px 12px 9px 16px;
+  color: var(--text-heading);
+  background:
+    linear-gradient(110deg, color-mix(in srgb, var(--accent) 6%, transparent), transparent 68%),
+    var(--reader-chrome);
+  border-bottom: 1px solid var(--border-light);
+}
+.reader-settings-header h2 {
+  margin: 0;
+  font: 650 calc(15px * var(--ui-font-scale, 1))/1.4 var(--reader-sans);
+}
+.reader-settings-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.reader-settings-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: var(--reader-chrome);
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.reader-settings-header .reader-settings-close {
+  justify-content: center;
+}
+.reader-settings-body {
+  min-height: 0;
+  padding: 14px 14px 18px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.reader-settings-section + .reader-settings-section {
+  margin-block-start: 20px;
+}
+.reader-settings-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+  color: var(--text-heading);
+  font: 650 calc(13px * var(--ui-font-scale, 1))/1.5 var(--reader-sans);
+}
+.reader-settings-section-title::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
+.reader-settings-card {
+  padding: 4px 0;
+  border: 1px solid var(--border-light);
+  background: color-mix(in srgb, var(--reader-chrome) 50%, var(--reader-floating));
+}
+.reader-settings-card + .reader-settings-card {
+  margin-block-start: 8px;
+}
+.reader-settings-card-title {
+  margin: 0;
+  padding: 5px 11px 7px;
+  color: var(--text-secondary);
+  font: 600 calc(12px * var(--ui-font-scale, 1))/1.4 var(--reader-sans);
+  border-bottom: 1px solid var(--border-light);
+}
+html[data-appearance="instrument"]
+  :is(.tb-display-pop, .pane-search-field-menu)
+  :is(.display-option-btn, .cv-mode-btn) {
+  width: 100%;
+  min-width: 0;
+  min-height: 33px;
+  height: auto;
+  gap: 8px;
+  padding: 5px 10px;
+  color: var(--text);
+  background: transparent;
+  border-color: transparent;
+  font: 500 calc(13px * var(--ui-font-scale, 1))/1.4 var(--reader-sans);
+  text-align: start;
+}
+@media (any-hover: hover) {
+  html[data-appearance="instrument"]
+    :is(.tb-display-pop, .pane-search-field-menu)
+    :is(.display-option-btn, .cv-mode-btn):enabled:hover {
+    background: var(--bg-secondary);
+  }
+}
+html[data-appearance="instrument"]
+  :is(.tb-display-pop, .pane-search-field-menu)
+  :is(.display-option-btn, .cv-mode-btn):enabled[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: transparent;
+  box-shadow: inset 2px 0 var(--accent);
+}
+:is(.tb-display-pop, .pane-search-field-menu) :is(.display-option-btn, .cv-mode-btn):focus-visible {
+  outline: 1px solid var(--reader-focus);
+  outline-offset: -2px;
+}
+.tb-display-pop .display-option-btn > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1.5;
+}
+.tb-display-pop .display-option-btn[aria-pressed="true"] > svg {
+  stroke: var(--accent);
+}
+.reader-setting-label {
+  flex: 1;
+}
+.reader-setting-description {
+  display: block;
+  margin-block-start: 2px;
+  color: var(--text-secondary);
+  font: calc(11px * var(--ui-font-scale, 1))/1.5 var(--reader-sans);
+}
+.reader-settings-card-note {
+  margin: 5px 11px 0;
+  color: var(--text-secondary);
+  font: calc(11px * var(--ui-font-scale, 1))/1.5 var(--reader-sans);
+}
+:is(.tb-display-pop, .pane-search-field-menu) .reader-toggle-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: var(--text-secondary);
+  font: 500 calc(11px * var(--ui-font-scale, 1))/1.5 var(--reader-sans);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.reader-toggle-state::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+[aria-pressed="true"] > .reader-toggle-state {
+  color: var(--accent);
+}
+.reader-toggle-on {
+  display: none;
+}
+[aria-pressed="true"] > .reader-toggle-state > .reader-toggle-on {
+  display: inline;
+}
+[aria-pressed="true"] > .reader-toggle-state > .reader-toggle-off {
+  display: none;
+}
+html[data-appearance="instrument"] .tb-display-pop .tb-cv {
+  display: block;
+}
+html[data-appearance="instrument"] .tb-display-pop .tb-cv-pop {
+  position: static;
+  width: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  margin: 2px 10px 4px;
+  padding: 4px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-light);
+  background: transparent;
+  box-shadow: none;
+}
+.tb-display-pop .tb-cv-pop::before {
+  content: none;
+}
+html[data-appearance="instrument"] .tb-display-pop :is(.display-range-setting, .cv-setting) {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 5px 10px 4px;
+  color: var(--text-secondary);
+  font: calc(12px * var(--ui-font-scale, 1))/1.4 var(--reader-sans);
+  background: transparent;
+}
+.tb-display-pop .cv-setting legend {
+  padding: 0;
+  margin: 4px 0 0;
+  letter-spacing: 0;
+}
+.tb-display-pop .cv-segmented {
+  padding: 2px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+}
+.tb-display-pop .display-range-row {
+  margin-top: 2px;
+}
+.tb-display-pop .display-range-row input[type="range"] {
+  --range-track-height: 10px;
+  --range-thumb-size: 17px;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  height: 26px;
+}
+.tb-display-pop .display-range-row output {
+  min-width: 38px;
+  font: 600 calc(11px * var(--ui-font-scale, 1))/1.5 var(--reader-mono);
+  font-variant-numeric: tabular-nums;
+}
+:where(html[data-reader-touch]) {
+  .tb-display-pop .display-range-row input[type="range"] {
+    --range-thumb-size: 22px;
+    height: 34px;
+  }
+}
+html[data-appearance="instrument"] .tb-display-pop .tb-help {
+  display: block;
+  margin-top: 12px;
+  border-top: 1px solid var(--border-light);
+}
+html[data-appearance="instrument"] .tb-display-pop .tb-help > button {
+  display: none;
+}
+html[data-appearance="instrument"] .tb-display-pop .tb-help-pop {
+  position: static;
+  width: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  box-shadow: none;
+  border: 0;
+}
+.reader-project {
+  position: relative;
+  color: var(--text-secondary);
+  font: 12px/1.5 var(--reader-sans);
+}
+.reader-project > summary {
+  padding: 4px 7px;
+  cursor: pointer;
+  border-radius: 0;
+  list-style: none;
+}
+.reader-project > summary::-webkit-details-marker {
+  display: none;
+}
+.reader-project > summary:hover {
+  background: var(--bg-secondary);
+}
+.reader-project-details {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  padding: 12px;
+  width: min(380px, calc(100vw - 32px));
+  display: grid;
+  gap: 8px;
+  z-index: var(--layer-popover);
+}
+.reader-project-details .tb-sub {
+  border: 0;
+  padding: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-family: var(--reader-mono);
+}
+.reader-project-details a {
+  color: var(--link);
+}
+html[data-appearance="instrument"] .content {
+  width: auto;
+  max-width: none;
+  margin-inline: 0;
+  padding-inline: var(--reader-inline-gutter) var(--reader-inline-end-gutter);
+  font: calc(18px * var(--font-scale, 1))/1.7 var(--reader-sans);
+}
+html[data-appearance="instrument"]
+  .content
+  p:not(:where(.monaco-editor *, .airi-monaco-overlays *, .reader-outline-surface *)) {
+  margin-block: 12px;
+}
+html[data-appearance="instrument"]
+  .content
+  :is(ul, ol):not(:where(.monaco-editor *, .airi-monaco-overlays *, .reader-outline-surface *)) {
+  margin-block: 12px;
+}
+html[data-appearance="instrument"]
+  .content
+  li:not(:where(.monaco-editor *, .airi-monaco-overlays *, .reader-outline-surface *)) {
+  margin-block: 4px;
+}
+/* Quiet illuminated edges divide sections without warning-stripe decoration. */
+html[data-appearance="instrument"]
+  .content
+  a:not(:where(.monaco-editor *, .airi-monaco-overlays *, .reader-outline-surface *)) {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+.symbol-role-label {
+  font: 500 12px/1.5 var(--reader-sans);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+html[data-appearance="instrument"] .content pre:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  border-radius: var(--reader-radius);
+  border-color: var(--border-light);
+}
+html[data-appearance="instrument"] .mascot-backdrop img {
+  opacity: var(--mascot-opacity);
+  filter: saturate(0.65);
+}
+html[data-appearance="instrument"][data-theme="dark"] .mascot-backdrop img {
+  filter: saturate(0.65) brightness(0.9);
+}
+html[data-appearance="instrument"] .bookmark-cache::before,
+html[data-appearance="instrument"] .bookmark-cache::after {
+  content: none;
+}
+html[data-appearance="instrument"] .progress {
+  box-shadow: none;
+}
+/* 4. Preserve diagram semantics; neutralize only outer surface ornament. */
+/* Preserve data-bearing fills in phase, process, ownership and timeline
+   objects. Only the outer shells lose decorative texture. */
+html[data-appearance="instrument"] :is(.source-context, .custom-block) {
+  background-image: none;
+}
+html[data-appearance="instrument"]
+  :is(.context-host, .ctx-phase, .ctx-context-item-card, .ctx-case, .ctx-common, .ctx-overview-card),
+html[data-appearance="instrument"] .cb-head::before {
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+html[data-appearance="instrument"] :is(.custom-block, .source-context) {
+  border: 1px solid color-mix(in srgb, var(--text-secondary) 38%, var(--border));
+  border-inline-start: 3px solid var(--reader-source);
+  border-radius: 0;
+  margin-block: 24px;
+  background-color: var(--instrument-surface);
+  box-shadow: 0 2px 0 var(--border-light);
+}
+html[data-appearance="instrument"] :is(.custom-block, .source-context, .dg-node:not(.dg-pseudo))::before {
+  content: none;
+}
+html[data-appearance="instrument"] :is(.cb-head, .ctx-toolbar, .dg-toolbar) {
+  background: var(--instrument-surface-deep);
+  color: var(--text);
+  border-bottom-color: var(--instrument-line);
+}
+html[data-appearance="instrument"] :is(.custom-block, .dsl-pinned-header) .cb-head {
+  font-size: var(--dsl-support-size);
+  font-weight: 600;
+}
+/* DSL category markers keep their own semantic colors. */
+html[data-appearance="instrument"] :is(.custom-block .cb-head-action, .context-host .ctx-collapse) {
+  font-size: var(--dsl-control-size);
+  letter-spacing: 0;
+  color: var(--text-secondary);
+}
+html[data-appearance="instrument"] .context-host .ctx-collapse::before {
+  content: none;
+}
+html[data-appearance="instrument"]
+  :is(.dg-stage, .own-tree-title, .ch-path-title, .gg-axis-head, .bl-group-head) {
+  background: var(--instrument-surface-deep);
+}
+html[data-appearance="instrument"] :is(.xt, .filetree) {
+  --xt-line: var(--instrument-line-strong);
+}
+/* File-tree deep guides need a readable floor in both themes. Keep the
+   existing depth gradient and hue; do not recolor diagram surfaces. */
+html[data-appearance="instrument"] .filetree {
+  --xt-line: color-mix(in srgb, var(--text-secondary) 45%, var(--instrument-line-strong));
+}
+/* Do not overwrite declared diagram category fills or node borders. */
+html[data-appearance="instrument"] :is(.ctx-prose, .cb-head-action, .dg-edge-label) {
+  color: var(--text-secondary);
+}
+html[data-appearance="instrument"] :is(.own-unique, .own-owned) {
+  color: var(--ctx-success);
+  background: color-mix(in srgb, var(--ctx-success) var(--semantic-tint), var(--instrument-surface));
+}
+html[data-appearance="instrument"] :is(.own-shared, .own-object) {
+  color: var(--ctx-upstream);
+  background: color-mix(in srgb, var(--ctx-upstream) var(--semantic-tint), var(--instrument-surface));
+}
+html[data-appearance="instrument"] :is(.own-raw, .own-borrow, .own-ref, .own-manual) {
+  color: var(--ctx-retry);
+  background: color-mix(in srgb, var(--ctx-retry) var(--semantic-tint), var(--instrument-surface));
+}
+html[data-appearance="instrument"] .own-weak {
+  color: var(--ctx-overview);
+  background: color-mix(in srgb, var(--ctx-overview) var(--semantic-tint), var(--instrument-surface));
+}
+html[data-appearance="instrument"] .own-value {
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+}
+html[data-appearance="instrument"]
+  :is(.is-hot, .own-link-endpoint-active, .gg-card.is-related):not(
+    svg,
+    svg *,
+    .tl-moment,
+    .tl-multi-event,
+    .dsl-relation-label,
+    .own-link-label
+  ) {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+
+/* Continuous Context: phases and entries use hierarchy rather than nested cards. */
+html[data-appearance="instrument"] :is(.custom-block, .source-context, .reader-code) {
+  border-radius: var(--reader-radius);
+  border-color: var(--border-light);
+  margin-block: 16px;
+}
+html[data-appearance="instrument"] :is(.source-context, .reader-code) {
+  box-shadow: none;
+}
+html[data-appearance="instrument"] :is(.cb-head, .ctx-toolbar, .dg-toolbar, .reader-block-toggle) {
+  font-family: var(--reader-sans);
+  background: var(--bg-secondary);
+  border-color: var(--border-light);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+html[data-appearance="instrument"] :is(.ctx-context-item-card, .ctx-overview-card, .ctx-case, .ctx-common) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  margin-block: 4px;
+}
+html[data-appearance="instrument"]
+  :is(.ctx-context-item-head, .ctx-overview-head, .ctx-case-head, .ctx-common-head) {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ctx-tone, var(--ctx-overview)) 28%, var(--border-light));
+  padding: 8px 0;
+}
+html[data-appearance="instrument"] .ctx-prose {
+  color: var(--text);
+  font-size: calc(18px * var(--font-scale, 1));
+  padding: 4px 12px 6px;
+}
+html[data-appearance="instrument"] :is(.ctx-overview-body, .ctx-case-body, .ctx-common-body) {
+  padding: 4px 0 2px;
+  padding-inline-start: var(--section-indent, 16px);
+}
+html[data-appearance="instrument"] .ctx-source {
+  padding: 10px 12px;
+  gap: 6px 12px;
+  background: var(--reader-dsl-header);
+  border-color: var(--border-light);
+}
+html[data-appearance="instrument"] .ctx-source-label {
+  border: 0;
+  background: transparent;
+  color: var(--reader-source);
+  padding: 0;
+  font-family: var(--reader-sans);
+}
+html[data-appearance="instrument"] .ctx-toolbar {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+html[data-appearance="instrument"]
+  :is(.reader-block-toggle, .cb-head-action, .ctx-collapse, .xt-source-toggle) {
+  font-family: var(--reader-sans);
+}
+html[data-appearance="instrument"] :is(.xt-source-toggle, .cb-head-action) {
+  background: transparent;
+  box-shadow: none;
+  border-color: var(--border-light);
+}
+html[data-appearance="instrument"] .dsl-detail-popover {
+  border-color: var(--border-light);
+  animation: reader-enter var(--reader-motion, 180ms) ease-out;
+}
+@keyframes reader-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 1100px) {
+  .tb-action-label {
+    display: none;
+  }
+}
+@media (max-width: 368px) {
+  html[data-appearance="instrument"] .topbar {
+    padding-inline: 6px;
+  }
+  html[data-appearance="instrument"] .tb-brand {
+    flex: 1 1 100%;
+    min-inline-size: 0;
+    min-block-size: 40px;
+    padding-inline-end: 44px;
+  }
+  html[data-appearance="instrument"] .tb-brand > .reader-origin {
+    min-inline-size: 0;
+  }
+  html[data-appearance="instrument"] .tb-actions {
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+  html[data-appearance="instrument"] #btn-hide {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 6px;
+  }
+}
+html[data-appearance="instrument"]:where([data-reader-touch])
+  :is(.tb-btn, .tb-restore, .display-option-btn, .cv-mode-btn, .reader-info-button) {
+  min-width: 40px;
+  min-height: 40px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-appearance="instrument"]
+    :is(.topbar, .pane, button, summary, .dsl-detail-popover, .tb-display-pop, .reader-project-details) {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html[data-appearance="instrument"] .source-context {
+  overflow: visible;
+}
+
+/* Historical source chrome shares control typography; native Monaco widgets keep
+   their portal and editor geometry. The body-wide editor is never clipped. */
+html[data-appearance="instrument"] .airi-source-reader header {
+  font: 13px/1.5 var(--reader-sans);
+  background: var(--bg-surface);
+  border-color: var(--border-light);
+}
+html[data-appearance="instrument"] .airi-source-reader :is(.airi-source-title, .airi-source-trail) {
+  font-family: var(--reader-mono);
+}
+html[data-appearance="instrument"] .airi-source-reader :is(button, input) {
+  font-family: var(--reader-sans);
+}
+html[data-appearance="instrument"] .airi-source-status {
+  font: 12px/1.6 var(--reader-sans);
+  background: var(--bg-secondary);
+}
+
+/* Restore the historical illuminated reading panel. Only the empty decoration
+   host is composited; no filter, layout containment or full-page paint animation. */
+html[data-appearance="instrument"][data-page-kind="document"]:not(
+    [data-reader-main="source"],
+    [data-reader-main="terminal"]
+  )
+  .wrap-deco {
+  z-index: calc(var(--layer-content) + 1);
+}
+html[data-appearance="instrument"] .wrap-deco::before,
+html[data-appearance="instrument"] .wrap-deco::after {
+  right: var(--reading-map-w);
+}
+html[data-appearance="instrument"][data-theme="light"] .wrap-deco::before {
+  box-shadow:
+    inset 24px 0 36px -20px #ff669966,
+    inset -24px 0 36px -20px #ff669966,
+    inset 8px 0 22px -14px #ff8cb442,
+    inset -8px 0 22px -14px #ff8cb442;
+}
+html[data-appearance="instrument"][data-theme="dark"] .wrap-deco::before {
+  box-shadow:
+    inset 20px 0 30px -22px #fb72998c,
+    inset -20px 0 30px -22px #fb72998c,
+    inset 6px 0 18px -16px #ff8cb44d,
+    inset -6px 0 18px -16px #ff8cb44d;
+}
+html[data-appearance="instrument"] .wrap-deco::after {
+  background: none;
+}
+html[data-appearance="instrument"] .tb-display-pop .tb-help-pop {
+  padding: 8px 0 0;
+  max-width: 100%;
+}
+.tb-display-pop .tb-help-pop dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.tb-display-pop .tb-help-pop :is(dt, dd) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.tb-display-pop .tb-help-pop kbd {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 0;
+}
+.reader-version {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font: 12px/1.5 var(--reader-mono);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  padding-left: 9px;
+  border-left: 1px solid var(--border);
+}
+.reader-project > summary {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--reader-source);
+  border-bottom: 1px solid transparent;
+}
+.reader-project > summary::after {
+  content: "⌄";
+}
+.reader-project[open] > summary {
+  background: var(--reader-chrome);
+  border-bottom-color: var(--reader-source);
+}
+@media (max-width: 720px) {
+  .reader-project-details {
+    position: fixed;
+    left: 12px;
+    top: calc(100% + 8px);
+    width: calc(100vw - 24px);
+  }
+  .reader-version {
+    padding-left: 5px;
+    font-size: 11px;
+  }
+  .reader-project > summary {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+  html[data-appearance="instrument"] .wrap-deco::before,
+  html[data-appearance="instrument"] .wrap-deco::after {
+    left: 0;
+    right: 0;
+  }
+}
+
+/* State is an illuminated edge, following the historical instrument switches. */
+@media (any-hover: hover) {
+  html[data-appearance="instrument"] :is(.tb-btn, .display-option-btn, .cv-mode-btn):hover {
+    border-color: var(--border);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+}
+html[data-appearance="instrument"]
+  :is(.tb-btn, .ts-btn, .display-option-btn, .cv-mode-btn, .pane-search-launcher):enabled:active {
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+html[data-appearance="instrument"] :is(.tb-btn, .display-option-btn, .cv-mode-btn)[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-light));
+}
+
+/* Neutral structural surfaces; color remains in text, focus and activity. */
+html[data-appearance="instrument"] .reader-block-shell > .reader-block > .reader-block-toggle {
+  background: var(--reader-chrome);
+}
+html[data-appearance="instrument"] :is(.reader-info-button, .reader-section-info) {
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  min-width: 28px;
+  border-radius: 0;
+}
+.reader-info-button {
+  display: inline-flex;
+}
+:is(.reader-info-button, .reader-section-info) > svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Branch headings divide the full reading column; terminal headings stay inset. */
+@media (prefers-reduced-motion: no-preference) {
+  .reader-project-details {
+    animation: reader-reveal var(--motion-enter, 180ms) ease-out;
+  }
+  .reader-info-preview {
+    animation: reader-info-appear var(--motion-feedback, 140ms) ease-out;
+  }
+  @keyframes reader-info-appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes reader-reveal {
+    from {
+      opacity: 0;
+      translate: 0 -3px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+}
+.reader-repository-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  color: var(--reader-source);
+}
+.reader-project-details {
+  top: 100%;
+  border-radius: 0;
+  padding-top: 16px;
+}
+.reader-project-details::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -10px;
+  height: 10px;
+}
+.tb-help:focus-within .tb-help-pop {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.tb-help-pop {
+  max-height: calc(100dvh - var(--topbar-h) - 24px);
+  overflow-y: auto;
+  overflow-x: clip;
+  border-radius: 0;
+}
+.cb-type-watermark {
+  margin-inline-start: 14px;
+  opacity: 0.28;
+  font: 500 12px/1.4 var(--reader-mono);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+.cb-head-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  flex: 1;
+  min-width: 0;
+}
+.cb-head-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cb-head-action > span {
+  font-size: 0;
+}
+.cb-head-action > span::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg fill='none' stroke='black' stroke-width='1.3'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='M10 9v5m0-8v1'/%3E%3C/g%3E%3C/svg%3E")
+    center/contain no-repeat;
+}
+/* Roles retain text for assistive technology, with stable visual symbols. */
+.ctx-source-label,
+[data-dsl-detail-kind="source"] > b {
+  color: var(--reader-source);
+}
+.reader-symbol-action {
+  font-size: 0 !important;
+  min-width: 24px;
+}
+.reader-symbol-action::before {
+  content: "⌕";
+  font: 20px/1 var(--reader-sans);
+}
+.reader-symbol-action[data-reader-copy-symbol]::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  display: block;
+  background: currentColor;
+  mask: center/contain no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='black' stroke-width='1.3' d='M5 2h8v9H5zM3 5H2v9h8v-1'/%3E%3C/svg%3E");
+}
+
+html[data-appearance="instrument"] .dsl-detail-popover {
+  border-radius: 0;
+}

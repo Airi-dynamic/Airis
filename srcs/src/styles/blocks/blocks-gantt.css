@@ -1,0 +1,419 @@
+/* Time analysis lives in the same instrument frame as the other document figures. */
+.gantt-figure {
+  --gt-name: clamp(120px, 32cqw, 220px);
+  --gt-color: var(--ctx-overview);
+  --gt-lane-step: max(2.94117647em, 40px);
+  font-family: var(--reader-sans);
+}
+.gantt-figure .gt-overview {
+  height: 2em;
+  position: relative;
+  margin: 10px 14px;
+  background: var(--instrument-surface-deep);
+  overflow: hidden;
+  touch-action: none;
+}
+.gantt-figure .gt-overview i {
+  position: absolute;
+  height: 6px;
+  background: var(--gt-color);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.gantt-figure .gt-overview b {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-inline: 1px solid var(--accent);
+}
+.gantt-figure .gt-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 6px 12px;
+  font-size: var(--dsl-control-size);
+}
+.gantt-figure .gt-tools label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.gantt-figure .gt-tools input {
+  box-sizing: border-box;
+  min-height: 32px;
+  width: 112px;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--text);
+  background: var(--instrument-surface-deep);
+  border: 1px solid var(--instrument-line);
+  font: inherit;
+  padding: 4px;
+}
+.gantt-figure button {
+  color: var(--text-secondary);
+  font: inherit;
+  background: var(--instrument-surface-deep);
+  border: 1px solid var(--instrument-line);
+  border-radius: 0;
+  padding: 3px 7px;
+}
+.gantt-figure button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.gantt-figure button:disabled {
+  opacity: 0.5;
+}
+.gantt-figure .gt-tools button {
+  min-width: 32px;
+  min-height: 32px;
+}
+:where(html[data-reader-touch]) {
+  .gantt-figure .gt-tools :is(button, input) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+.gantt-figure .gt-scroll {
+  overflow: auto;
+  max-height: 720px;
+  overscroll-behavior: contain;
+}
+.gantt-figure .gt-stage {
+  position: relative;
+  min-width: 1100px;
+}
+.gantt-figure :is(.gt-ruler, .gt-track) {
+  display: grid;
+  grid-template-columns: var(--gt-name) minmax(0, 1fr);
+  min-width: 0;
+}
+.gantt-figure .gt-ruler {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--instrument-surface-deep);
+  min-height: 2.3529em;
+}
+.gantt-figure .gt-ticks {
+  position: relative;
+  margin: 0 18px;
+  font: var(--dsl-control-size)/1.4 var(--reader-mono);
+}
+.gantt-figure .gt-ticks span {
+  position: absolute;
+  top: 12px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.gantt-figure .gt-ticks span:first-child {
+  transform: none;
+}
+.gantt-figure .gt-ticks span:last-child {
+  transform: translateX(-100%);
+}
+.gantt-figure .gt-track {
+  border-bottom: 1px solid var(--instrument-line);
+  position: relative;
+}
+.gantt-figure .gt-track-name {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+  align-content: center;
+  padding: 8px 8px 8px calc(8px + var(--gt-depth, 0) * 10px);
+  background: var(--instrument-surface);
+  overflow-wrap: anywhere;
+  min-height: 2.4706em;
+  font-size: 1em;
+  border-right: 1px solid var(--instrument-line);
+}
+.gantt-figure .gt-track-name button {
+  border: 0;
+  text-align: left;
+  background: transparent;
+  padding: 0;
+}
+.gantt-figure .gt-track-count {
+  color: var(--text-secondary);
+  font-size: var(--dsl-control-size);
+}
+.gantt-figure .gt-track-plot {
+  position: relative;
+  margin: 0 18px;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(20% - 1px),
+    var(--instrument-line) calc(20% - 1px),
+    var(--instrument-line) 20%
+  );
+}
+.gantt-figure .gt-summary {
+  position: absolute;
+  top: 19px;
+  height: 6px;
+  background: var(--gt-track-color, var(--ctx-overview));
+  opacity: 0.25;
+  pointer-events: none;
+}
+.gantt-figure .gt-event {
+  position: absolute;
+  height: max(2em, 32px);
+  min-width: 0;
+  background: color-mix(in srgb, var(--gt-color) 23%, var(--instrument-surface));
+  display: flex;
+  container-type: inline-size;
+}
+.gantt-figure :is(.gt-event, .gt-legend span)[data-state="waiting"] {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--text-secondary) 15%, transparent) 5px 6px
+  );
+}
+.gantt-figure :is(.gt-event, .gt-legend span)[data-state="blocked"] {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 5px,
+    color-mix(in srgb, var(--text-secondary) 22%, transparent) 5px 7px
+  );
+}
+.gantt-figure .gt-event-select {
+  border: 0;
+  background: transparent;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  text-align: left;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 4px 6px;
+  font-size: 1em;
+  overflow: hidden;
+}
+.gantt-figure .gt-event[data-dsl-detail-owner] .gt-event-select {
+  padding-right: 40px;
+}
+.gantt-figure .gt-event-title {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+}
+.gantt-figure .gt-event-duration {
+  color: var(--text-secondary);
+  font: var(--dsl-control-size)/1 var(--reader-mono);
+  flex-shrink: 0;
+}
+.gantt-figure .gt-event > .dsl-detail-pin {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+.gantt-figure .gt-event.is-selected {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  z-index: 3;
+}
+.gantt-figure .gt-event.is-related:not(.is-selected) {
+  outline: 1px solid var(--instrument-line-strong);
+}
+.gantt-figure .gt-event.is-dim {
+  opacity: 0.3;
+}
+.gantt-figure .gt-milestone {
+  width: 20px !important;
+  min-width: 20px;
+  transform: translateX(-10px);
+  background: transparent;
+  container-type: normal;
+}
+.gantt-figure .gt-milestone::before {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  top: 50%;
+  left: 2px;
+  background: var(--gt-color);
+  transform: translateY(-50%) rotate(45deg);
+  pointer-events: none;
+}
+.gantt-figure .gt-milestone .gt-event-title,
+.gantt-figure .gt-milestone .gt-event-duration {
+  display: none;
+}
+.gantt-figure .gt-counter svg {
+  width: 100%;
+  height: 4.2353em;
+  max-width: none;
+  overflow: hidden;
+}
+.gantt-figure .gt-dependencies {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 2;
+}
+.gantt-figure .gt-selection {
+  padding: 8px 12px;
+  min-height: 36px;
+  font-size: var(--dsl-support-size);
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--instrument-line);
+}
+.gantt-figure .gt-event-list {
+  padding: 8px 12px;
+  font-size: var(--dsl-control-size);
+  border-top: 1px solid var(--instrument-line);
+  overflow-wrap: anywhere;
+}
+.gantt-figure .gt-event-list ul {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+.gantt-figure .gt-event-list li + li {
+  margin-top: 7px;
+}
+.gantt-figure .gt-event-list :is(button, .gt-task-name) {
+  font-size: var(--dsl-support-size);
+}
+.gantt-figure .gt-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 4px 12px 10px;
+  font-size: var(--dsl-control-size);
+  color: var(--text-secondary);
+}
+.gantt-figure .gt-legend span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.gantt-figure .gt-legend i {
+  width: 18px;
+  height: 7px;
+  background: var(--gt-color);
+  opacity: 0.4;
+}
+@container (max-width:170px) {
+  .gantt-figure .gt-event-duration {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .gantt-figure .gt-tools label {
+    max-width: 100%;
+  }
+  .gantt-figure .gt-tools input {
+    font-size: max(16px, var(--dsl-control-size));
+  }
+}
+
+.gantt-figure [hidden] {
+  display: none !important;
+}
+
+.gantt-figure .gt-track[data-gantt-color] > .gt-track-name {
+  box-shadow: inset 2px 0 0 var(--gt-track-color);
+}
+
+/* Narrow time intervals retain their duration; their details live in the
+   selection row instead of overlapping adjacent intervals. */
+@container (max-width: 60px) {
+  .gantt-figure .gt-event > .dsl-detail-pin {
+    display: none;
+  }
+}
+.gantt-figure .gt-milestone > .dsl-detail-pin {
+  display: none;
+}
+.gantt-figure .gt-selection {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+  background: transparent;
+}
+.gantt-figure .gt-selection > [data-gantt-selection] {
+  flex: 1;
+  min-width: 0;
+}
+.gantt-figure .gt-selected-detail {
+  flex: none;
+}
+.gantt-figure .gt-event-list {
+  background: transparent;
+}
+
+@container (max-width:60px) {
+  .gantt-figure .gt-event-select {
+    padding: 0 !important;
+  }
+  .gantt-figure :is(.gt-event-title, .gt-event-duration) {
+    display: none;
+  }
+}
+
+:where(html[data-reader-touch]) {
+  .gantt-figure {
+    --gt-lane-step: max(2.94117647em, 56px);
+  }
+  .gantt-figure .gt-event {
+    min-height: 44px;
+  }
+  .gantt-figure .gt-event[data-dsl-detail-owner] .gt-event-select {
+    padding-right: 52px;
+  }
+}
+
+.gantt-figure .gt-milestone .gt-event-select {
+  padding: 0 !important;
+}
+
+.gantt-figure .gt-tools {
+  border-bottom: 1px solid var(--instrument-line);
+  background: var(--instrument-surface-deep);
+}
+.gantt-figure .gt-legend {
+  padding: 4px 12px;
+  font-size: var(--dsl-control-size);
+}
+.gantt-figure .gt-track-name {
+  font-size: var(--dsl-support-size);
+  align-content: start;
+  align-items: baseline;
+}
+.gantt-figure .gt-event-list button {
+  min-height: 32px;
+}
+:where(html[data-reader-touch]) {
+  .gantt-figure .gt-event-list button {
+    min-height: 44px;
+  }
+}
+
+/* Native date fields size from their complete localized date and calendar
+   affordance. A fixed numeric-field width clips them as reader fonts grow. */
+.gantt-figure .gt-tools input[type="date"] {
+  width: auto;
+  flex: none;
+}
+.gantt-figure .gt-range-controls label {
+  max-width: 100%;
+  flex-wrap: wrap;
+}

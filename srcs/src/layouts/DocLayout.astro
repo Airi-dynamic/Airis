@@ -1,0 +1,137 @@
+---
+/**
+ * Astro 兼容页面骨架，保留给框架检查与迁移对照。
+ * 默认开发与构建使用 compiler 的同一文档管线；这里不是正式交付入口。
+ * 交互共享 src/client/app.ts，框架预览通过 Vite 加载源文件。
+ */
+import { publicConfigCss } from "../../scripts/config/public-config.mjs";
+import AppShell from "../components/AppShell";
+import TocNav from "../components/TocNav";
+import ChaptersNav from "../components/ChaptersNav";
+import { computeTocRange } from "../components/page-meta";
+import type { TocEntry, ChapterEntry } from "../components/types";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { identityFor, projectConfig, projectRootPath } from "../../scripts/project-config.mjs";
+import "../styles/reader.css";
+import { readingPreferencesScript } from "../shared/reader/reading-preferences";
+import { BOOT_TIMEOUT_SCRIPT } from "../components/boot-timeout";
+import { BOOT_HEARTBEAT_SCRIPT } from "../components/boot-heartbeat";
+import { ReaderSettings } from "../components/ReaderSettings";
+import { DEFAULTS } from "../client/reader/preferences/defaults";
+import { readCollectionSearch } from "../../scripts/search/collection-search.mjs";
+import { relativeCollectionIndex, relativeSiteIndex } from "../shared/search/search-resources";
+
+interface Props {
+  title: string;
+  toc: TocEntry[];
+  chapters: ChapterEntry[];
+  currentSlug: string;
+  /** 集合 id（src 下的相对路径，可含 `/`）。介绍页不属于任何集合，留空即可 —— 它旁边
+      的那份索引就是根索引，层数为 0 的推导同样成立，不需要单独的 standalone 开关。 */
+  collection?: string | null;
+  sourceDigest: string;
+}
+
+const { title, toc, chapters, currentSlug, collection = null, sourceDigest } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const sourceRoot =
+  process.env[projectConfig.build.env.canonicalSourceRoot] ??
+  path.join(projectRootPath, projectConfig.site.srcRoot);
+const searchFeatures = collection
+  ? readCollectionSearch(path.join(sourceRoot, collection))
+  : { includeInSite: false };
+const searchIndexUrl = collection
+  ? `${base}/${collection}/${projectConfig.site.indexFile}`
+  : `${base}/${projectConfig.site.indexFile}`;
+const indexFile = projectConfig.site.indexFile;
+/* 页面与所属集合索引同级；站点根索引在产物根。介绍页不属于任何集合，它旁边的那份
+   索引就是根索引，所以为空集合的推导同样成立。 */
+const searchLocalIndexUrl = relativeCollectionIndex(currentSlug, collection, indexFile);
+const searchSiteIndexUrl = relativeSiteIndex(currentSlug, indexFile);
+const identity = identityFor(collection);
+const siteReleaseUrl = relativeSiteIndex(currentSlug, projectConfig.site.releaseFile);
+const releaseUrl = collection
+  ? relativeCollectionIndex(currentSlug, collection, projectConfig.site.releaseFile)
+  : siteReleaseUrl;
+
+/* 首个 h1 是章标题本身，不进左栏；目录范围与左栏条目由 page-meta 共享逻辑推导。 */
+const { tocItems, tocMinDepth, tocMaxDepth } = computeTocRange(toc);
+/* 美术资源内嵌为 data URI，保持兼容预览不依赖单独的图片请求。
+   代价是每页各带一份：立绘用 webp 而不是原始 PNG，1004KB → 95KB，
+   base64 后每页省下约 1.2MB。站点的 WebP 立绘 是离线转好的派生物
+   （sharp，宽 1240、q74；渲染上限 520×760 CSS px，够 2x 屏），
+   构建直接读取 WebP，无需运行图片转换。
+   文件名与目录取集中配置 site.assets。 */
+const assetsDir = path.join(projectRootPath, projectConfig.site.assets.dir);
+const dataUri = (name: string) => {
+  const bytes = readFileSync(path.join(assetsDir, name));
+  const mime = name.endsWith(".webp") ? "image/webp" : "image/png";
+  return `data:${mime};base64,${bytes.toString("base64")}`;
+};
+const logoUrl = dataUri(projectConfig.site.assets.logo);
+const mascotUrl = dataUri(projectConfig.site.assets.mascot);
+const defaultTheme = projectConfig.site.defaultTheme;
+---
+
+<!doctype html>
+<html
+  lang="zh-CN"
+  data-theme={defaultTheme}
+  data-brand="pink"
+  data-appearance="instrument"
+  data-theme-storage-key={projectConfig.site.themeStorageKey}
+  data-page-version={sourceDigest}
+  class="is-booting"
+  data-page-kind="document"
+  data-search-include-in-site={searchFeatures.includeInSite ? undefined : "false"}
+>
+  <head>
+    <meta charset="utf-8" />
+    <style is:inline set:html={publicConfigCss(projectConfig)}></style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name={projectConfig.site.sourceDigestMeta} content={sourceDigest} />
+    <title>{title}</title>
+    <script is:inline set:html={readingPreferencesScript()}></script>
+    <script is:inline set:html={BOOT_TIMEOUT_SCRIPT}></script>
+  </head>
+  <body>
+    <AppShell
+      chapterTitle={title}
+      collection={collection}
+      documentPath={`/usr/share/doc/airi/${currentSlug}`}
+      sourceDigest={sourceDigest}
+      logoUrl={logoUrl}
+      mascotUrl={mascotUrl}
+      identity={identity}
+      showCredit={projectConfig.site.showCredit}
+      releaseUrl={releaseUrl}
+      releaseFallbackUrl={collection ? siteReleaseUrl : undefined}
+      portalUrl={relativeSiteIndex(currentSlug, projectConfig.site.portal.output)}
+      searchIndexUrl={searchIndexUrl}
+      searchLocalIndexUrl={searchLocalIndexUrl}
+      searchSiteIndexUrl={searchSiteIndexUrl}
+      tocMinDepth={tocMinDepth}
+      tocMaxDepth={tocMaxDepth}
+      bookmarkCacheCapacity={DEFAULTS.bookmarkCacheCapacity}
+      bootHeartbeatScript={BOOT_HEARTBEAT_SCRIPT}
+    >
+      <ReaderSettings slot="readerSettings" />
+      <TocNav slot="leftPane" tocItems={tocItems} />
+
+      <ChaptersNav slot="rightPane" chapters={chapters} currentSlug={currentSlug} />
+
+      <slot />
+    </AppShell>
+
+    {/* dev 直接交给 Vite；正式构建只留占位，postbuild 注入唯一生产 bundle。 */}
+    {import.meta.env.DEV ? (
+      <>
+        <script is:inline type="module" src={`${base}/src/client/app.ts`}></script>
+        <script is:inline type="module" src={`${base}/src/client/diagram/diagram.ts`}></script>
+      </>
+    ) : (
+      <script is:inline data-airi-client-placeholder></script>
+    )}
+  </body>
+</html>

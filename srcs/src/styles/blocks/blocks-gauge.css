@@ -1,0 +1,410 @@
+/* gauge：量表。 */
+
+.gauge .gg-span .ch-bk {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border: 1.5px solid var(--xt-line);
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+}
+.gauge .gg-span > b {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-top: 1px;
+  font-family: var(--reader-sans);
+  white-space: normal;
+  max-width: 150px;
+  text-align: center;
+  word-break: break-word;
+}
+.cb-guide .ch-step {
+  display: inline-block;
+  padding: 1px 10px;
+  font-size: 11px;
+  border: 1.5px solid var(--xt-line);
+  border-radius: 4px;
+  background: var(--bg-secondary);
+}
+
+/* ══ gauge 空间区间/游标位置图:横向轴 + 刻度│ + 游标● + 区间带 ══ */
+.gauge .gg-wrap {
+  padding: 12px 22px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+}
+.gauge .gg-axis-head {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 2px;
+  font-family: var(--reader-sans);
+}
+.gauge .gg-body {
+  position: relative;
+  margin: 0 24px 0 8px;
+  min-width: 760px;
+}
+.gauge .gg-axis {
+  position: absolute;
+  left: -8px;
+  right: -20px;
+  top: var(--gg-axis-y, 26px);
+  color: var(--xt-line);
+  border-top: 1.5px solid currentColor;
+}
+.gauge .gg-axis::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 8px;
+  height: 9px;
+  right: -1px;
+  top: 50%;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  transform: translateY(-50%);
+}
+.gauge .gg-item {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: calc(var(--gg-axis-y, 26px) - 6px); /* 标签分层不推离轴线 */
+}
+/* The position carrier includes the entire axis spacer, not a visible card. */
+html[data-appearance="instrument"] .gauge .gg-item.is-hot {
+  outline: none;
+}
+.gauge .gg-item.is-hot .gg-tick {
+  border-color: var(--accent);
+}
+.gauge .gg-card {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  height: auto !important;
+  min-width: min-content;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--instrument-surface-deep);
+  box-shadow: inset 0 2px 0 color-mix(in srgb, var(--link) 40%, transparent);
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.16s ease,
+    opacity 0.16s ease;
+}
+.gauge .gg-card .gg-item-label {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.gauge .gg-card .gg-value,
+.gauge .gg-span .gg-span-range {
+  font:
+    700 10px/16px ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  color: var(--text-secondary);
+  letter-spacing: 0.01em;
+}
+.gauge .gg-card .gg-value {
+  align-self: flex-start;
+  padding: 2px 0 4px;
+  border-bottom: 1px solid var(--instrument-line);
+  align-self: stretch;
+  color: var(--link);
+  font-variant-numeric: tabular-nums;
+}
+.gauge .gg-span .gg-span-range {
+  display: block;
+  margin-bottom: 1px;
+}
+.gauge .gg-card.is-hot .gg-item-label {
+  color: var(--accent);
+  font-weight: 600;
+}
+.gauge .gg-tick {
+  width: 0;
+  height: 12px;
+  border-left: 1.5px solid var(--xt-line);
+}
+.gauge .gg-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin: 1.5px 0 1.5px;
+  box-shadow: 0 0 4px var(--glow);
+}
+.gauge .gg-card .gg-name {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 2px 6px;
+  border: 1px solid color-mix(in srgb, var(--link) 48%, var(--border));
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--link) 8%, var(--bg-surface));
+  font:
+    600 11px/16px ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  color: var(--link);
+  overflow-wrap: anywhere;
+}
+.gauge .gg-card .gg-sub {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.gauge .gg-leaders {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.gauge .gg-leaders line {
+  vector-effect: non-scaling-stroke;
+  stroke: var(--xt-line);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.58;
+  transition:
+    stroke 0.16s ease,
+    stroke-width 0.16s ease,
+    opacity 0.16s ease;
+}
+.gauge .gg-card:hover,
+.gauge .gg-card:focus-visible,
+.gauge .gg-card.is-related {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--pane-active-bg);
+  box-shadow:
+    0 0 12px var(--glow),
+    inset 0 -2px 0 var(--accent);
+}
+.gauge .gg-body.has-gg-focus .gg-card:not(.is-related),
+.gauge .gg-body.has-gg-focus .gg-span:not(.is-related) {
+  opacity: 0.38;
+}
+.gauge .gg-item.is-related :is(.gg-tick, .gg-dot) {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  box-shadow: 0 0 8px var(--glow);
+}
+.gauge .gg-leaders line.is-related {
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 1;
+}
+.gauge .gg-span.is-related > b {
+  color: var(--accent);
+  text-shadow: 0 0 6px var(--glow);
+}
+.gauge .gg-span.is-related .ch-bk {
+  border-color: var(--accent);
+}
+.gauge .gg-card:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+.gauge .gg-span {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.gauge .gg-span > b {
+  flex: none;
+  width: max-content;
+}
+.gauge[data-numeric-layout-ready="true"] .gg-span > b {
+  position: absolute;
+  top: 8px;
+  max-width: 360px;
+}
+.gauge[data-numeric-layout-ready="true"] .gg-card {
+  min-width: min-content;
+  justify-content: flex-start;
+}
+.gauge[data-numeric-layout-ready="true"] .gg-name {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.gauge[data-numeric-layout-ready="true"] :is(.gg-item-label, .gg-sub) {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.gauge .gg-span.is-start {
+  align-items: flex-start;
+}
+.gauge .gg-span.is-end {
+  align-items: flex-end;
+}
+.cb-guide .gg-dot-demo {
+  color: var(--accent);
+  font-size: 12px;
+}
+.cb-guide .gg-tick-demo {
+  color: var(--xt-line);
+  font-weight: 700;
+}
+.cb-guide .gg-value-demo {
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  font:
+    700 10px/15px ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  color: var(--text-secondary);
+}
+
+/* ══ gmatrix 数学矩阵排版:⎡⎣⎤⎦ 方括号 + 行注 + 运算符 ══ */
+
+/* Native paged gauge records retain the original cards and numeric labels. */
+.dg-scale .gg-card {
+  top: 0;
+  left: 0;
+}
+.dg-scale .gg-marker {
+  top: 0;
+  left: 0;
+  min-width: 0;
+  max-width: none;
+  width: max-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  line-height: 0;
+  pointer-events: none;
+}
+.dg-scale .gg-range-label {
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 0;
+  border-inline-start: 1px solid var(--instrument-line-strong);
+  background: transparent;
+  box-shadow: none;
+}
+.dg-scale .gg-range-content {
+  max-width: var(--dg-node-max-width, 360px);
+  margin: 0;
+  min-width: 0;
+}
+.dg-scale .dg-group {
+  top: 0;
+  left: 0;
+  border: 0;
+  background: transparent;
+}
+.dg-scale .dg-group > .gg-axis-head {
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: var(--dg-gauge-width, 760px);
+  font-family: var(--reader-sans);
+  font-size: var(--dsl-text-size);
+  line-height: 1.58;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.dg-scale .dg-stage .dsl-detail-pin {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 6px;
+}
+.dg-scale .dg-stage .dsl-detail-pin > svg {
+  width: 18px;
+  height: 18px;
+}
+.dg-scale .dg-edge-line {
+  stroke: var(--xt-line);
+  stroke-width: 1.5;
+}
+.dg-scale .dg-edge-weak .dg-edge-line {
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.58;
+}
+.dg-scale .dg-edge.is-active .dg-edge-line {
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 1;
+}
+.dg-scale .gg-marker.is-related :is(.gg-dot, .gg-tick) {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  box-shadow: 0 0 8px var(--glow);
+}
+.dg-scale.has-gg-focus :is(.gg-card, .gg-range-label):not(.is-related) {
+  opacity: 0.38;
+}
+.gauge-tail > .cb-tail-prose {
+  padding: 10px 18px 12px;
+}
+.gauge-tail > .cb-tail-prose > :first-child {
+  margin-top: 0;
+}
+.gauge-tail :is(.sc-prose, .sc-prose-list) {
+  font-size: var(--dsl-text-size);
+  line-height: 1.75;
+}
+:where(html[data-reader-touch]) {
+  .dg-scale .dg-stage .dsl-detail-pin {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+.dg-scale .gg-range-content {
+  display: grid;
+  gap: 5px;
+}
+.dg-scale .gg-range-description {
+  font-weight: 400;
+  line-height: 1.55;
+}
+.dg-scale .gg-span-range {
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+  color: var(--link);
+}
+
+.gauge .gg-scale {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-secondary);
+  font: 11px/1.4 var(--reader-mono);
+  white-space: nowrap;
+}

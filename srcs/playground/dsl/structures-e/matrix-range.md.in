@@ -1,0 +1,887 @@
+# 【结构范围】矩阵共享轨道与连续数据带
+
+所有行共同决定比较列的真实最小和最大贡献。检查首尾、续带、来源、长标签、横向滚动和字号变化。
+
+~~~table 全部行的共享比较轨道
+corner 比较对象
+cols 序号 | 阅读与提交 | 资源释放
+row 对象_0001 | `1` | `ReadMatrix_0001()` @reader/segments.cpp:L1-L4 => 可读 // MatrixLayout_0001，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0002 | `2` | `ReadMatrix_0002()` => 可读 // MatrixLayout_0002，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0003 | `3` | `ReadMatrix_0003()` => 可读 // MatrixLayout_0003，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0004 | `4` | `ReadMatrix_0004()` => 可读 // MatrixLayout_0004，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0005 | `5` | `ReadMatrix_0005()` => 可读 // MatrixLayout_0005，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0006 | `6` | `ReadMatrix_0006()` => 可读 // MatrixLayout_0006，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0007 | `7` | `ReadMatrix_0007()` => 可读 // MatrixLayout_0007，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0008 | `8` | `ReadMatrix_0008()` => 可读 // MatrixLayout_0008，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0009 | `9` | `ReadMatrix_0009()` => 可读 // MatrixLayout_0009，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0010 | `10` | `ReadMatrix_0010()` => 可读 // MatrixLayout_0010，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0011 | `11` | `ReadMatrix_0011()` => 可读 // MatrixLayout_0011，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0012 | `12` | `ReadMatrix_0012()` => 可读 // MatrixLayout_0012，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0013 | `13` | `ReadMatrix_0013()` => 可读 // MatrixLayout_0013，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0014 | `14` | `ReadMatrix_0014()` => 可读 // MatrixLayout_0014，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0015 | `15` | `ReadMatrix_0015()` => 可读 // MatrixLayout_0015，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0016 | `16` | `ReadMatrix_0016()` => 可读 // MatrixLayout_0016，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0017 | `17` | `ReadMatrix_0017()` => 可读 // MatrixLayout_0017，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0018 | `18` | `ReadMatrix_0018()` => 可读 // MatrixLayout_0018，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0019 | `19` | `ReadMatrix_0019()` => 可读 // MatrixLayout_0019，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0020 | `20` | `ReadMatrix_0020()` => 可读 // MatrixLayout_0020，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0021 | `21` | `ReadMatrix_0021()` => 可读 // MatrixLayout_0021，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0022 | `22` | `ReadMatrix_0022()` => 可读 // MatrixLayout_0022，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0023 | `23` | `ReadMatrix_0023()` => 可读 // MatrixLayout_0023，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0024 | `24` | `ReadMatrix_0024()` => 可读 // MatrixLayout_0024，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0025 | `25` | `ReadMatrix_0025()` => 可读 // MatrixLayout_0025，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0026 | `26` | `ReadMatrix_0026()` => 可读 // MatrixLayout_0026，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0027 | `27` | `ReadMatrix_0027()` => 可读 // MatrixLayout_0027，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0028 | `28` | `ReadMatrix_0028()` => 可读 // MatrixLayout_0028，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0029 | `29` | `ReadMatrix_0029()` => 可读 // MatrixLayout_0029，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0030 | `30` | `ReadMatrix_0030()` => 可读 // MatrixLayout_0030，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0031 | `31` | `ReadMatrix_0031()` => 可读 // MatrixLayout_0031，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0032 | `32` | `ReadMatrix_0032()` => 可读 // MatrixLayout_0032，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0033 | `33` | `ReadMatrix_0033()` => 可读 // MatrixLayout_0033，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0034 | `34` | `ReadMatrix_0034()` => 可读 // MatrixLayout_0034，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0035 | `35` | `ReadMatrix_0035()` => 可读 // MatrixLayout_0035，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0036 | `36` | `ReadMatrix_0036()` => 可读 // MatrixLayout_0036，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0037 | `37` | `ReadMatrix_0037()` => 可读 // MatrixLayout_0037，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0038 | `38` | `ReadMatrix_0038()` => 可读 // MatrixLayout_0038，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0039 | `39` | `ReadMatrix_0039()` => 可读 // MatrixLayout_0039，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0040 | `40` | `ReadMatrix_0040()` => 可读 // MatrixLayout_0040，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0041 | `41` | `ReadMatrix_0041()` => 可读 // MatrixLayout_0041，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0042 | `42` | `ReadMatrix_0042()` => 可读 // MatrixLayout_0042，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0043 | `43` | `ReadMatrix_0043()` => 可读 // MatrixLayout_0043，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0044 | `44` | `ReadMatrix_0044()` => 可读 // MatrixLayout_0044，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0045 | `45` | `ReadMatrix_0045()` => 可读 // MatrixLayout_0045，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0046 | `46` | `ReadMatrix_0046()` => 可读 // MatrixLayout_0046，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0047 | `47` | `ReadMatrix_0047()` => 可读 // MatrixLayout_0047，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0048 | `48` | `ReadMatrix_0048()` => 可读 // MatrixLayout_0048，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0049 | `49` | `ReadMatrix_0049()` => 可读 // MatrixLayout_0049，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0050 | `50` | `ReadMatrix_0050()` => 可读 // MatrixLayout_0050，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0051 | `51` | `ReadMatrix_0051()` => 可读 // MatrixLayout_0051，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0052 | `52` | `ReadMatrix_0052()` => 可读 // MatrixLayout_0052，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0053 | `53` | `ReadMatrix_0053()` => 可读 // MatrixLayout_0053，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0054 | `54` | `ReadMatrix_0054()` => 可读 // MatrixLayout_0054，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0055 | `55` | `ReadMatrix_0055()` => 可读 // MatrixLayout_0055，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0056 | `56` | `ReadMatrix_0056()` => 可读 // MatrixLayout_0056，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0057 | `57` | `ReadMatrix_0057()` => 可读 // MatrixLayout_0057，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0058 | `58` | `ReadMatrix_0058()` => 可读 // MatrixLayout_0058，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0059 | `59` | `ReadMatrix_0059()` => 可读 // MatrixLayout_0059，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0060 | `60` | `ReadMatrix_0060()` => 可读 // MatrixLayout_0060，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0061 | `61` | `ReadMatrix_0061()` => 可读 // MatrixLayout_0061，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0062 | `62` | `ReadMatrix_0062()` => 可读 // MatrixLayout_0062，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0063 | `63` | `ReadMatrix_0063()` => 可读 // MatrixLayout_0063，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0064 | `64` | `ReadMatrix_0064()` => 可读 // MatrixLayout_0064，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0065 | `65` | `ReadMatrix_0065()` => 可读 // MatrixLayout_0065，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0066 | `66` | `ReadMatrix_0066()` => 可读 // MatrixLayout_0066，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0067 | `67` | `ReadMatrix_0067()` => 可读 // MatrixLayout_0067，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0068 | `68` | `ReadMatrix_0068()` => 可读 // MatrixLayout_0068，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0069 | `69` | `ReadMatrix_0069()` => 可读 // MatrixLayout_0069，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0070 | `70` | `ReadMatrix_0070()` => 可读 // MatrixLayout_0070，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0071 | `71` | `ReadMatrix_0071()` => 可读 // MatrixLayout_0071，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0072 | `72` | `ReadMatrix_0072()` => 可读 // MatrixLayout_0072，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0073 | `73` | `ReadMatrix_0073()` => 可读 // MatrixLayout_0073，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0074 | `74` | `ReadMatrix_0074()` => 可读 // MatrixLayout_0074，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0075 | `75` | `ReadMatrix_0075()` => 可读 // MatrixLayout_0075，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0076 | `76` | `ReadMatrix_0076()` => 可读 // MatrixLayout_0076，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0077 | `77` | `ReadMatrix_0077()` => 可读 // MatrixLayout_0077，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0078 | `78` | `ReadMatrix_0078()` => 可读 // MatrixLayout_0078，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0079 | `79` | `ReadMatrix_0079()` => 可读 // MatrixLayout_0079，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0080 | `80` | `ReadMatrix_0080()` => 可读 // MatrixLayout_0080，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0081 | `81` | `ReadMatrix_0081()` => 可读 // MatrixLayout_0081，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0082 | `82` | `ReadMatrix_0082()` => 可读 // MatrixLayout_0082，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0083 | `83` | `ReadMatrix_0083()` => 可读 // MatrixLayout_0083，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0084 | `84` | `ReadMatrix_0084()` => 可读 // MatrixLayout_0084，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0085 | `85` | `ReadMatrix_0085()` => 可读 // MatrixLayout_0085，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0086 | `86` | `ReadMatrix_0086()` => 可读 // MatrixLayout_0086，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0087 | `87` | `ReadMatrix_0087()` => 可读 // MatrixLayout_0087，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0088 | `88` | `ReadMatrix_0088()` => 可读 // MatrixLayout_0088，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0089 | `89` | `ReadMatrix_0089()` => 可读 // MatrixLayout_0089，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0090 | `90` | `ReadMatrix_0090()` => 可读 // MatrixLayout_0090，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0091 | `91` | `ReadMatrix_0091()` => 可读 // MatrixLayout_0091，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0092 | `92` | `ReadMatrix_0092()` => 可读 // MatrixLayout_0092，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0093 | `93` | `ReadMatrix_0093()` => 可读 // MatrixLayout_0093，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0094 | `94` | `ReadMatrix_0094()` => 可读 // MatrixLayout_0094，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0095 | `95` | `ReadMatrix_0095()` => 可读 // MatrixLayout_0095，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0096 | `96` | `ReadMatrix_0096()` => 可读 // MatrixLayout_0096，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0097 | `97` | `ReadMatrix_0097()` => 可读 // MatrixLayout_0097，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0098 | `98` | `ReadMatrix_0098()` => 可读 // MatrixLayout_0098，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0099 | `99` | `ReadMatrix_0099()` => 可读 // MatrixLayout_0099，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0100 | `100` | `ReadMatrix_0100()` => 可读 // MatrixLayout_0100，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0101 | `101` | `ReadMatrix_0101()` => 可读 // MatrixLayout_0101，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0102 | `102` | `ReadMatrix_0102()` => 可读 // MatrixLayout_0102，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0103 | `103` | `ReadMatrix_0103()` => 可读 // MatrixLayout_0103，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0104 | `104` | `ReadMatrix_0104()` => 可读 // MatrixLayout_0104，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0105 | `105` | `ReadMatrix_0105()` => 可读 // MatrixLayout_0105，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0106 | `106` | `ReadMatrix_0106()` => 可读 // MatrixLayout_0106，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0107 | `107` | `ReadMatrix_0107()` => 可读 // MatrixLayout_0107，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0108 | `108` | `ReadMatrix_0108()` => 可读 // MatrixLayout_0108，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0109 | `109` | `ReadMatrix_0109()` => 可读 // MatrixLayout_0109，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0110 | `110` | `ReadMatrix_0110()` => 可读 // MatrixLayout_0110，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0111 | `111` | `ReadMatrix_0111()` => 可读 // MatrixLayout_0111，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0112 | `112` | `ReadMatrix_0112()` => 可读 // MatrixLayout_0112，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0113 | `113` | `ReadMatrix_0113()` => 可读 // MatrixLayout_0113，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0114 | `114` | `ReadMatrix_0114()` => 可读 // MatrixLayout_0114，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0115 | `115` | `ReadMatrix_0115()` => 可读 // MatrixLayout_0115，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0116 | `116` | `ReadMatrix_0116()` => 可读 // MatrixLayout_0116，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0117 | `117` | `ReadMatrix_0117()` => 可读 // MatrixLayout_0117，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0118 | `118` | `ReadMatrix_0118()` => 可读 // MatrixLayout_0118，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0119 | `119` | `ReadMatrix_0119()` => 可读 // MatrixLayout_0119，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0120 | `120` | `ReadMatrix_0120()` => 可读 // MatrixLayout_0120，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0121 | `121` | `ReadMatrix_0121()` => 可读 // MatrixLayout_0121，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0122 | `122` | `ReadMatrix_0122()` => 可读 // MatrixLayout_0122，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0123 | `123` | `ReadMatrix_0123()` => 可读 // MatrixLayout_0123，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0124 | `124` | `ReadMatrix_0124()` => 可读 // MatrixLayout_0124，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0125 | `125` | `ReadMatrix_0125()` => 可读 // MatrixLayout_0125，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0126 | `126` | `ReadMatrix_0126()` => 可读 // MatrixLayout_0126，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0127 | `127` | `ReadMatrix_0127()` => 可读 // MatrixLayout_0127，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0128 | `128` | `ReadMatrix_0128()` => 可读 // MatrixLayout_0128，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0129 | `129` | `ReadMatrix_0129()` => 可读 // MatrixLayout_0129，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0130 | `130` | `ReadMatrix_0130()` => 可读 // MatrixLayout_0130，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0131 | `131` | `ReadMatrix_0131()` => 可读 // MatrixLayout_0131，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0132 | `132` | `ReadMatrix_0132()` => 可读 // MatrixLayout_0132，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0133 | `133` | `ReadMatrix_0133()` => 可读 // MatrixLayout_0133，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0134 | `134` | `ReadMatrix_0134()` => 可读 // MatrixLayout_0134，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0135 | `135` | `ReadMatrix_0135()` => 可读 // MatrixLayout_0135，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0136 | `136` | `ReadMatrix_0136()` => 可读 // MatrixLayout_0136，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0137 | `137` | `ReadMatrix_0137()` => 可读 // MatrixLayout_0137，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0138 | `138` | `ReadMatrix_0138()` => 可读 // MatrixLayout_0138，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0139 | `139` | `ReadMatrix_0139()` => 可读 // MatrixLayout_0139，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0140 | `140` | `ReadMatrix_0140()` => 可读 // MatrixLayout_0140，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0141 | `141` | `ReadMatrix_0141()` => 可读 // MatrixLayout_0141，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0142 | `142` | `ReadMatrix_0142()` => 可读 // MatrixLayout_0142，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0143 | `143` | `ReadMatrix_0143()` => 可读 // MatrixLayout_0143，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0144 | `144` | `ReadMatrix_0144()` => 可读 // MatrixLayout_0144，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0145 | `145` | `ReadMatrix_0145()` => 可读 // MatrixLayout_0145，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0146 | `146` | `ReadMatrix_0146()` => 可读 // MatrixLayout_0146，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0147 | `147` | `ReadMatrix_0147()` => 可读 // MatrixLayout_0147，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0148 | `148` | `ReadMatrix_0148()` => 可读 // MatrixLayout_0148，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0149 | `149` | `ReadMatrix_0149()` => 可读 // MatrixLayout_0149，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0150 | `150` | `ReadMatrix_0150()` => 可读 // MatrixLayout_0150，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0151 | `151` | `ReadMatrix_0151()` => 可读 // MatrixLayout_0151，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0152 | `152` | `ReadMatrix_0152()` => 可读 // MatrixLayout_0152，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0153 | `153` | `ReadMatrix_0153()` => 可读 // MatrixLayout_0153，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0154 | `154` | `ReadMatrix_0154()` => 可读 // MatrixLayout_0154，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0155 | `155` | `ReadMatrix_0155()` => 可读 // MatrixLayout_0155，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0156 | `156` | `ReadMatrix_0156()` => 可读 // MatrixLayout_0156，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0157 | `157` | `ReadMatrix_0157()` => 可读 // MatrixLayout_0157，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0158 | `158` | `ReadMatrix_0158()` => 可读 // MatrixLayout_0158，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0159 | `159` | `ReadMatrix_0159()` => 可读 // MatrixLayout_0159，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0160 | `160` | `ReadMatrix_0160()` => 可读 // MatrixLayout_0160，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0161 | `161` | `ReadMatrix_0161()` => 可读 // MatrixLayout_0161，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0162 | `162` | `ReadMatrix_0162()` => 可读 // MatrixLayout_0162，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0163 | `163` | `ReadMatrix_0163()` => 可读 // MatrixLayout_0163，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0164 | `164` | `ReadMatrix_0164()` => 可读 // MatrixLayout_0164，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0165 | `165` | `ReadMatrix_0165()` => 可读 // MatrixLayout_0165，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0166 | `166` | `ReadMatrix_0166()` => 可读 // MatrixLayout_0166，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0167 | `167` | `ReadMatrix_0167()` => 可读 // MatrixLayout_0167，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0168 | `168` | `ReadMatrix_0168()` => 可读 // MatrixLayout_0168，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0169 | `169` | `ReadMatrix_0169()` => 可读 // MatrixLayout_0169，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0170 | `170` | `ReadMatrix_0170()` => 可读 // MatrixLayout_0170，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0171 | `171` | `ReadMatrix_0171()` => 可读 // MatrixLayout_0171，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0172 | `172` | `ReadMatrix_0172()` => 可读 // MatrixLayout_0172，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0173 | `173` | `ReadMatrix_0173()` => 可读 // MatrixLayout_0173，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0174 | `174` | `ReadMatrix_0174()` => 可读 // MatrixLayout_0174，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0175 | `175` | `ReadMatrix_0175()` => 可读 // MatrixLayout_0175，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0176 | `176` | `ReadMatrix_0176()` => 可读 // MatrixLayout_0176，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0177 | `177` | `ReadMatrix_0177()` => 可读 // MatrixLayout_0177，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0178 | `178` | `ReadMatrix_0178()` => 可读 // MatrixLayout_0178，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0179 | `179` | `ReadMatrix_0179()` => 可读 // MatrixLayout_0179，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0180 | `180` | `ReadMatrix_0180()` => 可读 // MatrixLayout_0180，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0181 | `181` | `ReadMatrix_0181()` => 可读 // MatrixLayout_0181，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0182 | `182` | `ReadMatrix_0182()` => 可读 // MatrixLayout_0182，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0183 | `183` | `ReadMatrix_0183()` => 可读 // MatrixLayout_0183，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0184 | `184` | `ReadMatrix_0184()` => 可读 // MatrixLayout_0184，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0185 | `185` | `ReadMatrix_0185()` => 可读 // MatrixLayout_0185，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0186 | `186` | `ReadMatrix_0186()` => 可读 // MatrixLayout_0186，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0187 | `187` | `ReadMatrix_0187()` => 可读 // MatrixLayout_0187，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0188 | `188` | `ReadMatrix_0188()` => 可读 // MatrixLayout_0188，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0189 | `189` | `ReadMatrix_0189()` => 可读 // MatrixLayout_0189，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0190 | `190` | `ReadMatrix_0190()` => 可读 // MatrixLayout_0190，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0191 | `191` | `ReadMatrix_0191()` => 可读 // MatrixLayout_0191，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0192 | `192` | `ReadMatrix_0192()` => 可读 // MatrixLayout_0192，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0193 | `193` | `ReadMatrix_0193()` => 可读 // MatrixLayout_0193，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0194 | `194` | `ReadMatrix_0194()` => 可读 // MatrixLayout_0194，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0195 | `195` | `ReadMatrix_0195()` => 可读 // MatrixLayout_0195，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0196 | `196` | `ReadMatrix_0196()` => 可读 // MatrixLayout_0196，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0197 | `197` | `ReadMatrix_0197()` => 可读 // MatrixLayout_0197，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0198 | `198` | `ReadMatrix_0198()` => 可读 // MatrixLayout_0198，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0199 | `199` | `ReadMatrix_0199()` => 可读 // MatrixLayout_0199，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0200 | `200` | `ReadMatrix_0200()` => 可读 // MatrixLayout_0200，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0201 | `201` | `ReadMatrix_0201()` => 可读 // MatrixLayout_0201，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0202 | `202` | `ReadMatrix_0202()` => 可读 // MatrixLayout_0202，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0203 | `203` | `ReadMatrix_0203()` => 可读 // MatrixLayout_0203，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0204 | `204` | `ReadMatrix_0204()` => 可读 // MatrixLayout_0204，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0205 | `205` | `ReadMatrix_0205()` => 可读 // MatrixLayout_0205，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0206 | `206` | `ReadMatrix_0206()` => 可读 // MatrixLayout_0206，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0207 | `207` | `ReadMatrix_0207()` => 可读 // MatrixLayout_0207，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0208 | `208` | `ReadMatrix_0208()` => 可读 // MatrixLayout_0208，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0209 | `209` | `ReadMatrix_0209()` => 可读 // MatrixLayout_0209，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0210 | `210` | `ReadMatrix_0210()` => 可读 // MatrixLayout_0210，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0211 | `211` | `ReadMatrix_0211()` => 可读 // MatrixLayout_0211，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0212 | `212` | `ReadMatrix_0212()` => 可读 // MatrixLayout_0212，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0213 | `213` | `ReadMatrix_0213()` => 可读 // MatrixLayout_0213，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0214 | `214` | `ReadMatrix_0214()` => 可读 // MatrixLayout_0214，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0215 | `215` | `ReadMatrix_0215()` => 可读 // MatrixLayout_0215，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0216 | `216` | `ReadMatrix_0216()` => 可读 // MatrixLayout_0216，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0217 | `217` | `ReadMatrix_0217()` => 可读 // MatrixLayout_0217，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0218 | `218` | `ReadMatrix_0218()` => 可读 // MatrixLayout_0218，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0219 | `219` | `ReadMatrix_0219()` => 可读 // MatrixLayout_0219，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0220 | `220` | `ReadMatrix_0220()` => 可读 // MatrixLayout_0220，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0221 | `221` | `ReadMatrix_0221()` => 可读 // MatrixLayout_0221，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0222 | `222` | `ReadMatrix_0222()` => 可读 // MatrixLayout_0222，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0223 | `223` | `ReadMatrix_0223()` => 可读 // MatrixLayout_0223，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0224 | `224` | `ReadMatrix_0224()` => 可读 // MatrixLayout_0224，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0225 | `225` | `ReadMatrix_0225()` => 可读 // MatrixLayout_0225，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0226 | `226` | `ReadMatrix_0226()` => 可读 // MatrixLayout_0226，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0227 | `227` | `ReadMatrix_0227()` => 可读 // MatrixLayout_0227，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0228 | `228` | `ReadMatrix_0228()` => 可读 // MatrixLayout_0228，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0229 | `229` | `ReadMatrix_0229()` => 可读 // MatrixLayout_0229，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0230 | `230` | `ReadMatrix_0230()` => 可读 // MatrixLayout_0230，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0231 | `231` | `ReadMatrix_0231()` => 可读 // MatrixLayout_0231，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0232 | `232` | `ReadMatrix_0232()` => 可读 // MatrixLayout_0232，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0233 | `233` | `ReadMatrix_0233()` => 可读 // MatrixLayout_0233，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0234 | `234` | `ReadMatrix_0234()` => 可读 // MatrixLayout_0234，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0235 | `235` | `ReadMatrix_0235()` => 可读 // MatrixLayout_0235，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0236 | `236` | `ReadMatrix_0236()` => 可读 // MatrixLayout_0236，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0237 | `237` | `ReadMatrix_0237()` => 可读 // MatrixLayout_0237，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0238 | `238` | `ReadMatrix_0238()` => 可读 // MatrixLayout_0238，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0239 | `239` | `ReadMatrix_0239()` => 可读 // MatrixLayout_0239，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0240 | `240` | `ReadMatrix_0240()` => 可读 // MatrixLayout_0240，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0241 | `241` | `ReadMatrix_0241()` => 可读 // MatrixLayout_0241，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0242 | `242` | `ReadMatrix_0242()` => 可读 // MatrixLayout_0242，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0243 | `243` | `ReadMatrix_0243()` => 可读 // MatrixLayout_0243，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0244 | `244` | `ReadMatrix_0244()` => 可读 // MatrixLayout_0244，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0245 | `245` | `ReadMatrix_0245()` => 可读 // MatrixLayout_0245，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0246 | `246` | `ReadMatrix_0246()` => 可读 // MatrixLayout_0246，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0247 | `247` | `ReadMatrix_0247()` => 可读 // MatrixLayout_0247，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0248 | `248` | `ReadMatrix_0248()` => 可读 // MatrixLayout_0248，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0249 | `249` | `ReadMatrix_0249()` => 可读 // MatrixLayout_0249，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0250 | `250` | `ReadMatrix_0250()` => 可读 // MatrixLayout_0250，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0251 | `251` | `ReadMatrix_0251()` => 可读 // MatrixLayout_0251，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0252 | `252` | `ReadMatrix_0252()` => 可读 // MatrixLayout_0252，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0253 | `253` | `ReadMatrix_0253()` => 可读 // MatrixLayout_0253，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0254 | `254` | `ReadMatrix_0254()` => 可读 // MatrixLayout_0254，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0255 | `255` | `ReadMatrix_0255()` => 可读 // MatrixLayout_0255，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0256 | `256` | `MatrixLongAtom_IdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifierIdentifier()` @reader/segments.cpp:L256-L259 => 可读 // MatrixLayout_0256，保留完整长操作名 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0257 | `257` | `ReadMatrix_0257()` => 可读 // MatrixLayout_0257，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0258 | `258` | `ReadMatrix_0258()` => 可读 // MatrixLayout_0258，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0259 | `259` | `ReadMatrix_0259()` => 可读 // MatrixLayout_0259，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0260 | `260` | `ReadMatrix_0260()` => 可读 // MatrixLayout_0260，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0261 | `261` | `ReadMatrix_0261()` => 可读 // MatrixLayout_0261，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0262 | `262` | `ReadMatrix_0262()` => 可读 // MatrixLayout_0262，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0263 | `263` | `ReadMatrix_0263()` => 可读 // MatrixLayout_0263，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0264 | `264` | `ReadMatrix_0264()` => 可读 // MatrixLayout_0264，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0265 | `265` | `ReadMatrix_0265()` => 可读 // MatrixLayout_0265，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0266 | `266` | `ReadMatrix_0266()` => 可读 // MatrixLayout_0266，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0267 | `267` | `ReadMatrix_0267()` => 可读 // MatrixLayout_0267，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0268 | `268` | `ReadMatrix_0268()` => 可读 // MatrixLayout_0268，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0269 | `269` | `ReadMatrix_0269()` => 可读 // MatrixLayout_0269，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0270 | `270` | `ReadMatrix_0270()` => 可读 // MatrixLayout_0270，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0271 | `271` | `ReadMatrix_0271()` => 可读 // MatrixLayout_0271，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0272 | `272` | `ReadMatrix_0272()` => 可读 // MatrixLayout_0272，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0273 | `273` | `ReadMatrix_0273()` => 可读 // MatrixLayout_0273，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0274 | `274` | `ReadMatrix_0274()` => 可读 // MatrixLayout_0274，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0275 | `275` | `ReadMatrix_0275()` => 可读 // MatrixLayout_0275，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0276 | `276` | `ReadMatrix_0276()` => 可读 // MatrixLayout_0276，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0277 | `277` | `ReadMatrix_0277()` => 可读 // MatrixLayout_0277，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0278 | `278` | `ReadMatrix_0278()` => 可读 // MatrixLayout_0278，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0279 | `279` | `ReadMatrix_0279()` => 可读 // MatrixLayout_0279，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0280 | `280` | `ReadMatrix_0280()` => 可读 // MatrixLayout_0280，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0281 | `281` | `ReadMatrix_0281()` => 可读 // MatrixLayout_0281，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0282 | `282` | `ReadMatrix_0282()` => 可读 // MatrixLayout_0282，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0283 | `283` | `ReadMatrix_0283()` => 可读 // MatrixLayout_0283，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0284 | `284` | `ReadMatrix_0284()` => 可读 // MatrixLayout_0284，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0285 | `285` | `ReadMatrix_0285()` => 可读 // MatrixLayout_0285，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0286 | `286` | `ReadMatrix_0286()` => 可读 // MatrixLayout_0286，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0287 | `287` | `ReadMatrix_0287()` => 可读 // MatrixLayout_0287，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0288 | `288` | `ReadMatrix_0288()` => 可读 // MatrixLayout_0288，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0289 | `289` | `ReadMatrix_0289()` => 可读 // MatrixLayout_0289，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0290 | `290` | `ReadMatrix_0290()` => 可读 // MatrixLayout_0290，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0291 | `291` | `ReadMatrix_0291()` => 可读 // MatrixLayout_0291，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0292 | `292` | `ReadMatrix_0292()` => 可读 // MatrixLayout_0292，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0293 | `293` | `ReadMatrix_0293()` => 可读 // MatrixLayout_0293，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0294 | `294` | `ReadMatrix_0294()` => 可读 // MatrixLayout_0294，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0295 | `295` | `ReadMatrix_0295()` => 可读 // MatrixLayout_0295，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0296 | `296` | `ReadMatrix_0296()` => 可读 // MatrixLayout_0296，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0297 | `297` | `ReadMatrix_0297()` => 可读 // MatrixLayout_0297，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0298 | `298` | `ReadMatrix_0298()` => 可读 // MatrixLayout_0298，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0299 | `299` | `ReadMatrix_0299()` => 可读 // MatrixLayout_0299，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0300 | `300` | `ReadMatrix_0300()` => 可读 // MatrixLayout_0300，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0301 | `301` | `ReadMatrix_0301()` => 可读 // MatrixLayout_0301，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0302 | `302` | `ReadMatrix_0302()` => 可读 // MatrixLayout_0302，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0303 | `303` | `ReadMatrix_0303()` => 可读 // MatrixLayout_0303，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0304 | `304` | `ReadMatrix_0304()` => 可读 // MatrixLayout_0304，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0305 | `305` | `ReadMatrix_0305()` => 可读 // MatrixLayout_0305，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0306 | `306` | `ReadMatrix_0306()` => 可读 // MatrixLayout_0306，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0307 | `307` | `ReadMatrix_0307()` => 可读 // MatrixLayout_0307，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0308 | `308` | `ReadMatrix_0308()` => 可读 // MatrixLayout_0308，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0309 | `309` | `ReadMatrix_0309()` => 可读 // MatrixLayout_0309，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0310 | `310` | `ReadMatrix_0310()` => 可读 // MatrixLayout_0310，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0311 | `311` | `ReadMatrix_0311()` => 可读 // MatrixLayout_0311，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0312 | `312` | `ReadMatrix_0312()` => 可读 // MatrixLayout_0312，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0313 | `313` | `ReadMatrix_0313()` => 可读 // MatrixLayout_0313，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0314 | `314` | `ReadMatrix_0314()` => 可读 // MatrixLayout_0314，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0315 | `315` | `ReadMatrix_0315()` => 可读 // MatrixLayout_0315，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0316 | `316` | `ReadMatrix_0316()` => 可读 // MatrixLayout_0316，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0317 | `317` | `ReadMatrix_0317()` => 可读 // MatrixLayout_0317，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0318 | `318` | `ReadMatrix_0318()` => 可读 // MatrixLayout_0318，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0319 | `319` | `ReadMatrix_0319()` => 可读 // MatrixLayout_0319，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0320 | `320` | `ReadMatrix_0320()` => 可读 // MatrixLayout_0320，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0321 | `321` | `ReadMatrix_0321()` => 可读 // MatrixLayout_0321，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0322 | `322` | `ReadMatrix_0322()` => 可读 // MatrixLayout_0322，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0323 | `323` | `ReadMatrix_0323()` => 可读 // MatrixLayout_0323，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0324 | `324` | `ReadMatrix_0324()` => 可读 // MatrixLayout_0324，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0325 | `325` | `ReadMatrix_0325()` => 可读 // MatrixLayout_0325，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0326 | `326` | `ReadMatrix_0326()` => 可读 // MatrixLayout_0326，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0327 | `327` | `ReadMatrix_0327()` => 可读 // MatrixLayout_0327，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0328 | `328` | `ReadMatrix_0328()` => 可读 // MatrixLayout_0328，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0329 | `329` | `ReadMatrix_0329()` => 可读 // MatrixLayout_0329，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0330 | `330` | `ReadMatrix_0330()` => 可读 // MatrixLayout_0330，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0331 | `331` | `ReadMatrix_0331()` => 可读 // MatrixLayout_0331，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0332 | `332` | `ReadMatrix_0332()` => 可读 // MatrixLayout_0332，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0333 | `333` | `ReadMatrix_0333()` => 可读 // MatrixLayout_0333，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0334 | `334` | `ReadMatrix_0334()` => 可读 // MatrixLayout_0334，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0335 | `335` | `ReadMatrix_0335()` => 可读 // MatrixLayout_0335，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0336 | `336` | `ReadMatrix_0336()` => 可读 // MatrixLayout_0336，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0337 | `337` | `ReadMatrix_0337()` => 可读 // MatrixLayout_0337，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0338 | `338` | `ReadMatrix_0338()` => 可读 // MatrixLayout_0338，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0339 | `339` | `ReadMatrix_0339()` => 可读 // MatrixLayout_0339，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0340 | `340` | `ReadMatrix_0340()` => 可读 // MatrixLayout_0340，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0341 | `341` | `ReadMatrix_0341()` => 可读 // MatrixLayout_0341，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0342 | `342` | `ReadMatrix_0342()` => 可读 // MatrixLayout_0342，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0343 | `343` | `ReadMatrix_0343()` => 可读 // MatrixLayout_0343，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0344 | `344` | `ReadMatrix_0344()` => 可读 // MatrixLayout_0344，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0345 | `345` | `ReadMatrix_0345()` => 可读 // MatrixLayout_0345，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0346 | `346` | `ReadMatrix_0346()` => 可读 // MatrixLayout_0346，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0347 | `347` | `ReadMatrix_0347()` => 可读 // MatrixLayout_0347，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0348 | `348` | `ReadMatrix_0348()` => 可读 // MatrixLayout_0348，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0349 | `349` | `ReadMatrix_0349()` => 可读 // MatrixLayout_0349，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0350 | `350` | `ReadMatrix_0350()` => 可读 // MatrixLayout_0350，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0351 | `351` | `ReadMatrix_0351()` => 可读 // MatrixLayout_0351，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0352 | `352` | `ReadMatrix_0352()` => 可读 // MatrixLayout_0352，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0353 | `353` | `ReadMatrix_0353()` => 可读 // MatrixLayout_0353，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0354 | `354` | `ReadMatrix_0354()` => 可读 // MatrixLayout_0354，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0355 | `355` | `ReadMatrix_0355()` => 可读 // MatrixLayout_0355，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0356 | `356` | `ReadMatrix_0356()` => 可读 // MatrixLayout_0356，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0357 | `357` | `ReadMatrix_0357()` => 可读 // MatrixLayout_0357，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0358 | `358` | `ReadMatrix_0358()` => 可读 // MatrixLayout_0358，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0359 | `359` | `ReadMatrix_0359()` => 可读 // MatrixLayout_0359，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0360 | `360` | `ReadMatrix_0360()` => 可读 // MatrixLayout_0360，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0361 | `361` | `ReadMatrix_0361()` => 可读 // MatrixLayout_0361，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0362 | `362` | `ReadMatrix_0362()` => 可读 // MatrixLayout_0362，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0363 | `363` | `ReadMatrix_0363()` => 可读 // MatrixLayout_0363，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0364 | `364` | `ReadMatrix_0364()` => 可读 // MatrixLayout_0364，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0365 | `365` | `ReadMatrix_0365()` => 可读 // MatrixLayout_0365，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0366 | `366` | `ReadMatrix_0366()` => 可读 // MatrixLayout_0366，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0367 | `367` | `ReadMatrix_0367()` => 可读 // MatrixLayout_0367，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0368 | `368` | `ReadMatrix_0368()` => 可读 // MatrixLayout_0368，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0369 | `369` | `ReadMatrix_0369()` => 可读 // MatrixLayout_0369，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0370 | `370` | `ReadMatrix_0370()` => 可读 // MatrixLayout_0370，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0371 | `371` | `ReadMatrix_0371()` => 可读 // MatrixLayout_0371，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0372 | `372` | `ReadMatrix_0372()` => 可读 // MatrixLayout_0372，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0373 | `373` | `ReadMatrix_0373()` => 可读 // MatrixLayout_0373，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0374 | `374` | `ReadMatrix_0374()` => 可读 // MatrixLayout_0374，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0375 | `375` | `ReadMatrix_0375()` => 可读 // MatrixLayout_0375，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0376 | `376` | `ReadMatrix_0376()` => 可读 // MatrixLayout_0376，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0377 | `377` | `ReadMatrix_0377()` => 可读 // MatrixLayout_0377，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0378 | `378` | `ReadMatrix_0378()` => 可读 // MatrixLayout_0378，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0379 | `379` | `ReadMatrix_0379()` => 可读 // MatrixLayout_0379，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0380 | `380` | `ReadMatrix_0380()` => 可读 // MatrixLayout_0380，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0381 | `381` | `ReadMatrix_0381()` => 可读 // MatrixLayout_0381，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0382 | `382` | `ReadMatrix_0382()` => 可读 // MatrixLayout_0382，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0383 | `383` | `ReadMatrix_0383()` => 可读 // MatrixLayout_0383，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0384 | `384` | `ReadMatrix_0384()` => 可读 // MatrixLayout_0384，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0385 | `385` | `ReadMatrix_0385()` => 可读 // MatrixLayout_0385，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0386 | `386` | `ReadMatrix_0386()` => 可读 // MatrixLayout_0386，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0387 | `387` | `ReadMatrix_0387()` => 可读 // MatrixLayout_0387，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0388 | `388` | `ReadMatrix_0388()` => 可读 // MatrixLayout_0388，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0389 | `389` | `ReadMatrix_0389()` => 可读 // MatrixLayout_0389，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0390 | `390` | `ReadMatrix_0390()` => 可读 // MatrixLayout_0390，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0391 | `391` | `ReadMatrix_0391()` => 可读 // MatrixLayout_0391，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0392 | `392` | `ReadMatrix_0392()` => 可读 // MatrixLayout_0392，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0393 | `393` | `ReadMatrix_0393()` => 可读 // MatrixLayout_0393，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0394 | `394` | `ReadMatrix_0394()` => 可读 // MatrixLayout_0394，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0395 | `395` | `ReadMatrix_0395()` => 可读 // MatrixLayout_0395，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0396 | `396` | `ReadMatrix_0396()` => 可读 // MatrixLayout_0396，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0397 | `397` | `ReadMatrix_0397()` => 可读 // MatrixLayout_0397，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0398 | `398` | `ReadMatrix_0398()` => 可读 // MatrixLayout_0398，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0399 | `399` | `ReadMatrix_0399()` => 可读 // MatrixLayout_0399，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0400 | `400` | `ReadMatrix_0400()` => 可读 // MatrixLayout_0400，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0401 | `401` | `ReadMatrix_0401()` => 可读 // MatrixLayout_0401，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0402 | `402` | `ReadMatrix_0402()` => 可读 // MatrixLayout_0402，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0403 | `403` | `ReadMatrix_0403()` => 可读 // MatrixLayout_0403，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0404 | `404` | `ReadMatrix_0404()` => 可读 // MatrixLayout_0404，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0405 | `405` | `ReadMatrix_0405()` => 可读 // MatrixLayout_0405，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0406 | `406` | `ReadMatrix_0406()` => 可读 // MatrixLayout_0406，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0407 | `407` | `ReadMatrix_0407()` => 可读 // MatrixLayout_0407，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0408 | `408` | `ReadMatrix_0408()` => 可读 // MatrixLayout_0408，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0409 | `409` | `ReadMatrix_0409()` => 可读 // MatrixLayout_0409，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0410 | `410` | `ReadMatrix_0410()` => 可读 // MatrixLayout_0410，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0411 | `411` | `ReadMatrix_0411()` => 可读 // MatrixLayout_0411，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0412 | `412` | `ReadMatrix_0412()` => 可读 // MatrixLayout_0412，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0413 | `413` | `ReadMatrix_0413()` => 可读 // MatrixLayout_0413，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0414 | `414` | `ReadMatrix_0414()` => 可读 // MatrixLayout_0414，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0415 | `415` | `ReadMatrix_0415()` => 可读 // MatrixLayout_0415，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0416 | `416` | `ReadMatrix_0416()` => 可读 // MatrixLayout_0416，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0417 | `417` | `ReadMatrix_0417()` => 可读 // MatrixLayout_0417，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0418 | `418` | `ReadMatrix_0418()` => 可读 // MatrixLayout_0418，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0419 | `419` | `ReadMatrix_0419()` => 可读 // MatrixLayout_0419，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0420 | `420` | `ReadMatrix_0420()` => 可读 // MatrixLayout_0420，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0421 | `421` | `ReadMatrix_0421()` => 可读 // MatrixLayout_0421，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0422 | `422` | `ReadMatrix_0422()` => 可读 // MatrixLayout_0422，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0423 | `423` | `ReadMatrix_0423()` => 可读 // MatrixLayout_0423，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0424 | `424` | `ReadMatrix_0424()` => 可读 // MatrixLayout_0424，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0425 | `425` | `ReadMatrix_0425()` => 可读 // MatrixLayout_0425，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0426 | `426` | `ReadMatrix_0426()` => 可读 // MatrixLayout_0426，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0427 | `427` | `ReadMatrix_0427()` => 可读 // MatrixLayout_0427，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0428 | `428` | `ReadMatrix_0428()` => 可读 // MatrixLayout_0428，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0429 | `429` | `ReadMatrix_0429()` => 可读 // MatrixLayout_0429，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0430 | `430` | `ReadMatrix_0430()` => 可读 // MatrixLayout_0430，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0431 | `431` | `ReadMatrix_0431()` => 可读 // MatrixLayout_0431，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0432 | `432` | `ReadMatrix_0432()` => 可读 // MatrixLayout_0432，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0433 | `433` | `ReadMatrix_0433()` => 可读 // MatrixLayout_0433，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0434 | `434` | `ReadMatrix_0434()` => 可读 // MatrixLayout_0434，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0435 | `435` | `ReadMatrix_0435()` => 可读 // MatrixLayout_0435，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0436 | `436` | `ReadMatrix_0436()` => 可读 // MatrixLayout_0436，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0437 | `437` | `ReadMatrix_0437()` => 可读 // MatrixLayout_0437，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0438 | `438` | `ReadMatrix_0438()` => 可读 // MatrixLayout_0438，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0439 | `439` | `ReadMatrix_0439()` => 可读 // MatrixLayout_0439，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0440 | `440` | `ReadMatrix_0440()` => 可读 // MatrixLayout_0440，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0441 | `441` | `ReadMatrix_0441()` => 可读 // MatrixLayout_0441，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0442 | `442` | `ReadMatrix_0442()` => 可读 // MatrixLayout_0442，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0443 | `443` | `ReadMatrix_0443()` => 可读 // MatrixLayout_0443，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0444 | `444` | `ReadMatrix_0444()` => 可读 // MatrixLayout_0444，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0445 | `445` | `ReadMatrix_0445()` => 可读 // MatrixLayout_0445，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0446 | `446` | `ReadMatrix_0446()` => 可读 // MatrixLayout_0446，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0447 | `447` | `ReadMatrix_0447()` => 可读 // MatrixLayout_0447，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0448 | `448` | `ReadMatrix_0448()` => 可读 // MatrixLayout_0448，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0449 | `449` | `ReadMatrix_0449()` => 可读 // MatrixLayout_0449，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0450 | `450` | `ReadMatrix_0450()` => 可读 // MatrixLayout_0450，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0451 | `451` | `ReadMatrix_0451()` => 可读 // MatrixLayout_0451，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0452 | `452` | `ReadMatrix_0452()` => 可读 // MatrixLayout_0452，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0453 | `453` | `ReadMatrix_0453()` => 可读 // MatrixLayout_0453，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0454 | `454` | `ReadMatrix_0454()` => 可读 // MatrixLayout_0454，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0455 | `455` | `ReadMatrix_0455()` => 可读 // MatrixLayout_0455，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0456 | `456` | `ReadMatrix_0456()` => 可读 // MatrixLayout_0456，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0457 | `457` | `ReadMatrix_0457()` => 可读 // MatrixLayout_0457，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0458 | `458` | `ReadMatrix_0458()` => 可读 // MatrixLayout_0458，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0459 | `459` | `ReadMatrix_0459()` => 可读 // MatrixLayout_0459，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0460 | `460` | `ReadMatrix_0460()` => 可读 // MatrixLayout_0460，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0461 | `461` | `ReadMatrix_0461()` => 可读 // MatrixLayout_0461，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0462 | `462` | `ReadMatrix_0462()` => 可读 // MatrixLayout_0462，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0463 | `463` | `ReadMatrix_0463()` => 可读 // MatrixLayout_0463，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0464 | `464` | `ReadMatrix_0464()` => 可读 // MatrixLayout_0464，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0465 | `465` | `ReadMatrix_0465()` => 可读 // MatrixLayout_0465，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0466 | `466` | `ReadMatrix_0466()` => 可读 // MatrixLayout_0466，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0467 | `467` | `ReadMatrix_0467()` => 可读 // MatrixLayout_0467，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0468 | `468` | `ReadMatrix_0468()` => 可读 // MatrixLayout_0468，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0469 | `469` | `ReadMatrix_0469()` => 可读 // MatrixLayout_0469，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0470 | `470` | `ReadMatrix_0470()` => 可读 // MatrixLayout_0470，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0471 | `471` | `ReadMatrix_0471()` => 可读 // MatrixLayout_0471，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0472 | `472` | `ReadMatrix_0472()` => 可读 // MatrixLayout_0472，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0473 | `473` | `ReadMatrix_0473()` => 可读 // MatrixLayout_0473，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0474 | `474` | `ReadMatrix_0474()` => 可读 // MatrixLayout_0474，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0475 | `475` | `ReadMatrix_0475()` => 可读 // MatrixLayout_0475，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0476 | `476` | `ReadMatrix_0476()` => 可读 // MatrixLayout_0476，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0477 | `477` | `ReadMatrix_0477()` => 可读 // MatrixLayout_0477，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0478 | `478` | `ReadMatrix_0478()` => 可读 // MatrixLayout_0478，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0479 | `479` | `ReadMatrix_0479()` => 可读 // MatrixLayout_0479，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0480 | `480` | `ReadMatrix_0480()` => 可读 // MatrixLayout_0480，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0481 | `481` | `ReadMatrix_0481()` => 可读 // MatrixLayout_0481，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0482 | `482` | `ReadMatrix_0482()` => 可读 // MatrixLayout_0482，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0483 | `483` | `ReadMatrix_0483()` => 可读 // MatrixLayout_0483，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0484 | `484` | `ReadMatrix_0484()` => 可读 // MatrixLayout_0484，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0485 | `485` | `ReadMatrix_0485()` => 可读 // MatrixLayout_0485，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0486 | `486` | `ReadMatrix_0486()` => 可读 // MatrixLayout_0486，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0487 | `487` | `ReadMatrix_0487()` => 可读 // MatrixLayout_0487，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0488 | `488` | `ReadMatrix_0488()` => 可读 // MatrixLayout_0488，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0489 | `489` | `ReadMatrix_0489()` => 可读 // MatrixLayout_0489，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0490 | `490` | `ReadMatrix_0490()` => 可读 // MatrixLayout_0490，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0491 | `491` | `ReadMatrix_0491()` => 可读 // MatrixLayout_0491，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0492 | `492` | `ReadMatrix_0492()` => 可读 // MatrixLayout_0492，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0493 | `493` | `ReadMatrix_0493()` => 可读 // MatrixLayout_0493，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0494 | `494` | `ReadMatrix_0494()` => 可读 // MatrixLayout_0494，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0495 | `495` | `ReadMatrix_0495()` => 可读 // MatrixLayout_0495，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0496 | `496` | `ReadMatrix_0496()` => 可读 // MatrixLayout_0496，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0497 | `497` | `ReadMatrix_0497()` => 可读 // MatrixLayout_0497，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0498 | `498` | `ReadMatrix_0498()` => 可读 // MatrixLayout_0498，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0499 | `499` | `ReadMatrix_0499()` => 可读 // MatrixLayout_0499，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0500 | `500` | `ReadMatrix_0500()` => 可读 // MatrixLayout_0500，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0501 | `501` | `ReadMatrix_0501()` => 可读 // MatrixLayout_0501，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0502 | `502` | `ReadMatrix_0502()` => 可读 // MatrixLayout_0502，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0503 | `503` | `ReadMatrix_0503()` => 可读 // MatrixLayout_0503，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0504 | `504` | `ReadMatrix_0504()` => 可读 // MatrixLayout_0504，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0505 | `505` | `ReadMatrix_0505()` => 可读 // MatrixLayout_0505，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0506 | `506` | `ReadMatrix_0506()` => 可读 // MatrixLayout_0506，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0507 | `507` | `ReadMatrix_0507()` => 可读 // MatrixLayout_0507，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0508 | `508` | `ReadMatrix_0508()` => 可读 // MatrixLayout_0508，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+row 对象_0509 | `509` | `ReadMatrix_0509()` => 可读 // MatrixLayout_0509，同一行的说明保持原生换行 | `ReleaseWindow()`
+row MatrixLabel_LongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeadingLongHeading | `510` | `ReadMatrix_0510()` => 可读 // MatrixLayout_0510，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0511 | `511` | `ReadMatrix_0511()` => 可读 // MatrixLayout_0511，同一行的说明保持原生换行 | `ReleaseWindow()`
+row 对象_0512 | `512` | `ReadMatrix_0512()` @reader/segments.cpp:L512-L515 => 可读 // MatrixLayout_0512，同一行的说明保持原生换行 | `ReleaseWindow()`
+  | `CommitBand()` => 已提交 // 当前续带与同一横带的其它列对齐，不能被相邻行影响 | `ReleasePrevious()`
+> MatrixLayout_Tail，离开矩阵前的原始尾注。
+~~~
+
+MatrixLayout_End，继续矩阵外的普通正文。
+
+~~~table 按剩余空间分配的说明列
+corner 比较对象
+cols 序号 | 阅读与提交 | 资源释放
+row 常规对象_0001 | `1` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0001 | `ReleaseWindow()`
+row 常规对象_0002 | `2` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0002 | `ReleaseWindow()`
+row 常规对象_0003 | `3` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0003 | `ReleaseWindow()`
+row 常规对象_0004 | `4` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0004 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0005 | `5` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0005 | `ReleaseWindow()`
+row 常规对象_0006 | `6` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0006 | `ReleaseWindow()`
+row 常规对象_0007 | `7` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0007 | `ReleaseWindow()`
+row 常规对象_0008 | `8` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0008 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0009 | `9` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0009 | `ReleaseWindow()`
+row 常规对象_0010 | `10` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0010 | `ReleaseWindow()`
+row 常规对象_0011 | `11` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0011 | `ReleaseWindow()`
+row 常规对象_0012 | `12` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0012 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0013 | `13` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0013 | `ReleaseWindow()`
+row 常规对象_0014 | `14` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0014 | `ReleaseWindow()`
+row 常规对象_0015 | `15` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0015 | `ReleaseWindow()`
+row 常规对象_0016 | `16` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0016 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0017 | `17` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0017 | `ReleaseWindow()`
+row 常规对象_0018 | `18` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0018 | `ReleaseWindow()`
+row 常规对象_0019 | `19` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0019 | `ReleaseWindow()`
+row 常规对象_0020 | `20` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0020 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0021 | `21` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0021 | `ReleaseWindow()`
+row 常规对象_0022 | `22` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0022 | `ReleaseWindow()`
+row 常规对象_0023 | `23` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0023 | `ReleaseWindow()`
+row 常规对象_0024 | `24` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0024 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0025 | `25` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0025 | `ReleaseWindow()`
+row 常规对象_0026 | `26` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0026 | `ReleaseWindow()`
+row 常规对象_0027 | `27` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0027 | `ReleaseWindow()`
+row 常规对象_0028 | `28` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0028 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0029 | `29` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0029 | `ReleaseWindow()`
+row 常规对象_0030 | `30` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0030 | `ReleaseWindow()`
+row 常规对象_0031 | `31` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0031 | `ReleaseWindow()`
+row 常规对象_0032 | `32` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0032 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0033 | `33` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0033 | `ReleaseWindow()`
+row 常规对象_0034 | `34` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0034 | `ReleaseWindow()`
+row 常规对象_0035 | `35` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0035 | `ReleaseWindow()`
+row 常规对象_0036 | `36` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0036 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0037 | `37` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0037 | `ReleaseWindow()`
+row 常规对象_0038 | `38` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0038 | `ReleaseWindow()`
+row 常规对象_0039 | `39` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0039 | `ReleaseWindow()`
+row 常规对象_0040 | `40` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0040 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0041 | `41` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0041 | `ReleaseWindow()`
+row 常规对象_0042 | `42` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0042 | `ReleaseWindow()`
+row 常规对象_0043 | `43` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0043 | `ReleaseWindow()`
+row 常规对象_0044 | `44` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0044 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0045 | `45` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0045 | `ReleaseWindow()`
+row 常规对象_0046 | `46` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0046 | `ReleaseWindow()`
+row 常规对象_0047 | `47` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0047 | `ReleaseWindow()`
+row 常规对象_0048 | `48` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0048 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0049 | `49` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0049 | `ReleaseWindow()`
+row 常规对象_0050 | `50` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0050 | `ReleaseWindow()`
+row 常规对象_0051 | `51` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0051 | `ReleaseWindow()`
+row 常规对象_0052 | `52` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0052 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0053 | `53` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0053 | `ReleaseWindow()`
+row 常规对象_0054 | `54` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0054 | `ReleaseWindow()`
+row 常规对象_0055 | `55` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0055 | `ReleaseWindow()`
+row 常规对象_0056 | `56` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0056 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0057 | `57` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0057 | `ReleaseWindow()`
+row 常规对象_0058 | `58` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0058 | `ReleaseWindow()`
+row 常规对象_0059 | `59` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0059 | `ReleaseWindow()`
+row 常规对象_0060 | `60` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0060 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0061 | `61` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0061 | `ReleaseWindow()`
+row 常规对象_0062 | `62` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0062 | `ReleaseWindow()`
+row 常规对象_0063 | `63` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0063 | `ReleaseWindow()`
+row 常规对象_0064 | `64` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0064 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0065 | `65` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0065 | `ReleaseWindow()`
+row 常规对象_0066 | `66` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0066 | `ReleaseWindow()`
+row 常规对象_0067 | `67` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0067 | `ReleaseWindow()`
+row 常规对象_0068 | `68` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0068 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0069 | `69` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0069 | `ReleaseWindow()`
+row 常规对象_0070 | `70` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0070 | `ReleaseWindow()`
+row 常规对象_0071 | `71` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0071 | `ReleaseWindow()`
+row 常规对象_0072 | `72` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0072 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0073 | `73` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0073 | `ReleaseWindow()`
+row 常规对象_0074 | `74` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0074 | `ReleaseWindow()`
+row 常规对象_0075 | `75` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0075 | `ReleaseWindow()`
+row 常规对象_0076 | `76` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0076 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0077 | `77` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0077 | `ReleaseWindow()`
+row 常规对象_0078 | `78` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0078 | `ReleaseWindow()`
+row 常规对象_0079 | `79` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0079 | `ReleaseWindow()`
+row 常规对象_0080 | `80` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0080 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0081 | `81` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0081 | `ReleaseWindow()`
+row 常规对象_0082 | `82` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0082 | `ReleaseWindow()`
+row 常规对象_0083 | `83` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0083 | `ReleaseWindow()`
+row 常规对象_0084 | `84` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0084 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0085 | `85` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0085 | `ReleaseWindow()`
+row 常规对象_0086 | `86` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0086 | `ReleaseWindow()`
+row 常规对象_0087 | `87` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0087 | `ReleaseWindow()`
+row 常规对象_0088 | `88` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0088 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0089 | `89` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0089 | `ReleaseWindow()`
+row 常规对象_0090 | `90` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0090 | `ReleaseWindow()`
+row 常规对象_0091 | `91` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0091 | `ReleaseWindow()`
+row 常规对象_0092 | `92` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0092 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0093 | `93` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0093 | `ReleaseWindow()`
+row 常规对象_0094 | `94` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0094 | `ReleaseWindow()`
+row 常规对象_0095 | `95` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0095 | `ReleaseWindow()`
+row 常规对象_0096 | `96` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0096 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0097 | `97` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0097 | `ReleaseWindow()`
+row 常规对象_0098 | `98` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0098 | `ReleaseWindow()`
+row 常规对象_0099 | `99` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0099 | `ReleaseWindow()`
+row 常规对象_0100 | `100` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0100 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0101 | `101` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0101 | `ReleaseWindow()`
+row 常规对象_0102 | `102` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0102 | `ReleaseWindow()`
+row 常规对象_0103 | `103` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0103 | `ReleaseWindow()`
+row 常规对象_0104 | `104` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0104 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0105 | `105` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0105 | `ReleaseWindow()`
+row 常规对象_0106 | `106` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0106 | `ReleaseWindow()`
+row 常规对象_0107 | `107` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0107 | `ReleaseWindow()`
+row 常规对象_0108 | `108` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0108 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0109 | `109` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0109 | `ReleaseWindow()`
+row 常规对象_0110 | `110` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0110 | `ReleaseWindow()`
+row 常规对象_0111 | `111` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0111 | `ReleaseWindow()`
+row 常规对象_0112 | `112` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0112 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0113 | `113` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0113 | `ReleaseWindow()`
+row 常规对象_0114 | `114` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0114 | `ReleaseWindow()`
+row 常规对象_0115 | `115` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0115 | `ReleaseWindow()`
+row 常规对象_0116 | `116` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0116 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0117 | `117` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0117 | `ReleaseWindow()`
+row 常规对象_0118 | `118` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0118 | `ReleaseWindow()`
+row 常规对象_0119 | `119` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0119 | `ReleaseWindow()`
+row 常规对象_0120 | `120` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0120 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0121 | `121` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0121 | `ReleaseWindow()`
+row 常规对象_0122 | `122` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0122 | `ReleaseWindow()`
+row 常规对象_0123 | `123` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0123 | `ReleaseWindow()`
+row 常规对象_0124 | `124` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0124 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+row 常规对象_0125 | `125` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0125 | `ReleaseWindow()`
+row 常规对象_0126 | `126` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0126 | `ReleaseWindow()`
+row 常规对象_0127 | `127` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` => 已准备 // MatrixFlexible_0127 | `ReleaseWindow()`
+row 常规对象_0128 | `128` | 当前范围使用真实比较轨道分配空间，说明保留中文换行和代码标签 `PrepareWindow()` @reader/commit-window.cpp:L128-L132 => 已准备 // MatrixFlexible_0128 | `ReleaseWindow()`
+  | 这一条仍属于同一比较对象的第二数据带，跨列保持对应关系 => 已提交 | `ReleasePrevious()`
+~~~
+
+~~~table 纯数值轨道与共享行头
+corner 比较对象
+cols 起点 | 长度 | 当前值
+row 数值对象_0001 | `32` | `32` | `1`
+row 数值对象_0002 | `64` | `32` | `2`
+row 数值对象_0003 | `96` | `32` | `3`
+row 数值对象_0004 | `128` | `32` | `4`
+row 数值对象_0005 | `160` | `32` | `5`
+row 数值对象_0006 | `192` | `32` | `6`
+row 数值对象_0007 | `224` | `32` | `7`
+row 数值对象_0008 | `256` | `32` | `8`
+row 数值对象_0009 | `288` | `32` | `9`
+row 数值对象_0010 | `320` | `32` | `10`
+row 数值对象_0011 | `352` | `32` | `11`
+row 数值对象_0012 | `384` | `32` | `12`
+row 数值对象_0013 | `416` | `32` | `13`
+row 数值对象_0014 | `448` | `32` | `14`
+row 数值对象_0015 | `480` | `32` | `15`
+row 数值对象_0016 | `512` | `32` | `16`
+row 数值对象_0017 | `544` | `32` | `17`
+row 数值对象_0018 | `576` | `32` | `18`
+row 数值对象_0019 | `608` | `32` | `19`
+row 数值对象_0020 | `640` | `32` | `20`
+row 数值对象_0021 | `672` | `32` | `21`
+row 数值对象_0022 | `704` | `32` | `22`
+row 数值对象_0023 | `736` | `32` | `23`
+row 数值对象_0024 | `768` | `32` | `24`
+row 数值对象_0025 | `800` | `32` | `25`
+row 数值对象_0026 | `832` | `32` | `26`
+row 数值对象_0027 | `864` | `32` | `27`
+row 数值对象_0028 | `896` | `32` | `28`
+row 数值对象_0029 | `928` | `32` | `29`
+row 数值对象_0030 | `960` | `32` | `30`
+row 数值对象_0031 | `992` | `32` | `31`
+row 数值对象_0032 | `1024` | `32` | `32`
+row 数值对象_0033 | `1056` | `32` | `33`
+row 数值对象_0034 | `1088` | `32` | `34`
+row 数值对象_0035 | `1120` | `32` | `35`
+row 数值对象_0036 | `1152` | `32` | `36`
+row 数值对象_0037 | `1184` | `32` | `37`
+row 数值对象_0038 | `1216` | `32` | `38`
+row 数值对象_0039 | `1248` | `32` | `39`
+row 数值对象_0040 | `1280` | `32` | `40`
+row 数值对象_0041 | `1312` | `32` | `41`
+row 数值对象_0042 | `1344` | `32` | `42`
+row 数值对象_0043 | `1376` | `32` | `43`
+row 数值对象_0044 | `1408` | `32` | `44`
+row 数值对象_0045 | `1440` | `32` | `45`
+row 数值对象_0046 | `1472` | `32` | `46`
+row 数值对象_0047 | `1504` | `32` | `47`
+row 数值对象_0048 | `1536` | `32` | `48`
+row 数值对象_0049 | `1568` | `32` | `49`
+row 数值对象_0050 | `1600` | `32` | `50`
+row 数值对象_0051 | `1632` | `32` | `51`
+row 数值对象_0052 | `1664` | `32` | `52`
+row 数值对象_0053 | `1696` | `32` | `53`
+row 数值对象_0054 | `1728` | `32` | `54`
+row 数值对象_0055 | `1760` | `32` | `55`
+row 数值对象_0056 | `1792` | `32` | `56`
+row 数值对象_0057 | `1824` | `32` | `57`
+row 数值对象_0058 | `1856` | `32` | `58`
+row 数值对象_0059 | `1888` | `32` | `59`
+row 数值对象_0060 | `1920` | `32` | `60`
+row 数值对象_0061 | `1952` | `32` | `61`
+row 数值对象_0062 | `1984` | `32` | `62`
+row 数值对象_0063 | `2016` | `32` | `63`
+row 数值对象_0064 | `2048` | `32` | `64`
+~~~
+
+MatrixLayout_Final，全部矩阵之后的普通正文。

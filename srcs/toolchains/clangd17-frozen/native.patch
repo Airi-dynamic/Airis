@@ -1,0 +1,370 @@
+--- a/clang-tools-extra/clangd/ClangdServer.cpp
++++ b/clang-tools-extra/clangd/ClangdServer.cpp
+@@ -36,7 +36,16 @@
+ #include "support/Trace.h"
+ #include "clang/Basic/Stack.h"
+ #include "clang/Format/Format.h"
++#include "clang/Frontend/CompilerInvocation.h"
+ #include "clang/Lex/Preprocessor.h"
++#include "clang/Lex/PreprocessorOptions.h"
++#include "index/Serialization.h"
++#include "llvm/ADT/StringExtras.h"
++#include "llvm/Support/Duration.h"
++#include "llvm/Support/FileSystem.h"
++#include "llvm/Support/MemoryBuffer.h"
++#include "llvm/Support/SHA256.h"
++#include <cstdlib>
+ #include "clang/Tooling/CompilationDatabase.h"
+ #include "clang/Tooling/Core/Replacement.h"
+ #include "llvm/ADT/ArrayRef.h"
+@@ -58,6 +67,103 @@
+
+ namespace clang {
+ namespace clangd {
++
++// Scoped to one immutable snapshot and one synchronous server. The umbrella
++// translation unit contains only clangd's synthetic #includes, never the user's
++// buffer. Give it a stable virtual name and retain the complete
++// cc1 invocation (including macro definitions, language, target, search order
++// and cwd), plus the exact roots used by the standard-library filter.
++struct FrozenProject {
++  struct Entry {
++    std::vector<std::string> Args;
++    StdLibLocation Location;
++    SymbolSlab Symbols;
++  };
++  std::vector<Entry> Libraries;
++  std::optional<std::pair<Position, std::vector<LocatedSymbol>>> LastLocation;
++
++  // Directory owned by the collector for this one frozen snapshot, shared
++  // only by synchronous query servers. No persistent or cross-project hits.
++  SymbolSlab sharedLibrary(std::unique_ptr<CompilerInvocation> CI,
++                           const std::vector<std::string> &Args,
++                           const StdLibLocation &Loc, const ThreadsafeFS &FS) {
++    auto Build = [&] { return indexStandardLibrary(std::move(CI), Loc, FS); };
++    const char *Root = std::getenv("AIRI_CLANGD_FROZEN_STDLIB");
++    if (!Root || !*Root)
++      return Build();
++    llvm::SHA256 Hash;
++    auto Add = [&](llvm::StringRef Value) {
++      Hash.update(llvm::utostr(Value.size()));
++      Hash.update(":");
++      Hash.update(Value);
++    };
++    Add(llvm::utostr(Args.size()));
++    for (const auto &Arg : Args)
++      Add(Arg);
++    for (const auto &Path : Loc.Paths)
++      Add(Path);
++    llvm::SmallString<256> File(Root);
++    llvm::sys::path::append(File, llvm::toHex(Hash.final()));
++    std::error_code EC;
++    llvm::raw_fd_ostream Guard((File + ".lock").str(), EC, llvm::sys::fs::OF_Append);
++    if (EC)
++      return Build();
++    auto Lock = Guard.tryLockFor(std::chrono::milliseconds(5000));
++    if (!Lock) {
++      llvm::consumeError(Lock.takeError());
++      return Build();
++    }
++    if (auto Bytes = llvm::MemoryBuffer::getFile(File)) {
++      auto Parsed = readIndexFile((*Bytes)->getBuffer(), SymbolOrigin::StdLib);
++      if (!Parsed)
++        llvm::consumeError(Parsed.takeError());
++      else if (Parsed->Symbols)
++        return std::move(*Parsed->Symbols);
++    }
++    auto Symbols = Build();
++    if (Symbols.size()) {
++      IndexFileOut Index;
++      Index.Symbols = &Symbols;
++      llvm::consumeError(llvm::writeToOutput(File, [&](llvm::raw_ostream &OS) {
++        OS << Index;
++        return llvm::Error::success();
++      }));
++    }
++    return Symbols;
++  }
++
++  SymbolSlab standardLibrary(std::unique_ptr<CompilerInvocation> CI,
++                             const StdLibLocation &Loc, const ThreadsafeFS &FS) {
++    if (CI->getFrontendOpts().Inputs.size() != 1 ||
++        !CI->getFrontendOpts().Inputs.front().isFile())
++      return indexStandardLibrary(std::move(CI), Loc, FS);
++    auto &Input = CI->getFrontendOpts().Inputs.front();
++    llvm::SmallString<256> Name(llvm::sys::path::parent_path(Input.getFile()));
++    llvm::sys::path::append(Name, ".clangd-stdlib");
++    Input = FrontendInputFile(Name, Input.getKind(), Input.isSystem());
++    CI->getCodeGenOpts().MainFileName = ".clangd-stdlib";
++    CI->getPreprocessorOpts().clearRemappedFiles();
++    auto Args = CI->getCC1CommandLine();
++    auto Found = llvm::find_if(Libraries, [&](const Entry &E) {
++      return E.Args == Args && E.Location.Paths == Loc.Paths;
++    });
++    if (Found == Libraries.end()) {
++      auto Symbols = sharedLibrary(std::move(CI), Args, Loc, FS);
++      // Bound retained slabs even for projects with per-file flags.
++      if (Libraries.size() == 8)
++        Libraries.erase(Libraries.begin());
++      Libraries.push_back({std::move(Args), Loc, std::move(Symbols)});
++      Found = Libraries.end() - 1;
++    }
++    // FileIndex shards in insertion order and then overlays this preamble.
++    // Sharing a *merged* index here would change duplicate handling.
++    SymbolSlab::Builder Copy;
++    for (const Symbol &S : Found->Symbols)
++      Copy.insert(S);
++    return std::move(Copy).build();
++  }
++};
++
+ namespace {
+
+ // Tracks number of times a tweak has been offered.
+@@ -69,10 +175,10 @@
+   UpdateIndexCallbacks(FileIndex *FIndex,
+                        ClangdServer::Callbacks *ServerCallbacks,
+                        const ThreadsafeFS &TFS, AsyncTaskRunner *Tasks,
+-                       bool CollectInactiveRegions)
++                       bool CollectInactiveRegions, FrozenProject *Frozen)
+       : FIndex(FIndex), ServerCallbacks(ServerCallbacks), TFS(TFS),
+         Stdlib{std::make_shared<StdLibSet>()}, Tasks(Tasks),
+-        CollectInactiveRegions(CollectInactiveRegions) {}
++        CollectInactiveRegions(CollectInactiveRegions), Frozen(Frozen) {}
+
+   void onPreambleAST(
+       PathRef Path, llvm::StringRef Version, CapturedASTCtx ASTCtx,
+@@ -102,6 +208,16 @@
+   }
+
+   void indexStdlib(const CompilerInvocation &CI, StdLibLocation Loc) {
++    if (Frozen) {
++      clang::noteBottomOfStack();
++      IndexFileIn IF;
++      IF.Symbols = Frozen->standardLibrary(
++          std::make_unique<CompilerInvocation>(CI), Loc, TFS);
++      // onPreambleAST updates the header slabs immediately afterwards. There
++      // is no concurrent reader, so publish just the final combined Dex.
++      FIndex->updatePreamble(std::move(IF), /*Publish=*/false);
++      return;
++    }
+     // This task is owned by Tasks, which outlives the TUScheduler and
+     // therefore the UpdateIndexCallbacks.
+     // We must be careful that the references we capture outlive TUScheduler.
+@@ -127,6 +243,8 @@
+   }
+
+   void onMainAST(PathRef Path, ParsedAST &AST, PublishFn Publish) override {
++    if (Frozen)
++      Frozen->LastLocation.reset();
+     if (FIndex)
+       FIndex->updateMain(Path, AST);
+
+@@ -165,6 +283,7 @@
+   std::shared_ptr<StdLibSet> Stdlib;
+   AsyncTaskRunner *Tasks;
+   bool CollectInactiveRegions;
++  FrozenProject *Frozen;
+ };
+
+ class DraftStoreFS : public ThreadsafeFS {
+@@ -222,6 +341,37 @@
+       DirtyFS(std::make_unique<DraftStoreFS>(TFS, DraftMgr)) {
+   if (Opts.AsyncThreadsCount != 0)
+     IndexTasks.emplace();
++  if (Opts.BackgroundIndex) {
++    BackgroundIndex::Options BGOpts;
++    BGOpts.ThreadPoolSize = std::max(Opts.AsyncThreadsCount, 1u);
++    BGOpts.OnProgress = [Callbacks](BackgroundQueue::Stats S) {
++      if (Callbacks)
++        Callbacks->onBackgroundIndexProgress(S);
++    };
++    BGOpts.ContextProvider = Opts.ContextProvider;
++    BackgroundIdx = std::make_unique<BackgroundIndex>(
++        TFS, CDB,
++        BackgroundIndexStorage::createDiskBackedStorageFactory(
++            [&CDB](llvm::StringRef File) { return CDB.getProjectInfo(File); }),
++        std::move(BGOpts));
++  }
++  if (Opts.FrozenSession)
++    Frozen = std::make_unique<FrozenProject>();
++  startForeground(Opts, Callbacks);
++}
++
++void ClangdServer::retireMainFile(const Options &Opts, Callbacks *Callbacks) {
++  // Never retain the scheduler's header-includer cache or a previous
++  // document's preamble. didClose by itself would leave both behind.
++  WorkScheduler.reset();
++  Index = nullptr;
++  MergedIdx.clear();
++  DynamicIdx = std::make_unique<FileIndex>();
++  Frozen->LastLocation.reset();
++  startForeground(Opts, Callbacks);
++}
++
++void ClangdServer::startForeground(const Options &Opts, Callbacks *Callbacks) {
+   // Pass a callback into `WorkScheduler` to extract symbols from a newly
+   // parsed file and rebuild the file index synchronously each time an AST
+   // is parsed.
+@@ -229,7 +379,7 @@
+                         std::make_unique<UpdateIndexCallbacks>(
+                             DynamicIdx.get(), Callbacks, TFS,
+                             IndexTasks ? &*IndexTasks : nullptr,
+-                            PublishInactiveRegions));
++                            PublishInactiveRegions, Frozen.get()));
+   // Adds an index to the stack, at higher priority than existing indexes.
+   auto AddIndex = [&](SymbolIndex *Idx) {
+     if (this->Index != nullptr) {
+@@ -241,21 +391,8 @@
+   };
+   if (Opts.StaticIndex)
+     AddIndex(Opts.StaticIndex);
+-  if (Opts.BackgroundIndex) {
+-    BackgroundIndex::Options BGOpts;
+-    BGOpts.ThreadPoolSize = std::max(Opts.AsyncThreadsCount, 1u);
+-    BGOpts.OnProgress = [Callbacks](BackgroundQueue::Stats S) {
+-      if (Callbacks)
+-        Callbacks->onBackgroundIndexProgress(S);
+-    };
+-    BGOpts.ContextProvider = Opts.ContextProvider;
+-    BackgroundIdx = std::make_unique<BackgroundIndex>(
+-        TFS, CDB,
+-        BackgroundIndexStorage::createDiskBackedStorageFactory(
+-            [&CDB](llvm::StringRef File) { return CDB.getProjectInfo(File); }),
+-        std::move(BGOpts));
++  if (BackgroundIdx)
+     AddIndex(BackgroundIdx.get());
+-  }
+   if (DynamicIdx)
+     AddIndex(DynamicIdx.get());
+
+@@ -789,7 +926,14 @@
+                  this](llvm::Expected<InputsAndAST> InpAST) mutable {
+     if (!InpAST)
+       return CB(InpAST.takeError());
+-    CB(clangd::locateSymbolAt(InpAST->AST, Pos, Index));
++    // Definition and declaration are different projections of precisely the
++    // same lookup. Keep an unmodified copy; both LSP handlers move locations.
++    if (!Frozen)
++      return CB(clangd::locateSymbolAt(InpAST->AST, Pos, Index));
++    auto &Last = Frozen->LastLocation;
++    if (!Last || Last->first != Pos)
++      Last.emplace(Pos, clangd::locateSymbolAt(InpAST->AST, Pos, Index));
++    CB(Last->second);
+   };
+
+   WorkScheduler->runWithAST("Definitions", File, std::move(Action));
+--- a/clang-tools-extra/clangd/ClangdServer.h
++++ b/clang-tools-extra/clangd/ClangdServer.h
+@@ -42,6 +42,7 @@
+
+ namespace clang {
+ namespace clangd {
++struct FrozenProject;
+ /// Manages a collection of source files and derived data (ASTs, indexes),
+ /// and provides language-aware features such as code completion.
+ ///
+@@ -115,6 +116,7 @@
+     /// If true, ClangdServer builds a dynamic in-memory index for symbols in
+     /// opened files and uses the index to augment code completion results.
+     bool BuildDynamicSymbolIndex = false;
++    bool FrozenSession = false;
+     /// If true, ClangdServer automatically indexes files in the current project
+     /// on background threads. The index is stored in the project root.
+     bool BackgroundIndex = false;
+@@ -202,6 +204,10 @@
+                const Options &Opts, Callbacks *Callbacks = nullptr);
+   ~ClangdServer();
+
++  /// The caller owns a synchronous server with an immutable CDB, one open
++  /// document at a time and a drained background queue.
++  void retireMainFile(const Options &, Callbacks *);
++
+   /// Gets the installed feature module of a given type, if any.
+   /// This exposes access the public interface of feature modules that have one.
+   template <typename Mod> Mod *featureModule() {
+@@ -458,6 +464,8 @@
+   void profile(MemoryTree &MT) const;
+
+ private:
++  std::unique_ptr<FrozenProject> Frozen;
++  void startForeground(const Options &, Callbacks *);
+   FeatureModuleSet *FeatureModules;
+   const GlobalCompilationDatabase &CDB;
+   const ThreadsafeFS &getHeaderFS() const {
+--- a/clang-tools-extra/clangd/ClangdLSPServer.cpp
++++ b/clang-tools-extra/clangd/ClangdLSPServer.cpp
+@@ -885,6 +885,13 @@
+     const DidCloseTextDocumentParams &Params) {
+   PathRef File = Params.textDocument.uri.file();
+   Server->removeDocument(File);
++  if (Opts.FrozenSession) {
++    WithContext MainContext(BackgroundContext.clone());
++    std::optional<WithContextValue> WithOffsetEncoding;
++    if (Opts.Encoding)
++      WithOffsetEncoding.emplace(kCurrentOffsetEncoding, *Opts.Encoding);
++    Server->retireMainFile(Opts, static_cast<ClangdServer::Callbacks *>(this));
++  }
+
+   {
+     std::lock_guard<std::mutex> Lock(DiagRefMutex);
+--- a/clang-tools-extra/clangd/index/FileIndex.cpp
++++ b/clang-tools-extra/clangd/index/FileIndex.cpp
+@@ -426,7 +426,7 @@
+       MainFileSymbols(IndexContents::All),
+       MainFileIndex(std::make_unique<MemIndex>()) {}
+
+-void FileIndex::updatePreamble(IndexFileIn IF) {
++void FileIndex::updatePreamble(IndexFileIn IF, bool Publish) {
+   FileShardedIndex ShardedIndex(std::move(IF));
+   for (auto Uri : ShardedIndex.getAllSources()) {
+     auto IF = ShardedIndex.getShard(Uri);
+@@ -439,6 +439,8 @@
+         std::make_unique<RelationSlab>(std::move(*IF->Relations)),
+         /*CountReferences=*/false);
+   }
++  if (!Publish)
++    return;
+   size_t IndexVersion = 0;
+   auto NewIndex = PreambleSymbols.buildIndex(
+       IndexType::Heavy, DuplicateHandling::PickOne, &IndexVersion);
+--- a/clang-tools-extra/clangd/index/FileIndex.h
++++ b/clang-tools-extra/clangd/index/FileIndex.h
+@@ -115,7 +115,7 @@
+   void updatePreamble(PathRef Path, llvm::StringRef Version, ASTContext &AST,
+                       Preprocessor &PP,
+                       const include_cleaner::PragmaIncludes &PI);
+-  void updatePreamble(IndexFileIn);
++  void updatePreamble(IndexFileIn, bool Publish = true);
+
+   /// Update symbols and references from main file \p Path with
+   /// `indexMainDecls`.
+--- a/clang-tools-extra/clangd/tool/ClangdMain.cpp
++++ b/clang-tools-extra/clangd/tool/ClangdMain.cpp
+@@ -404,6 +404,14 @@
+     init(PCHStorageFlag::Disk),
+ };
+
++opt<bool> FrozenSession{
++    "frozen-session",
++    cat(Misc),
++    desc("Reuse project data between isolated, read-only main files (--sync)"),
++    init(false),
++    Hidden,
++};
++
+ opt<bool> Sync{
+     "sync",
+     cat(Misc),
+@@ -872,6 +880,11 @@
+   }
+   if (!ResourceDir.empty())
+     Opts.ResourceDir = ResourceDir;
++  if (FrozenSession && !Sync) {
++    llvm::errs() << "--frozen-session requires --sync\n";
++    return 1;
++  }
++  Opts.FrozenSession = FrozenSession;
+   Opts.BuildDynamicSymbolIndex = true;
+   std::vector<std::unique_ptr<SymbolIndex>> IdxStack;
+ #if CLANGD_ENABLE_REMOTE

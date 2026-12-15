@@ -1,0 +1,5 @@
+kind: local
+path: srcs/playground/examples/python-reader
+include:
+  - "**/*.py"
+exclude: []

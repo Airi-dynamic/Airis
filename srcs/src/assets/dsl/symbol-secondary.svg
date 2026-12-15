@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor">
+  <!-- Two crossed pairs of straps leave a lozenge for the lowercase a. -->
+  <path d="M5.1 4.6 26.9 15l-.8 2L4.35 6.35zm21.8 0 .75 1.75L5.1 17l-.8-2zM5.1 15l22.55 10.65-.75 1.75L4.3 17zm21.8 0 .8 2L5.1 27.4l-.75-1.75z"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.35">
+    <circle cx="4.4" cy="5.2" r="1.85"/><circle cx="27.6" cy="5.2" r="1.85"/>
+    <circle cx="4.4" cy="16" r="1.85"/><circle cx="27.6" cy="16" r="1.85"/>
+    <circle cx="4.4" cy="26.8" r="1.85"/><circle cx="27.6" cy="26.8" r="1.85"/>
+  </g>
+  <path fill-rule="evenodd" d="M13.4 13.7c.72-.53 1.52-.79 2.48-.79 1.8 0 2.8.88 2.8 2.52v3.64h-1.35l-.12-.66c-.48.55-1.14.82-2 .82-1.36 0-2.26-.73-2.26-1.84 0-1.42 1.16-2.14 3.45-2.14h.76c0-.81-.46-1.21-1.4-1.21-.65 0-1.25.2-1.86.6zm3.76 2.61h-.8c-1.23 0-1.87.29-1.87.93 0 .48.37.75.99.75.95 0 1.68-.6 1.68-1.43z"/>
+</svg>

@@ -1,0 +1,153 @@
+/* Shared, truthful annotation geometry for Classic and Instrument. */
+/* Hide the complete suspended view, including SVG descendants with their own visibility. */
+#cv-overlay[data-search-focus] #reticle,
+#cv-overlay[data-search-focus] #reticle-links,
+#cv-overlay[data-search-focus] #reticle-edge-indicator {
+  display: none !important;
+}
+#cv-overlay[data-reticle-suspended] > :is(.reticle, #reticle-links, .reticle-edge-indicator) {
+  display: none !important;
+}
+/* display:none on the owner suppresses every descendant, including SVGs with
+ * explicit visibility. Avoid a document-wide universal-selector candidate. */
+:is(.reticle, .reticle-links, .reticle-edge-indicator) {
+  --accent: var(--cv-accent);
+}
+/* Captions are routed inside the outer visible pane even for clipped targets. */
+.reticle .rt-callout {
+  opacity: var(--cv-callout-opacity) !important;
+  overflow: visible;
+}
+.reticle .rt-callout path {
+  stroke: var(--cv-accent);
+  stroke-width: var(--cv-stroke);
+  fill: none;
+  opacity: 1;
+}
+.reticle-links.on,
+.reticle-links.on.is-locked {
+  opacity: var(--reticle-link-opacity, 0.8);
+}
+#reticle-links.on {
+  opacity: 1;
+}
+/* Connection ink can fade independently of the beacon optics. */
+#reticle-links > path {
+  opacity: var(--reticle-link-opacity, 0.8);
+}
+.reticle-links path {
+  stroke: var(--cv-accent);
+  stroke-opacity: 1;
+  stroke-width: var(--cv-stroke);
+  stroke-dasharray: 6 5;
+}
+.reticle-links .rt-arrowheads {
+  stroke-dasharray: none;
+}
+/* Geometry is committed by one RAF owner. Never interpolate child SVG paths or
+ * their dimensions independently of the enclosing rectangle. */
+.reticle :is(.rt-callout, .rt-callout path, .rt-ruler, .rt-ruler path) {
+  transition: none !important;
+}
+.reticle .rt-ruler {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.reticle .rt-ruler path {
+  stroke: var(--cv-accent);
+  fill: none;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.reticle :is(.rt-label, .rt-status, .rt-token-status) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reticle.search-reticle {
+  z-index: var(--layer-cv);
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.reticle.search-reticle :is(.rt-label, .rt-status, svg) {
+  display: block;
+  visibility: visible;
+}
+.reticle.search-reticle .rt-label,
+.reticle.search-reticle .rt-status {
+  color: var(--cv-accent);
+  background: transparent;
+  opacity: 1;
+  animation: none;
+}
+.reticle-links.search-links {
+  animation: cv-search-attention var(--cv-search-period) ease-in-out var(--cv-search-cycles);
+  opacity: 1;
+}
+.reticle-links.search-links.is-fading,
+.reticle.search-reticle.is-fading {
+  opacity: 0 !important;
+  transition: opacity var(--cv-search-fade) linear !important;
+  animation: none;
+}
+@keyframes cv-search-attention {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+/* A sharp offset keyline, with zero blur radius, is not a halo. */
+html[data-theme="light"]
+  :is(.reticle-links:not(#reticle-links), #reticle-links > path, .reticle .rt-ruler, .reticle .rt-callout) {
+  filter: drop-shadow(0 1px 0 var(--cv-keyline));
+}
+@media (prefers-reduced-motion: reduce) {
+  .reticle-links.search-links,
+  .reticle.search-reticle,
+  .reticle.search-reticle * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+#cv-overlay {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  pointer-events: none;
+  translate: 0 0;
+  z-index: var(--layer-cv);
+}
+#cv-overlay::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+#cv-overlay > .viewport-corner-beacons {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+html.is-booting .viewport-corner-beacons,
+#cv-overlay:not([data-beacons-active]) > .viewport-corner-beacons,
+#cv-overlay[data-reticle-suspended] > .viewport-corner-beacons,
+:is(.reticle, .reticle-links)[data-beacons-off] .reader-beacon,
+.reticle:is(:not(.on), .cv-disabled, .target-offscreen) .reticle-corner-beacons {
+  display: none;
+}

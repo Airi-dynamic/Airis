@@ -1,0 +1,301 @@
+/* gmatrix：网格矩阵。 */
+
+.gmatrix .gm-body {
+  padding: 12px 18px 14px;
+  overflow-x: auto;
+}
+.gmatrix .gm-eq {
+  display: flex;
+  align-items: center;
+  column-gap: 18px;
+  row-gap: 12px;
+  width: max-content;
+  min-width: 100%;
+}
+.gmatrix .gm-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 8px;
+}
+.gmatrix .gm-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-heading);
+  align-self: stretch;
+  border-bottom: 1px solid var(--instrument-line);
+  padding-bottom: 6px;
+}
+.gmatrix .gm-name > b {
+  font: inherit;
+}
+.gmatrix .gm-name > i {
+  white-space: nowrap;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.gmatrix .gm-name > small {
+  font-size: 11px;
+  font-weight: 560;
+  color: var(--text-secondary);
+}
+.gmatrix .gm-flex {
+  display: grid;
+  grid-template-columns: max-content minmax(0, max-content);
+  grid-template-rows: repeat(var(--gm-rows), minmax(24px, auto));
+  align-items: stretch;
+  column-gap: 10px;
+  margin-block: 5px;
+}
+.gmatrix .gm-flex:not(:has(.gm-rownotes)) {
+  grid-template-columns: max-content;
+}
+.gmatrix .gm-brack {
+  position: relative;
+  display: grid;
+  grid-column: 1;
+  grid-row: 1 / span var(--gm-rows);
+  grid-template-rows: subgrid;
+  padding: 0 12px;
+}
+.gmatrix .gm-brack.has-row-details {
+  padding-right: 32px;
+}
+.gmatrix .gm-brack::before,
+.gmatrix .gm-brack::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 7px;
+  border: 2px solid var(--link);
+}
+.gmatrix .gm-brack::before {
+  left: 0;
+  border-right: none;
+}
+.gmatrix .gm-brack::after {
+  right: 0;
+  border-left: none;
+}
+.gmatrix .gm-grid {
+  display: contents;
+}
+.gmatrix .gm-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--gm-columns), minmax(26px, max-content));
+  align-items: center;
+  column-gap: 14px;
+  min-height: 24px;
+}
+.gmatrix .gm-row.is-hot {
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--accent-soft) 74%, transparent);
+}
+.gmatrix .gm-row:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+.gmatrix .gm-row > .dsl-detail-pin {
+  position: absolute;
+  top: 3px;
+  right: -26px;
+}
+.gmatrix .gm-cell {
+  min-width: 26px;
+  max-width: 16em;
+  padding: 0 5px;
+  overflow-wrap: normal;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--dsl-text-size, 16px);
+  line-height: 1.6;
+}
+.gmatrix .gm-rownotes {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / span var(--gm-rows);
+  grid-template-rows: subgrid;
+}
+.gmatrix .gm-rownotes > i {
+  align-self: stretch;
+  max-width: min(22em, 36vw);
+  min-height: 24px;
+  overflow-wrap: normal;
+  font-style: normal;
+  line-height: 24px;
+}
+.gmatrix .gm-op {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-heading);
+  padding: 0 2px;
+  align-self: center;
+}
+.cb-guide .gm-name-demo {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+.cb-guide .gm-name-demo > i {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.cb-guide .gm-brack-demo {
+  letter-spacing: -3px;
+  color: var(--xt-line);
+  font-weight: 700;
+}
+.cb-guide .gm-op-demo {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.custom-block-error {
+  color: var(--ctx-failure, #c05050);
+  background: var(--bg-code);
+  padding: 12px;
+}
+
+/* 减少动态偏好：尊重系统设置 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  .content-wrap {
+    scroll-behavior: auto;
+  }
+}
+
+/* ---- CV 识别框（Reticle）----
+   两态：空闲（角标 + IDLE，浅色轻闪）
+        锁定（悬停 1s → 完整矩形 + FOCUS LOCKED，颜色加深） */
+
+/* Native matrix text keeps its wrapping; the shared camera places tracks. */
+.dg-mathmatrix .dg-node {
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.dg-mathmatrix .gm-cell {
+  min-width: 26px;
+  max-width: 16em;
+  padding: 0 5px;
+}
+.dg-mathmatrix .gm-rownotes {
+  display: block;
+  max-width: min(22em, 36vw);
+}
+.dg-mathmatrix .gm-rownotes > i {
+  display: block;
+}
+.dg-mathmatrix .gm-op {
+  padding: 0 8px;
+  font-size: calc(var(--dsl-text-size) * 1.35);
+}
+.dg-mathmatrix .gm-row-detail > .dsl-detail-pin {
+  position: static;
+}
+.dg-mathmatrix .dg-group {
+  top: 0;
+  left: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+.dg-mathmatrix .dg-group > span {
+  left: 0;
+  top: 0;
+}
+.dg-mathmatrix .gm-header > .gm-name {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-family: var(--reader-mono);
+  line-height: 1.5;
+  font-weight: 700;
+  color: var(--text-heading);
+  letter-spacing: normal;
+}
+.dg-mathmatrix .gm-header > .dsl-detail-pin {
+  top: 0;
+  right: 0;
+}
+.dg-mathmatrix .gm-hot-row {
+  position: absolute;
+  display: block;
+  min-height: 0;
+}
+.dg-mathmatrix .gm-hot-row.is-hot {
+  background: color-mix(in srgb, var(--accent-soft) 74%, transparent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.dg-mathmatrix .gm-hot-row > span {
+  padding: 0;
+  width: 0;
+  height: 0;
+}
+.dg-mathmatrix .dg-edge-line {
+  stroke: var(--link);
+  stroke-width: 2;
+}
+.gmatrix-tail > .cb-tail-prose {
+  padding: 10px 18px 12px;
+}
+.gmatrix-tail > .cb-tail-prose > :first-child {
+  margin-top: 0;
+}
+.gmatrix-tail :is(.sc-prose, .sc-prose-list) {
+  font-size: var(--dsl-text-size);
+  line-height: 1.75;
+}
+/* Retain the original matrix row target size, independent of topology cards. */
+.dg-mathmatrix .dg-stage .dsl-detail-pin {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 6px;
+}
+.dg-mathmatrix .dg-stage .dsl-detail-pin > svg {
+  width: 18px;
+  height: 18px;
+}
+.dg-mathmatrix .gm-header[data-dsl-detail-owner] > span {
+  padding-right: 38px;
+}
+:where(html[data-reader-touch]) {
+  .dg-mathmatrix .dg-stage .dsl-detail-pin {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .dg-mathmatrix .gm-header[data-dsl-detail-owner] > span {
+    padding-right: 50px;
+  }
+}
+
+.dg-mathmatrix .gm-name > i {
+  white-space: nowrap;
+}
+.dg-mathmatrix .gm-name > small {
+  grid-column: 1 / -1;
+  font-family: var(--reader-sans);
+  font-weight: 400;
+}

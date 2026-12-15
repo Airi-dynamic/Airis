@@ -1,0 +1,227 @@
+/* Short labels trim leading while retaining the font ascent and descenders. Their component still owns
+   its colour, border and spacing; multiline prose keeps its original leading. */
+.custom-block
+  :is(
+    .xt-loc,
+    .xt-type,
+    .xt-result,
+    .own-badge,
+    .sw-kind,
+    .bl-size,
+    .bl-mode-badge,
+    .tl-t,
+    .dg-port,
+    .dg-edge-label,
+    .gg-name,
+    .gg-value,
+    .lg-hotrow
+  ) {
+  text-box: trim-both text;
+}
+.custom-block .lg-row {
+  align-items: start;
+}
+.custom-block .lg-sample {
+  padding-block-start: 2px;
+}
+.custom-block .lg-desc {
+  margin: 0;
+}
+.custom-block .lg-tri {
+  vertical-align: middle;
+}
+.custom-block :is(.ch-step, .ch-link-label) > .dsl-detail-pin {
+  align-self: start;
+}
+.custom-block .dsl-detail-pin {
+  min-width: 32px;
+  min-height: 32px;
+}
+.swimlane {
+  --sw-pin-width: 32px;
+}
+.swimlane .has-detail > .dsl-detail-pin {
+  bottom: auto;
+  height: 32px;
+}
+.swimlane :is(.sw-step, .sw-note, .sw-state, .sw-mlabel).has-detail {
+  min-height: 34px;
+}
+.swimlane .sw-mlabel {
+  border-color: var(--sw-message-color, var(--link));
+}
+.tb-wordmark,
+.reader-version,
+.crumb-sep {
+  text-box: trim-both cap alphabetic;
+}
+#search-open.ts-launcher {
+  min-height: 32px;
+  min-width: 32px;
+}
+.content .section-fold-toggle:not(.toc-section-toggle) {
+  min-height: 32px;
+  min-width: 32px;
+}
+:where(html[data-reader-touch]) {
+  .custom-block .dsl-detail-pin,
+  .content .section-fold-toggle:not(.toc-section-toggle) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .swimlane {
+    --sw-pin-width: 44px;
+  }
+  .swimlane .has-detail > .dsl-detail-pin {
+    height: 44px;
+  }
+  .swimlane :is(.sw-step, .sw-note, .sw-state, .sw-mlabel).has-detail {
+    min-height: 46px;
+  }
+}
+
+.gmatrix .gm-name {
+  align-items: baseline;
+}
+
+/* A metadata badge labels a framed object; it is not a detached corner tab.
+   The geometry audit reads the same role so proximity is not mistaken for attachment. */
+.custom-block :is(.xt-loc, .xt-type, .own-badge, .gg-name, .gg-value, .tl-branch-mark) {
+  --reader-frame-role: label;
+}
+.swimlane .sw-kind {
+  border: 0;
+}
+
+.content .structured-section {
+  align-items: start;
+}
+
+/* Composite samples and independent comparison columns have their own internal
+   typography. The row aligns the sample's box with the description's first line. */
+.custom-block .lg-sample {
+  --reader-align-role: object;
+}
+.custom-block :is(.mx-r, .gm-eq, .bl-packed-strip) {
+  --reader-align-role: columns;
+}
+.custom-block :is(.semantic-inline-code, .mx-inline-code, .xt-tick, .xt-anchor) {
+  --reader-align-role: baseline;
+}
+
+/* Graph zoom changes content scale, while disclosure remains an operable target. */
+.dg-stage .dsl-detail-pin {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 5px;
+}
+.dg-stage .dsl-detail-pin > svg {
+  width: 18px;
+  height: 18px;
+}
+.dg-stage :is(.dg-edge-label:has(> .dg-edge-text:not(:empty)), .dg-node-heading) > .dsl-detail-pin {
+  font: inherit;
+  padding: 0;
+  place-items: center;
+}
+.dg-stage :is(.dg-edge-label:has(> .dg-edge-text:not(:empty)), .dg-node-heading) > .dsl-detail-pin > svg {
+  margin-top: 0;
+}
+:where(html[data-reader-touch]) {
+  .dg-stage .dsl-detail-pin {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 13px;
+  }
+}
+
+.section-head {
+  --reader-frame-role: frame;
+}
+/* These short metadata rows reserve ink room above and below as well as inline. */
+.xt .xt-loc {
+  padding-block: 2px;
+}
+.dg-status {
+  text-box: trim-both cap alphabetic;
+}
+.tb-version {
+  display: inline-flex;
+  align-items: center;
+  text-box: trim-both text alphabetic;
+}
+
+.reader-block-guide > .cb-guide-panel {
+  right: -1px;
+  --reader-frame-role: popover;
+}
+.reader-block-guide > .cb-guide-panel > * {
+  --reader-frame-role: content;
+}
+.section-head > * {
+  --reader-frame-role: content;
+}
+
+.dg-group > span {
+  white-space: nowrap;
+}
+
+/* An open guide may extend outside its figure. Suspend paint containment only
+   for that mounted figure; its graph/body scroller retains its own clipping. */
+.custom-block:has(.reader-block-guide[open]) {
+  content-visibility: visible;
+  overflow: visible;
+  z-index: 8;
+}
+.cb-guide .lg-hotrow {
+  padding-block: 3px;
+}
+
+/* Lane headers are independent columns; their own badge and caption form a row. */
+.custom-block .tl-lane-heads {
+  --reader-align-role: columns;
+}
+.custom-block .tl-lane-head {
+  --reader-align-role: row;
+}
+.custom-block .dg-toolbar {
+  --reader-align-role: bar;
+}
+.reader-block-toggle,
+:is(.custom-block, .dsl-pinned-header) .cb-head,
+.context-host :is(.ctx-phase-head, .ctx-collapse) {
+  --reader-align-role: bar;
+}
+.custom-block .dsl-inline-source {
+  --reader-align-role: row;
+}
+:is(.custom-block, .dsl-pinned-header) .cb-head-title {
+  --reader-align-role: row;
+}
+.xt .dsl-inline-source {
+  align-items: flex-start;
+}
+.custom-block .dg-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  min-width: 32px;
+  min-height: 32px;
+  height: auto;
+  padding-block: 2px;
+}
+.custom-block .dg-toolbar button:is([data-dg-zoom="in"], [data-dg-zoom="out"]) {
+  font: 28px/1 var(--reader-sans);
+  padding: 2px 1px;
+}
+:where(html[data-reader-touch]) {
+  .custom-block .dg-toolbar button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

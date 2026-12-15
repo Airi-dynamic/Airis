@@ -1,0 +1,28 @@
+# 【结构范围】混合结构的统一提交
+
+文件树、时间线和矩阵共享同一篇正文、字号、搜索、选择与状态提交。可以分别展开源码位置、收起图块、跳到文末，再恢复各图块。
+
+~~~filetree 阅读器的连续成员
+file reader.cpp : MixedLayout_File，成员说明
+  @source: reader/window.cpp:L10-L14
+  symbol PrepareWindow() -> ReadingWindow : MixedLayout_Declaration，保留类型列与原生对齐
+  symbol CommitWindow() -> ReadingPoint : 已准备后一次提交
+> 文件树之后仍是同一篇文档。
+~~~
+
+~~~chronology 多结构共同准备
+T0: `PrepareWindow()` @reader/window.cpp:L20-L25 => 可读 // MixedLayout_Timeline，保留完整事件
+  > 字体与几何在私有窗口准备。
+T1: `CommitWindow()` => 已提交 // 当前阅读点不丢失。
+> 时间线之后继续矩阵。
+~~~
+
+~~~table 同一布局配置的比较轨道
+corner 操作
+cols 准备 | 提交
+row 正常阅读 | `PrepareWindow()` => 可读 // MixedLayout_Matrix @reader/window.cpp:L30-L35 | `CommitWindow()`
+row 下一窗口 | 原生字号与字体保持一致 | `ReleasePrevious()`
+> 三种结构共同参与同一次阅读事务。
+~~~
+
+MixedLayout_End，三个结构之后的普通正文。

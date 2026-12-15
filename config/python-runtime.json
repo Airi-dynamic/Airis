@@ -1,0 +1,22 @@
+{
+  "version": "3.11.16",
+  "release": "20260929",
+  "targets": {
+    "darwin-arm64": [
+      "aarch64-apple-darwin",
+      "53141f31b7cfb2bccf89c2a877827128657dbb8650db06a9a08c7886c28a45ed"
+    ],
+    "darwin-x64": [
+      "x86_64-apple-darwin",
+      "d1143a947050fbbd17edc0d66ff3f7a63205c8364ef108bddfeece5f360096f8"
+    ],
+    "linux-arm64": [
+      "aarch64-unknown-linux-gnu",
+      "0fe7a9925be231f38c7dffc92eb7f5cf47b121661899ffdb9bc77adfdc74ad2f"
+    ],
+    "linux-x64": [
+      "x86_64-unknown-linux-gnu",
+      "f05084f3fbd7a0c7ed762ea6fd2455976a463952bb5c3253fc6cdc777f84728d"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+---
+/** 独立的文档系统介绍页：使用阅读器渲染，但不属于任何文档集合。 */
+import { getCollection, render } from "astro:content";
+import DocLayout from "../layouts/DocLayout.astro";
+import { buildToc, requiredDocumentTitle } from "../components/page-meta";
+import { collectStructuredSections } from "../../plugins/markdown/remark-structured-sections.mjs";
+import { sourceDigest } from "../../scripts/authoring/source/source-digest.mjs";
+import { projectConfig } from "../../scripts/project-config.mjs";
+
+export function getStaticPaths() {
+  return projectConfig.site.portal.intro ? [{ params: { intro: "intro" } }] : [];
+}
+
+const entries = await getCollection("airiIntro");
+if (entries.length !== 1) throw new Error(`独立介绍页应当恰好有一个源文档，当前为 ${entries.length} 个`);
+const doc = entries[0];
+const { Content, headings } = await render(doc);
+const title = requiredDocumentTitle(doc.body, doc.id);
+const toc = buildToc(headings, collectStructuredSections(doc.body ?? ""));
+const digest = sourceDigest(doc.body);
+---
+
+<DocLayout title={title} toc={toc} chapters={[]} currentSlug="intro" sourceDigest={digest}>
+  <Content />
+</DocLayout>

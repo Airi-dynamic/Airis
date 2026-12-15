@@ -1,0 +1,217 @@
+/* 正文排印：标题、列表、表格、引用等 Markdown 产出。 */
+/* Heading appearance and role sizes are owned by reader-sections.css. */
+/* 结构化标题不是把长标题裁短，而是把同一份标题信息拆成可查询字段。
+   正文先给 topic，再以 summary 建立定位说明，最后收束为可复制的
+   symbol（符号）、file（文件）与 line（行范围）检索标签。 */
+/* Defaults apply before JS; preferences affect labels only, never source/prose. */
+:root.excerpt-primary-symbols-hidden .ctx-source [data-symbol-role="primary"]:not([data-search-revealed]),
+:root:not(.excerpt-secondary-symbols-visible)
+  .ctx-source
+  [data-symbol-role="secondary"]:not([data-search-revealed]) {
+  display: none !important;
+}
+:root.excerpt-primary-symbols-hidden:not(.excerpt-secondary-symbols-visible)
+  .ctx-source
+  .ctx-symbols:not(:has([data-search-revealed])),
+:root.excerpt-primary-symbols-hidden
+  .ctx-source
+  .ctx-symbols:not(:has([data-symbol-role="secondary"], [data-search-revealed])),
+:root:not(.excerpt-secondary-symbols-visible)
+  .ctx-source
+  .ctx-symbols:not(:has([data-symbol-role="primary"], [data-search-revealed])) {
+  display: none !important;
+}
+.toc-symbol-match {
+  font-size: 0.8em;
+  color: var(--link);
+  overflow-wrap: anywhere;
+}
+.content p:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  margin: 0 0 12px;
+}
+.content
+  p:not(
+    :where(
+      li *,
+      figure *,
+      table *,
+      .custom-block *,
+      .source-context *,
+      .monaco-editor *,
+      .airi-monaco-overlays *,
+      .reader-footnote-label
+    )
+  ) {
+  text-indent: var(--prose-first-line, 2em);
+}
+.content p[data-prose-indent="visible"] {
+  --prose-first-line: 0;
+}
+.content p[data-prose-indent="1"] {
+  --prose-first-line: 1ch;
+}
+.content p[data-prose-indent="2"] {
+  --prose-first-line: 2ch;
+}
+.content p[data-prose-indent="3"] {
+  --prose-first-line: 3ch;
+}
+/* Apply the paragraph indent once, outside the inline code boxes. */
+.content p :is(code, .inline-code-punctuation):not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  text-indent: 0;
+}
+.content strong:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  font-weight: 700;
+}
+.content strong strong:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  font-weight: 850;
+}
+.content em:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  font-style: italic;
+}
+.content del:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  text-decoration-line: line-through;
+  text-decoration-thickness: 0.08em;
+}
+.content :where(p, li, th, td) a[href]:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  border-bottom: 0;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 60%, transparent);
+  text-underline-offset: 0.18em;
+}
+.content
+  :where(p, li, th, td)
+  a[href]:is(:hover, :focus-visible):not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  text-decoration-color: currentColor;
+}
+.content :where(p, li, th, td) a[href]:focus-visible:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  background-color: var(--accent-soft);
+  text-decoration-thickness: 0.14em;
+  border-radius: 2px;
+}
+.content a[data-footnote-ref] {
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.content [data-footnote-ref]::before {
+  content: "[" / "";
+}
+.content [data-footnote-ref]::after {
+  content: "]" / "";
+}
+.content [data-footnotes] {
+  margin-block: 2em 1em;
+  padding-block-start: 0.8em;
+  border-block-start: 1px solid var(--border);
+  font-size: 0.9em;
+}
+.content p.reader-footnote-label {
+  margin: 0;
+  color: var(--text-heading, var(--text));
+  font-weight: 700;
+}
+.content [data-footnotes] li:is(:target, :focus) {
+  background-color: var(--accent-soft);
+}
+.content code:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  font-family: "SF Mono", "Fira Code", "Cascadia Code", Menlo, Monaco, monospace;
+  font-size: 0.88em;
+  background: var(--inline-code-bg);
+  padding: 2px 6px;
+  border-radius: 3px;
+  color: var(--inline-code-text);
+  /* Prefer complete identifiers on the next line. Only a token wider than
+     the available column needs emergency wrapping; do not split every word. */
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+/* Single-part tokens can keep adjacent punctuation on their line.
+   Compound tokens retain their existing grouping and internal break points. */
+.content :is(p, .reader-list-line) .semantic-inline-code:not(.xt-tick) > .code-sem:not(:has(> wbr)) {
+  display: inline;
+}
+/* A compound symbol is already an inline block. Keep closing punctuation
+   with it while allowing the symbol's own breaks in a narrow reading column. */
+.content .inline-code-punctuation {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: baseline;
+}
+.content div.highlight:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  margin: 16px 0;
+  border-radius: 4px;
+}
+.content div.highlight pre:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content pre:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  background: var(--bg-code);
+  border: 1px solid var(--pre-border);
+  border-left: 3px solid var(--border);
+  padding: 16px;
+  border-radius: 4px;
+  line-height: 1.55;
+  font-size: 14px;
+  /* A code surface owns horizontal scrolling only. CSS otherwise computes the
+     undeclared block axis to `auto` when inline overflow is `auto`; once a
+     horizontal bar consumes a few pixels of clientHeight, that can activate a
+     second, meaningless vertical scrollbar through rounding alone. The block
+     must instead grow with every source line. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-height: none;
+  margin: 16px 0;
+  font-family: "SF Mono", "Fira Code", Menlo, Monaco, monospace;
+  transition: border-left-color var(--motion-feedback, 140ms) ease;
+}
+.content div.highlight:hover pre:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content pre:not(:where(.monaco-editor *, .airi-monaco-overlays *)):hover {
+  border-left-color: var(--accent);
+}
+.content div.highlight pre:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  margin: 0;
+}
+.content div.highlight code:not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content
+  pre:not(:where(.monaco-editor *, .airi-monaco-overlays *))
+  code:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* 这里曾有一组 `.astro-code.code-light :where(span){color:var(--shiki-light)}`。
+   删掉的理由不是「用不上」而是它在主动破坏着色：prepare-code-html.mjs 的 intern()
+   早已把 token 上的内联 --shiki-* 全部收进调色板类，全站产物实测 0 处内联 --shiki-、
+   调色板里的 classic 段也全是空的 —— 也就是说 --shiki-light/dark 从未被定义过。
+   引用未定义的自定义属性会让整条声明在计算值阶段失效，对 color 而言就是回落成继承色；
+   而这条选择器 (0,2,0) 与调色板的 :is(.code-light .airi-token-N) (0,2,0) 特异性相同，
+   谁生效只取决于样式表顺序。于是它会静默把 token 颜色压成一片继承色。
+   真正的着色通路只有调色板那一条，见 prepare-code-html.mjs 的 tokenRules。 */
+.content pre:not(:where(.monaco-editor *, .airi-monaco-overlays *)).astro-code {
+  background: var(--bg-code) !important;
+}
+
+.content blockquote:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  border-inline-start: 3px solid var(--accent);
+  margin: 16px 0;
+  padding: 0.5em clamp(0.75em, 2vw, 1.2em);
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border-radius: 0 4px 4px 0;
+}
+.content blockquote:not(:where(.monaco-editor *, .airi-monaco-overlays *)) > :first-child {
+  margin-block-start: 0;
+}
+.content blockquote:not(:where(.monaco-editor *, .airi-monaco-overlays *)) > :last-child {
+  margin-block-end: 0;
+}
+
+/* ---- 源码上下文：单一代码上下文与源码围栏是同一个语义组件 ---- */
+
+/* Chapter overview stays readable; its disclosure uses the shared Context shell. */
+.content .section-context {
+  overflow-wrap: anywhere;
+}
+.content .section-context-overview p:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  margin: 8px 0;
+}

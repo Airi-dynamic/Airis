@@ -1,0 +1,10 @@
+# 【正文范围】深层列表的祖先与叶节点
+
+每一级都是普通 Markdown 有序列表。沿同一条祖先路径抵达叶节点时，应保留原生编号、折行、搜索及连续阅读，不因内部分析器的固定深度退出原生路径。
+
+1. DeepListReading_Small，少量嵌套的外层。
+   1. DeepListReading_SmallLeaf，内层仍使用同一列表规则。
+
+<!-- LIST_DEPTH -->
+
+DeepListReading_End，最深列表之后的普通正文。

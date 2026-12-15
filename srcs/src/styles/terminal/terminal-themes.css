@@ -1,0 +1,639 @@
+:is(.terminal-frame, .info-md-root)[data-terminal-theme="disco"] {
+  position: relative;
+  isolation: isolate;
+}
+[data-terminal-theme="disco"] :is(.terminal-header, .statusline) {
+  background: linear-gradient(100deg, #620d8e, #a8175d, #695213, #11624c, #193975, #620d8e);
+  background-size: 300% 100%;
+  animation: disco-colors 12s linear infinite;
+  border-color: #ffed59;
+  text-shadow:
+    1px 1px #000,
+    0 0 5px #ff59e8;
+}
+[data-terminal-theme="disco"]::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background:
+    conic-gradient(from 155deg at 20% 0%, transparent 0deg, #ff42c51c 14deg, transparent 30deg),
+    conic-gradient(from 175deg at 80% 0%, transparent 0deg, #38f8ff1c 14deg, transparent 35deg);
+  transform-origin: 50% 0;
+  animation: disco-lights 9s ease-in-out infinite alternate;
+}
+[data-terminal-theme="disco"] .terminal-ascii {
+  color: #ffff00;
+  text-shadow:
+    2px 2px #ff00aa,
+    -1px -1px #00ffff,
+    0 0 12px #ff00bb;
+}
+[data-terminal-theme="disco"] .terminal-prompt {
+  border-color: #ffff00;
+  text-shadow:
+    1px 1px #ff00aa,
+    0 0 8px #00ffff;
+}
+[data-terminal-theme="linux"] .terminal-input {
+  caret-shape: block;
+}
+@keyframes disco-colors {
+  to {
+    background-position: 300% 0;
+  }
+}
+@keyframes disco-lights {
+  to {
+    transform: skewX(12deg);
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-terminal-theme="disco"]::after,
+  [data-terminal-theme="disco"] :is(.terminal-header, .statusline) {
+    animation: none;
+  }
+}
+
+/* Deliberately overwhelming, confined to the opt-in theme. The layer never moves or covers hit targets. */
+.disco-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  font-family: Impact, "Arial Black", sans-serif;
+}
+.disco-stage[hidden] {
+  display: none;
+}
+.disco-stage > * {
+  pointer-events: none;
+}
+.disco-pulse {
+  position: absolute;
+  inset: -18%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    #ffff0055 0 6%,
+    #ff00ee40 18%,
+    #00ffff34 36%,
+    #ff220030 52%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  animation: disco-screen-pulse 0.78s steps(4, end) infinite alternate;
+}
+.disco-kaleidoscope {
+  position: absolute;
+  inset: -45%;
+  opacity: 0.42;
+  background: repeating-conic-gradient(
+    from 0deg,
+    #ff004c55 0 8deg,
+    #ffed0050 8deg 16deg,
+    #00ff9950 16deg 24deg,
+    #00c8ff50 24deg 32deg,
+    #a400ff55 32deg 40deg,
+    #ff00a655 40deg 48deg
+  );
+  mix-blend-mode: color-dodge;
+  animation: disco-kaleidoscope 13s linear infinite;
+}
+.disco-floor {
+  position: absolute;
+  inset: 52% -45% -70%;
+  background: repeating-conic-gradient(#ff00ced0 0 25%, #00ffffcc 0 50%) 0 0/72px 72px;
+  opacity: 0.46;
+  transform: perspective(250px) rotateX(57deg);
+  transform-origin: center top;
+  animation: disco-floor 2.8s linear infinite;
+  box-shadow: 0 -15px 60px #ff00ff;
+}
+.disco-beams {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+}
+.disco-beam {
+  position: absolute;
+  top: -22%;
+  left: var(--beam-left);
+  width: 38%;
+  height: 150%;
+  transform-origin: 50% 0;
+  opacity: 0.54;
+  filter: blur(var(--beam-blur));
+  clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    to bottom,
+    #fff,
+    var(--beam-color) 11%,
+    color-mix(in srgb, var(--beam-color) 45%, transparent) 72%,
+    transparent
+  );
+  animation: disco-beam-spin var(--beam-time) cubic-bezier(0.7, 0, 0.3, 1) infinite alternate;
+}
+.disco-beam:nth-child(2n) {
+  animation-name: disco-beam-spin-reverse;
+  animation-timing-function: ease-in-out;
+  opacity: 0.42;
+}
+.disco-beam:nth-child(3n) {
+  animation-duration: 9.7s;
+  animation-timing-function: linear;
+}
+.disco-beam:nth-child(5n) {
+  animation-duration: 2.1s;
+  width: 55%;
+  opacity: 0.6;
+}
+.disco-marquee {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  color: #ffef00;
+  font:
+    900 clamp(14px, 2vw, 25px)/1.5 Impact,
+    "Arial Black",
+    sans-serif;
+  letter-spacing: 5px;
+  text-shadow:
+    3px 3px #f000ff,
+    -2px -2px #002fff,
+    0 0 13px #ff00f2;
+  background: #19002199;
+  border-block: 3px dashed #00ffff;
+  box-shadow: 0 0 15px #ff00ee;
+}
+.disco-marquee span {
+  display: block;
+  width: max-content;
+  padding-left: 100%;
+  animation: disco-marquee 8.5s linear infinite;
+}
+.marquee-top {
+  top: 43px;
+  transform: rotate(-1deg);
+}
+.marquee-middle {
+  top: 46%;
+  color: #00ffff;
+  border-color: #ffea00;
+  opacity: 0.76;
+  transform: rotate(2deg);
+}
+.marquee-middle span {
+  animation-duration: 6.2s;
+  animation-direction: reverse;
+}
+.marquee-bottom {
+  bottom: 34px;
+  color: #ff9d00;
+  border-color: #ff00de;
+  transform: rotate(-1.5deg);
+}
+.marquee-bottom span {
+  animation-duration: 7.3s;
+}
+.disco-floaters,
+.disco-rain-field,
+.disco-coin-field,
+.disco-glitter-field {
+  position: absolute;
+  inset: 0;
+}
+.disco-floater {
+  position: absolute;
+  z-index: 2;
+  left: var(--x);
+  top: var(--y);
+  display: block;
+  color: hsl(var(--hue) 100% 62%);
+  font-size: clamp(12px, 1.65vw, 24px);
+  white-space: nowrap;
+  -webkit-text-stroke: 1px #fff;
+  text-shadow:
+    2px 2px #000,
+    -2px -2px hsl(calc(var(--hue) + 120) 100% 50%),
+    0 0 12px currentColor;
+  opacity: 0.78;
+  animation:
+    disco-float var(--float-time) ease-in-out var(--float-delay) infinite alternate,
+    disco-rainbow-text 1.15s linear var(--float-delay) infinite;
+}
+.disco-floater.style-1 {
+  font-family: cursive;
+  transform: skew(-12deg);
+}
+.disco-floater.style-2 {
+  border: 3px double currentColor;
+  padding: 2px 6px;
+  background: #330033aa;
+}
+.disco-floater.style-3 {
+  border-radius: 50%;
+  padding: 8px;
+  background: radial-gradient(#ffff00, #ff000090, transparent 72%);
+}
+.disco-floater.style-4 {
+  writing-mode: vertical-rl;
+  letter-spacing: 4px;
+}
+.disco-floater.style-5 {
+  font-style: italic;
+  text-decoration: underline wavy #ffff00 3px;
+}
+.disco-rain {
+  position: absolute;
+  left: var(--rain-x);
+  top: -9%;
+  width: 4px;
+  height: 38px;
+  border-radius: 50%;
+  background: linear-gradient(transparent, hsl(var(--rain-hue) 100% 60%), #fff);
+  box-shadow: 0 0 12px hsl(var(--rain-hue) 100% 60%);
+  animation: disco-rain var(--rain-time) linear var(--rain-delay) infinite;
+}
+.disco-coin {
+  position: absolute;
+  z-index: 4;
+  left: var(--coin-x);
+  top: -8%;
+  width: 22px;
+  height: 22px;
+  border: 3px ridge #ff9d00;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 28%, #fff8a5, #ffd900 31%, #e77b00 72%);
+  color: #9c4300;
+  text-align: center;
+  font:
+    900 15px/20px Georgia,
+    serif;
+  box-shadow: 0 0 10px #ffde00;
+  animation: disco-coin-fall var(--coin-time) linear var(--coin-delay) infinite;
+}
+.disco-glitter {
+  position: absolute;
+  left: var(--glitter-x);
+  top: var(--glitter-y);
+  width: 7px;
+  height: 7px;
+  background: hsl(var(--glitter-hue) 100% 65%);
+  transform: rotate(45deg);
+  box-shadow: 0 0 11px 4px hsl(var(--glitter-hue) 100% 55%);
+  animation: disco-glitter 0.95s steps(2, end) var(--glitter-delay) infinite alternate;
+}
+.disco-wheel {
+  position: absolute;
+  z-index: 3;
+  width: clamp(90px, 12vw, 160px);
+  aspect-ratio: 1;
+  border: 9px ridge #ffff00;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    #ff003c 0 22.5deg,
+    #ffff00 22.5deg 45deg,
+    #00ff8c 45deg 67.5deg,
+    #00a6ff 67.5deg 90deg,
+    #c800ff 90deg 112.5deg
+  );
+  box-shadow:
+    inset 0 0 25px #fff,
+    0 0 26px #ff00d4,
+    0 0 5px 5px #00ffff;
+  animation: disco-wheel 1.65s linear infinite;
+}
+.disco-wheel::before {
+  content: "";
+  position: absolute;
+  inset: 28%;
+  border-radius: 50%;
+  background: #fff500;
+  border: 5px outset #ff7b00;
+}
+.disco-wheel span {
+  position: absolute;
+  z-index: 1;
+  inset: 31%;
+  display: grid;
+  place-content: center;
+  color: #72006e;
+  font: 900 clamp(10px, 1.2vw, 16px)/1.1 serif;
+  text-align: center;
+  text-shadow: 1px 1px #fff;
+  animation: disco-wheel-counter 1.65s linear infinite;
+}
+.wheel-left {
+  left: 3%;
+  top: 18%;
+}
+.wheel-right {
+  right: 3%;
+  bottom: 16%;
+  animation-duration: 4.8s;
+  animation-direction: reverse;
+}
+.wheel-right span {
+  animation-duration: 4.8s;
+  animation-direction: reverse;
+}
+.disco-medal,
+.disco-sticker {
+  position: absolute;
+  z-index: 4;
+  right: 18px;
+  top: 78px;
+  padding: 12px;
+  border: 7px ridge #ffed00;
+  border-radius: 50%;
+  background: radial-gradient(#fffc00, #ff7516 48%, #f900c7);
+  color: #6c006b;
+  text-align: center;
+  font:
+    1000 clamp(15px, 2vw, 25px)/1.08 Georgia,
+    serif;
+  text-shadow:
+    2px 2px #fff,
+    -1px -1px #ff00f2;
+  box-shadow:
+    0 0 30px #ff00eb,
+    7px 7px #5000ff;
+  opacity: 0.92;
+  animation: disco-medal 1.18s ease-in-out infinite alternate;
+}
+.disco-medal em {
+  display: block;
+  font-size: 1.5em;
+  color: #ff0000;
+}
+.disco-medal small {
+  display: block;
+  font-size: 0.48em;
+}
+.disco-sticker {
+  top: auto;
+  bottom: 85px;
+  left: 16px;
+  right: auto;
+  border-radius: 5px;
+  background: linear-gradient(35deg, #00ffff, #ff00b3, #ffff00);
+  animation-duration: 0.88s;
+  animation-direction: alternate-reverse;
+}
+.disco-artword {
+  position: absolute;
+  z-index: 4;
+  color: #fff100;
+  font:
+    1000 clamp(28px, 5.8vw, 82px)/1 Impact,
+    "Arial Black",
+    sans-serif;
+  font-style: italic;
+  letter-spacing: 5px;
+  -webkit-text-stroke: 3px #ff1700;
+  filter: drop-shadow(6px 6px 0 #5500ff) drop-shadow(-4px -4px 0 #00ffff);
+  opacity: 0.7;
+  animation: disco-artword 1.45s steps(5, end) infinite alternate;
+}
+.artword-one {
+  left: 18%;
+  top: 17%;
+  transform: rotate(-13deg);
+}
+.artword-two {
+  right: 15%;
+  top: 56%;
+  color: #00ffff;
+  -webkit-text-stroke-color: #ff00ae;
+  animation-duration: 2.3s;
+}
+.artword-three {
+  left: 42%;
+  bottom: 10%;
+  color: #ff8800;
+  -webkit-text-stroke-color: #ffff00;
+  animation-duration: 0.93s;
+}
+.disco-particles {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+[data-terminal-theme="disco"] {
+  box-shadow:
+    inset 0 0 55px #ff00fa,
+    inset 0 0 7px 5px #ffff00;
+  animation: disco-shell-pulse 0.72s steps(4, end) infinite alternate;
+}
+[data-terminal-theme="disco"] :is(.terminal-header, .statusline) {
+  background-size: 500% 100%;
+  animation: disco-colors 1.9s linear infinite;
+}
+[data-terminal-theme="disco"] :is(.terminal-ascii, .system-mark) {
+  animation: disco-neon 0.82s steps(4, end) infinite alternate;
+}
+[data-terminal-theme="disco"] :is(.terminal-header, .statusline) {
+  border-image: repeating-linear-gradient(
+      90deg,
+      #ffff00 0 10px,
+      #ff00ef 10px 20px,
+      #00ffff 20px 30px,
+      #ff2300 30px 40px
+    )
+    1;
+}
+@keyframes disco-screen-pulse {
+  from {
+    transform: scale(0.72) rotate(-3deg);
+    opacity: 0.32;
+    filter: hue-rotate(0deg) saturate(1.5);
+  }
+  to {
+    transform: scale(1.22) rotate(3deg);
+    opacity: 0.85;
+    filter: hue-rotate(130deg) saturate(3);
+  }
+}
+@keyframes disco-shell-pulse {
+  from {
+    filter: saturate(1.3) hue-rotate(0deg);
+  }
+  to {
+    filter: saturate(2.7) hue-rotate(24deg);
+  }
+}
+@keyframes disco-kaleidoscope {
+  to {
+    transform: rotate(360deg) scale(1.16);
+    filter: hue-rotate(360deg);
+  }
+}
+@keyframes disco-beam-spin {
+  from {
+    transform: rotate(-72deg) scaleX(0.35);
+  }
+  35% {
+    transform: rotate(16deg) scaleX(1.4);
+  }
+  to {
+    transform: rotate(78deg) scaleX(0.55);
+  }
+}
+@keyframes disco-beam-spin-reverse {
+  from {
+    transform: rotate(68deg) scaleX(1.2);
+  }
+  62% {
+    transform: rotate(-25deg) scaleX(0.4);
+  }
+  to {
+    transform: rotate(-76deg) scaleX(1.5);
+  }
+}
+@keyframes disco-floor {
+  to {
+    background-position: 0 288px;
+    filter: hue-rotate(360deg);
+  }
+}
+@keyframes disco-marquee {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes disco-float {
+  from {
+    transform: translate(-18px, -14px) rotate(-12deg) scale(0.72);
+  }
+  to {
+    transform: translate(22px, 17px) rotate(14deg) scale(1.28);
+  }
+}
+@keyframes disco-rainbow-text {
+  to {
+    filter: hue-rotate(360deg) saturate(3);
+  }
+}
+@keyframes disco-rain {
+  from {
+    transform: translateY(-10vh) rotate(12deg);
+  }
+  to {
+    transform: translateY(118vh) translateX(35px) rotate(12deg);
+  }
+}
+@keyframes disco-coin-fall {
+  from {
+    transform: translateY(-12vh) rotateY(0) rotateZ(0);
+  }
+  to {
+    transform: translateY(118vh) rotateY(1080deg) rotateZ(540deg);
+  }
+}
+@keyframes disco-glitter {
+  to {
+    transform: rotate(225deg) scale(2.7);
+    opacity: 0.12;
+  }
+}
+@keyframes disco-wheel {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes disco-wheel-counter {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes disco-medal {
+  from {
+    transform: rotate(-22deg) scale(0.78);
+    filter: hue-rotate(0);
+  }
+  to {
+    transform: rotate(22deg) scale(1.25);
+    filter: hue-rotate(180deg);
+  }
+}
+@keyframes disco-artword {
+  from {
+    transform: skew(-18deg) scale(0.82);
+    filter: hue-rotate(0);
+  }
+  to {
+    transform: skew(16deg) scale(1.24);
+    filter: hue-rotate(170deg);
+  }
+}
+@keyframes disco-neon {
+  from {
+    color: #ffff00;
+    text-shadow:
+      3px 3px #f0f,
+      0 0 14px #f0f;
+  }
+  to {
+    color: #0ff;
+    text-shadow:
+      -3px 3px #f00,
+      0 0 28px #00f;
+  }
+}
+@media (max-width: 700px) {
+  .disco-floater {
+    font-size: 11px;
+    opacity: 0.55;
+  }
+  .disco-wheel {
+    width: 82px;
+  }
+  .disco-medal,
+  .disco-sticker {
+    font-size: 13px;
+    padding: 5px;
+    opacity: 0.72;
+  }
+  .disco-marquee {
+    font-size: 12px;
+  }
+  .disco-artword {
+    font-size: 29px;
+  }
+  .marquee-middle {
+    top: 52%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-terminal-theme="disco"],
+  [data-terminal-theme="disco"] *,
+  [data-terminal-theme="disco"]::after {
+    animation: none !important;
+  }
+  .disco-stage
+    :is(
+      .disco-pulse,
+      .disco-kaleidoscope,
+      .disco-beams,
+      .disco-floor,
+      .disco-marquee,
+      .disco-rain-field,
+      .disco-coin-field,
+      .disco-floaters,
+      .disco-glitter-field,
+      .disco-artword,
+      .disco-wheel,
+      .disco-particles
+    ) {
+    display: none;
+  }
+}

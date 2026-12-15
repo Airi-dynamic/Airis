@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="currentColor">
+  <!-- The ferrules step down in diameter from the grip to the tip. -->
+  <path transform="translate(3.1 28.9) rotate(-45)" d="M0-1.15.65-1.55h1.7l.45.32H6l.45-.35h.8l.4.35h7.2l.45-.3h.8l.45.35 7.2.15.45-.23h.7l.45.3 10.85.38.35.32-.35.42-10.85.38-.45.3h-.7L23.8.91l-7.2.15-.45.35h-.8l-.45-.3H7.7l-.4.35h-.8l-.45-.35H2.8l-.45.32H.65L0 1.05z"/>
+  <!-- A narrow diagonal cut in the A lets the staff pass in front. -->
+  <path fill-rule="evenodd" d="M14.37 15.18 16.85 8.7 19.4 8.7 19.8 9.75Z M11 24 11.34 23.11 21.16 13.29 25.25 24 22.45 24 21.1 20.15 15.1 20.15 13.75 24Z M16.63 17.82 20.28 17.82 19.33 15.12Z"/>
+</svg>

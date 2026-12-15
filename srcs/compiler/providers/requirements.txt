@@ -1,0 +1,10 @@
+jedi==0.19.2
+libclang==18.1.1
+parso==0.8.7
+protobuf==3.20.3
+sqlglot==27.29.0
+tree-sitter==0.26.0
+tree-sitter-c-sharp==0.23.5
+tree-sitter-embedded-template==0.25.0
+tree-sitter-language-pack==0.13.0
+tree-sitter-yaml==0.7.2

@@ -1,0 +1,56 @@
+---
+/** 根入口专用构建管线：只生成常驻终端，不导入 DocLayout/AppShell。 */
+import { getCollection } from "astro:content";
+import { createHash } from "node:crypto";
+import PortalLayout from "../layouts/PortalLayout.astro";
+import type { PortalDocument, PortalSystem } from "../shared/terminal/portal-types";
+import { ambiguousShortcuts, shadowedDirectories } from "../client/portal/portal-filesystem";
+import { requiredDocumentTitle } from "../components/page-meta";
+import { assertSitePortalConfig } from "../../scripts/authoring/source/source-collections.mjs";
+
+type DynamicDoc = { id: string; body?: string };
+
+const portalConfig = assertSitePortalConfig();
+/* 介绍页的 id 由产物名推导（`intro.html` → `intro`）。它在终端里既是 `xdg-open` 的目标
+   也是补全候选，再手写一份同义的名字只会多一个能漂移的地方。 */
+const intro: PortalDocument | undefined = portalConfig.intro
+  ? {
+      id: portalConfig.intro.output.replace(/\.html$/u, ""),
+      title: portalConfig.intro.title,
+      url: `./${portalConfig.intro.output}`,
+    }
+  : undefined;
+const systems: PortalSystem[] = await Promise.all(
+  portalConfig.systems.map(async (system: { collection: string; entry: string; title: string }) => {
+    const entries = (await getCollection(system.collection as any)) as unknown as DynamicDoc[];
+    const entryId = system.entry.replace(/\.md$/u, "");
+    if (!entries.some((entry) => entry.id === entryId))
+      throw new Error(`站点入口目标未进入内容集合: ${system.collection}/${system.entry}`);
+    const documents = entries
+      .map((entry) => ({
+        id: entry.id,
+        title: requiredDocumentTitle(entry.body, entry.id),
+        url: `./${system.collection}/${entry.id}.html`,
+      }))
+      .sort((left, right) => left.id.localeCompare(right.id, "zh-Hans-CN", { numeric: true }));
+    return {
+      collection: system.collection,
+      title: system.title,
+      entryId,
+      entryUrl: `./${system.collection}/${entryId}.html`,
+      documents,
+    };
+  }),
+);
+for (const [name, collections] of ambiguousShortcuts(systems))
+  console.warn(`[portal] ambiguous shortcut "${name}": ${collections.join(", ")}; use collection paths`);
+/* 重名不阻断构建：目录优先是确定的解析规则，受影响的只是那个快捷方式走不通。
+   但它是构建期就能看出来的取名问题，所以在这里报，而不是等浏览器控制台。 */
+for (const name of shadowedDirectories(systems))
+  console.warn(`[portal] shortcut "${name}" shadows a directory; \`cd ${name}\` 解析为目录`);
+const buildDigest = createHash("sha256")
+  .update(JSON.stringify({ version: portalConfig.version, intro, systems }))
+  .digest("hex");
+---
+
+<PortalLayout buildDigest={buildDigest} intro={intro} systems={systems} />

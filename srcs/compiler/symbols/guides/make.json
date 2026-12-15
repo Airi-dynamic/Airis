@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "language": "make",
+  "syntaxVersion": "GNU Make 4.1 audited subset",
+  "guides": {
+    "variable": {
+      "titleZh": "Make 变量赋值与展开",
+      "bodyZh": "Make 读取构建文件时记录变量定义。`=` 保存待展开的文本，引用时再求值；`:=` 在赋值当下展开，`?=` 仅在此前未定义时生效。命令行和环境也可提供同名变量，因此跳到本文件定义不等于断言运行时一定采用这个值。展开结果可改变目标名、依赖和命令；循环引用或外部覆盖会改变结果。",
+      "sources": [{"title": "GNU Make manual: Setting Variables", "url": "https://www.gnu.org/software/make/manual/html_node/Setting.html"}, {"title": "GNU Make manual: Variables from the Environment", "url": "https://www.gnu.org/software/make/manual/html_node/Environment.html"}]
+    },
+    "rule": {
+      "titleZh": "目标与依赖规则",
+      "bodyZh": "一条规则把目标、前置依赖和可选的配方连接起来。Make 根据请求的目标及依赖的状态决定是否运行配方；目标可以是文件，也可以是被声明为伪目标的动作名。这里的静态跳转只连接源码中可直接确认的本地目标；变量展开、通配符、模式规则和文件系统状态会改变实际依赖图，不能从文字外观猜出最终目标。",
+      "sources": [{"title": "GNU Make manual: Rule Syntax", "url": "https://www.gnu.org/software/make/manual/html_node/Rule-Syntax.html"}]
+    },
+    "recipe": {
+      "titleZh": "配方命令",
+      "bodyZh": "配方是规则触发后依次交给命令解释器执行的行，通常先由 Make 展开变量，再由 shell 解释命令。命令是否成功、会读写哪些文件、是否调用子 Make，都取决于运行环境和当时的文件系统。本索引解释它位于目标规则的执行阶段，但不会执行命令或根据 shell 文本猜测外部程序的定义位置。",
+      "sources": [{"title": "GNU Make manual: Writing Recipes", "url": "https://www.gnu.org/software/make/manual/html_node/Recipes.html"}, {"title": "GNU Make manual: Recipe Syntax", "url": "https://www.gnu.org/software/make/manual/html_node/Recipe-Syntax.html"}]
+    },
+    ".PHONY": {
+      "titleZh": "伪目标 .PHONY",
+      "bodyZh": "`.PHONY` 的依赖列表列出动作型目标名，告诉 Make 不把这些名字当作需要检查时间戳的真实文件。请求这些目标时，相关配方会按规则执行，即使同名文件存在也不会据此跳过。它本身不是 shell 命令；列表中能在当前冻结文件里找到的目标可跳转，来自变量展开或其他 Makefile 的目标仍须保留动态边界。",
+      "sources": [{"title": "GNU Make manual: Phony Targets", "url": "https://www.gnu.org/software/make/manual/html_node/Phony-Targets.html"}]
+    },
+    "automatic": {
+      "titleZh": "规则自动变量",
+      "bodyZh": "`$@` 指向正在构建的目标，`$*` 常表示模式规则匹配的词干。它们不是普通的全局变量定义，而是在 Make 选择具体规则和目标后才得到值。相同配方可能为不同目标展开成不同文本；如果没有真实的调用目标和依赖图，静态索引只能说明规则原理，不能把自动变量硬连到某个固定文件。",
+      "sources": [{"title": "GNU Make manual: Automatic Variables", "url": "https://www.gnu.org/software/make/manual/html_node/Automatic-Variables.html"}]
+    },
+    "shell": {
+      "titleZh": "shell 函数",
+      "bodyZh": "`$(shell ...)` 在表达式被展开时启动 shell，把命令标准输出的换行折成空格后作为 Make 文本使用。它可能读取文件、调用工具或观察主机状态；递归变量被多次引用时还可能重复执行。索引只解释这个执行边界，并保留外部命令和运行结果为动态，不运行命令来伪造静态引用。",
+      "sources": [{"title": "GNU Make manual: The shell Function", "url": "https://www.gnu.org/software/make/manual/html_node/Shell-Function.html"}]
+    },
+    "wildcard": {
+      "titleZh": "wildcard 函数",
+      "bodyZh": "`$(wildcard ...)` 在展开时按当时的文件系统成员匹配路径，并把匹配列表放入变量或规则。模式本身不是一份可固定的文件清单；新增、删除文件会改变结果。索引保留参数所在源码范围并说明它读取目录成员，但不会仅凭历史源码把每个潜在匹配项当作已确定的依赖目标。",
+      "sources": [{"title": "GNU Make manual: The wildcard Function", "url": "https://www.gnu.org/software/make/manual/html_node/Wildcard-Function.html"}]
+    },
+    "firstword": {
+      "titleZh": "firstword 文本函数",
+      "bodyZh": "`$(firstword text)` 先展开参数，再以空白分隔成词并返回首词；空输入返回空。这里的作用是从已有文本列表中挑选一个值，本身不查文件系统。若参数嵌套了变量、shell 或其他函数，最终首词取决于那些先发生的展开；索引解释函数语义，而不把某次可能的输出误当作稳定目标。",
+      "sources": [{"title": "GNU Make manual: Text Functions", "url": "https://www.gnu.org/software/make/manual/html_node/Text-Functions.html"}]
+    },
+    "subst": {
+      "titleZh": "subst 文本替换函数",
+      "bodyZh": "`$(subst from,to,text)` 在参数展开后把 text 中的 from 子串替换为 to，再把所得文本送回外层表达式。它只是文本变换，不知道替换后的字符串是否为路径、目标或命令。含嵌套变量时，应先理解输入如何取得，随后再看替换结果用于哪一条规则；索引不会按替换后的字面拼写猜测符号定义。",
+      "sources": [{"title": "GNU Make manual: Text Functions", "url": "https://www.gnu.org/software/make/manual/html_node/Text-Functions.html"}]
+    },
+    "notdir": {
+      "titleZh": "notdir 路径文本函数",
+      "bodyZh": "`$(notdir names...)` 逐个去掉路径的目录部分，并把剩余名字组成空格分隔的结果。它处理的是 Make 文本而非打开文件；若输入以斜线结尾，结果中的相应词可能为空。只有上游参数被固定后才能知道实际输出，因此本卡片解释变换顺序，不把生成的名字假定为现存目标。",
+      "sources": [{"title": "GNU Make manual: File Name Functions", "url": "https://www.gnu.org/software/make/manual/html_node/File-Name-Functions.html"}]
+    },
+    "addprefix": {
+      "titleZh": "addprefix 前缀函数",
+      "bodyZh": "`$(addprefix prefix,names...)` 在参数展开后给 names 列表中的每个词加上同一个前缀，常用来拼出输出目录下的目标名。该函数不会检查这些文件是否存在，也不会执行构建；如果输入列表来自变量或通配符，成员可能随配置或目录状态改变。索引保留函数说明而不猜测展开后的目标集合。",
+      "sources": [{"title": "GNU Make manual: File Name Functions", "url": "https://www.gnu.org/software/make/manual/html_node/File-Name-Functions.html"}]
+    },
+    "pattern": {
+      "titleZh": "模式规则与静态模式",
+      "bodyZh": "目标或依赖中的 `%` 表示匹配的词干。Make 要在选定具体目标后才把词干代回规则，静态模式规则还会先限定一组目标。相同源码规则可能服务许多输出文件，自动变量随触发目标变化；这里不把模式文本误认为某个已确定文件，只说明触发和替换的边界。",
+      "sources": [{"title": "GNU Make manual: Static Pattern Rules", "url": "https://www.gnu.org/software/make/manual/html_node/Static-Usage.html"}, {"title": "GNU Make manual: Pattern Rules", "url": "https://www.gnu.org/software/make/manual/html_node/Pattern-Rules.html"}]
+    }
+  }
+}

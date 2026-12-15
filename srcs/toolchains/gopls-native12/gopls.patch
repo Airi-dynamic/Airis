@@ -1,0 +1,553 @@
+--- a/internal/golang/definition.go
++++ b/internal/golang/definition.go
+@@ -103,6 +103,12 @@
+ 		if decl, ok := decl.(*ast.FuncDecl); ok &&
+ 			decl.Body == nil &&
+ 			astutil.NodeContains(decl.Name, pos) {
++			locations, err := docsReverseLinknameDefinition(ctx, snapshot, pkg, pgf, decl, obj)
++			if !errors.Is(err, ErrNoLinkname) { return locations, err }
++			locations, err = docsForwardCompilerLinknameDefinition(ctx, snapshot, pkg, decl, obj)
++			if !errors.Is(err, ErrNoLinkname) { return locations, err }
++			locations, err = docsAssemblyLinknameDefinition(ctx, snapshot, docsLinkerPackagePrefix(pkg.Types().Path()) + "." + decl.Name.Name)
++			if !errors.Is(err, ErrNoLinkname) { return locations, err }
+ 			return nonGoDefinition(ctx, snapshot, pkg, decl.Name.Name)
+ 		}
+ 	}
+--- a/internal/golang/linkname.go
++++ b/internal/golang/linkname.go
+@@ -5,6 +5,18 @@
+ package golang
+ 
+ import (
++	"bytes"
++	"go/ast"
++	"go/types"
++	"bufio"
++	"crypto/sha256"
++	"encoding/json"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"sort"
++	"sync"
++	"regexp"
+ 	"context"
+ 	"errors"
+ 	"fmt"
+@@ -33,6 +45,10 @@
+ 
+ 	_, pgf, pos, err := findLinkname(ctx, snapshot, PackagePath(pkgPath), name)
+ 	if err != nil {
++		if errors.Is(err, docsMissingLinknameObject) {
++			locations, assemblyErr := docsAssemblyLinknameDefinition(ctx, snapshot, string(pkgPath) + "." + name)
++			if !errors.Is(assemblyErr, ErrNoLinkname) { return locations, assemblyErr }
++		}
+ 		return nil, fmt.Errorf("find linkname: %w", err)
+ 	}
+ 	loc, err := pgf.PosLocation(pos, pos+token.Pos(len(name)))
+@@ -113,15 +129,28 @@
+ 		return nil, nil, token.NoPos, err
+ 	}
+ 	metadata.RemoveIntermediateTestVariants(&metas)
++	// Recombine the parser's final-dot split and choose the exact longest
++	// active compiler package prefix. Receiver symbols themselves contain dots.
++	remote := string(pkgPath) + "." + name
++	longest := -1
+ 	for _, meta := range metas {
+-		if meta.PkgPath == pkgPath {
+-			pkgMeta = meta
+-			break
+-		}
+-	}
+-	if pkgMeta == nil {
+-		return nil, nil, token.NoPos, fmt.Errorf("cannot find package %q", pkgPath)
+-	}
++		prefix := docsLinkerPackagePrefix(string(meta.PkgPath)) + "."
++		if strings.HasPrefix(remote, prefix) && len(prefix) > longest {
++			pkgMeta, longest = meta, len(prefix)
++		}
++	}
++	if pkgMeta != nil { name = remote[longest:]; pkgPath = pkgMeta.PkgPath }
++	if pkgMeta == nil && pkgPath == "main" {
++		// cmd/compile emits main.* for a real executable package, whose native
++		// metadata PkgPath may be a module path. Ambiguous workspaces still fail.
++		for _, meta := range metas {
++			if meta.Name == "main" && meta.ForTest == "" && !meta.Standalone {
++				if pkgMeta != nil { return nil, nil, token.NoPos, fmt.Errorf("ambiguous executable compiler package main") }
++				pkgMeta = meta
++			}
++		}
++	}
++	if pkgMeta == nil { return nil, nil, token.NoPos, fmt.Errorf("cannot find package %q", pkgPath) }
+ 
+ 	// When found, type check the desired package (snapshot.TypeCheck in TypecheckFull mode),
+ 	pkgs, err := snapshot.TypeCheck(ctx, pkgMeta.ID)
+@@ -130,9 +159,10 @@
+ 	}
+ 	pkg := pkgs[0]
+ 
+-	obj := pkg.Types().Scope().Lookup(name)
++	obj, err := docsLinknameObject(pkg.Types(), name)
++	if err != nil { return nil, nil, token.NoPos, err }
+ 	if obj == nil {
+-		return nil, nil, token.NoPos, fmt.Errorf("package %q does not define %s", pkgPath, name)
++		return nil, nil, token.NoPos, fmt.Errorf("%w: package %q does not define %s", docsMissingLinknameObject, pkgPath, name)
+ 	}
+ 
+ 	objURI := safetoken.StartPosition(pkg.FileSet(), obj.Pos())
+@@ -143,3 +173,365 @@
+ 
+ 	return pkg, pgf, obj.Pos(), nil
+ }
++
++// docsLinkerPackagePrefix is the locked Go1.23.4 compiler objabi.PathToPrefix
++// algorithm (Go Authors BSD license), not a guessed package-name conversion.
++func docsLinkerPackagePrefix(s string) string {
++	slash := strings.LastIndex(s, "/")
++	n := 0
++	for r := 0; r < len(s); r++ {
++		if c := s[r]; c <= ' ' || (c == '.' && r > slash) || c == '%' || c == '"' || c >= 0x7F { n++ }
++	}
++	if n == 0 { return s }
++	const hex = "0123456789abcdef"
++	p := make([]byte, 0, len(s)+2*n)
++	for r := 0; r < len(s); r++ {
++		if c := s[r]; c <= ' ' || (c == '.' && r > slash) || c == '%' || c == '"' || c >= 0x7F {
++			p = append(p, '%', hex[c>>4], hex[c&0xF])
++		} else { p = append(p, c) }
++	}
++	return string(p)
++}
++
++func docsHasTypedUnsafeImport(pkg *cache.Package, pgf *parsego.File) bool {
++	for _, spec := range pgf.File.Imports {
++		var object types.Object
++		if spec.Name == nil { object = pkg.TypesInfo().Implicits[spec] } else { object = pkg.TypesInfo().Defs[spec.Name] }
++		if name, ok := object.(*types.PkgName); ok && name.Imported().Path() == "unsafe" { return true }
++	}
++	return false
++}
++
++func docsAttachedLinkname(decl *ast.FuncDecl, target string) bool {
++	if decl.Doc == nil || decl.Recv != nil || decl.Body == nil { return false }
++	for _, comment := range decl.Doc.List {
++		text := comment.Text
++		if i := strings.LastIndex(text, "//"); i > 0 { text = text[:i] }
++		parts := strings.Fields(text)
++		if len(parts) == 3 && parts[0] == "//go:linkname" && parts[1] == decl.Name.Name && parts[2] == target { return true }
++	}
++	return false
++}
++
++
++type docsCompilerLinkname struct { local, remote string }
++
++// noder.pragma collects linknames for the entire physical file; collectDecls
++// resolves local names in the package scope. A FuncDecl.Doc is not required.
++func docsCompilerLinknameDirectives(file *parsego.File) ([]docsCompilerLinkname, error) {
++	if file.File == nil || len(file.ParseErr) != 0 || file.Fixed() { return nil, fmt.Errorf("invalid syntax in compiler linkname file %s", file.URI) }
++	var result []docsCompilerLinkname
++	for _, group := range file.File.Comments {
++		for _, comment := range group.List {
++			if !strings.HasPrefix(comment.Text, "//go:linkname ") { continue }
++			offset := file.Tok.Offset(comment.Pos())
++			if offset < 0 || offset > len(file.Src) { return nil, fmt.Errorf("invalid compiler linkname source position") }
++			start := bytes.LastIndexByte(file.Src[:offset], '\n') + 1
++			if len(bytes.TrimSpace(file.Src[start:offset])) != 0 { return nil, fmt.Errorf("misplaced compiler linkname directive in %s", file.URI) }
++			parts := strings.Fields(comment.Text)
++			if len(parts) < 2 || len(parts) > 3 { return nil, fmt.Errorf("invalid compiler linkname directive in %s", file.URI) }
++			entry := docsCompilerLinkname{local: parts[1]}
++			if len(parts) == 3 {
++				entry.remote = parts[2]
++				if strings.Contains(entry.remote, "[") && strings.Contains(entry.remote, "]") { return nil, fmt.Errorf("compiler linkname instantiation is not allowed") }
++			}
++			result = append(result, entry)
++		}
++	}
++	return result, nil
++}
++
++func docsPackageLinkname(pkg *cache.Package, name string) (docsCompilerLinkname, bool, error) {
++	var result docsCompilerLinkname
++	found := false
++	for _, file := range pkg.CompiledGoFiles() {
++		entries, err := docsCompilerLinknameDirectives(file); if err != nil { return result, false, err }
++		for _, entry := range entries {
++			if entry.local != name { continue }
++			if !docsHasTypedUnsafeImport(pkg, file) { return result, false, fmt.Errorf("compiler linkname file does not import unsafe: %s", file.URI) }
++			if found { return result, false, fmt.Errorf("duplicate compiler linkname for %s", name) }
++			result, found = entry, true
++		}
++	}
++	return result, found, nil
++}
++
++func docsReverseLinknameDefinition(ctx context.Context, snapshot *cache.Snapshot, pkg *cache.Package,
++	pgf *parsego.File, decl *ast.FuncDecl, object types.Object) ([]protocol.Location, error) {
++	function, ok := object.(*types.Func)
++	if !ok || decl.Recv != nil || function.Parent() != pkg.Types().Scope() || pkg.Types().Scope().Lookup(decl.Name.Name) != function { return nil, ErrNoLinkname }
++	directive, found, err := docsPackageLinkname(pkg, decl.Name.Name)
++	if err != nil { return nil, err }
++	target := docsLinkerPackagePrefix(pkg.Types().Path()) + "." + decl.Name.Name
++	if found && directive.remote != "" { target = directive.remote }
++	metas, err := snapshot.AllMetadata(ctx); if err != nil { return nil, err }
++	metadata.RemoveIntermediateTestVariants(&metas)
++	type candidate struct { id metadata.PackageID; name string }
++	var candidates []candidate
++	parsed := make(map[protocol.DocumentURI][]string)
++	for _, meta := range metas {
++		for _, uri := range meta.CompiledGoFiles {
++			if err := ctx.Err(); err != nil { return nil, err }
++			names, seen := parsed[uri]
++			if !seen {
++				fh, err := snapshot.ReadFile(ctx, uri); if err != nil { return nil, err }
++				content, err := fh.Content(); if err != nil { return nil, err }
++				// Text only selects files to parse. AST comments, native typed
++				// package scope, complete signature and real body below answer.
++				if bytes.Contains(content, []byte("//go:linkname")) && bytes.Contains(content, []byte(target)) {
++					file, err := snapshot.ParseGo(ctx, fh, parsego.Full); if err != nil { return nil, err }
++					entries, err := docsCompilerLinknameDirectives(file); if err != nil { return nil, err }
++					for _, entry := range entries { if entry.remote == target { names = append(names, entry.local) } }
++				}
++				parsed[uri] = names
++			}
++			for _, name := range names { candidates = append(candidates, candidate{meta.ID, name}) }
++		}
++	}
++	if len(candidates) == 0 { return nil, ErrNoLinkname }
++	var locations []protocol.Location
++	checked := make(map[metadata.PackageID]*cache.Package)
++	for _, match := range candidates {
++		if err := ctx.Err(); err != nil { return nil, err }
++		other := checked[match.id]
++		if other == nil {
++			pkgs, err := snapshot.TypeCheck(ctx, match.id); if err != nil { return nil, err }
++			if len(pkgs) != 1 { return nil, fmt.Errorf("reverse linkname package unavailable: %s", match.id) }
++			other = pkgs[0]; checked[match.id] = other
++		}
++		entry, found, err := docsPackageLinkname(other, match.name); if err != nil { return nil, err }
++		if !found || entry.remote != target { return nil, fmt.Errorf("reverse compiler linkname changed for %s", match.name) }
++		actual, ok := other.Types().Scope().Lookup(match.name).(*types.Func)
++		if !ok || actual.Parent() != other.Types().Scope() { return nil, fmt.Errorf("unbound reverse linkname declaration: %s", match.name) }
++		// Go1.23 compiler collectDecls binds exact native package objects to the
++		// directive's linker symbol. It does not require identical Go signatures:
++		// internal/poll uses uintptr where its actual runtime body uses *pollDesc.
++		// This answers only the explicit symbol's unique implementation location,
++		// not ABI compatibility, safe execution or a type-equivalent Go function.
++		// All file-level directive, unsafe, active typed scope, body and uniqueness
++		// guards below/above remain; absent or ambiguous links still fail.
++		sourceSignature, sourceOK := function.Type().(*types.Signature)
++		targetSignature, targetOK := actual.Type().(*types.Signature)
++		if !sourceOK || !targetOK || sourceSignature.TypeParams().Len() != 0 || targetSignature.TypeParams().Len() != 0 {
++			return nil, fmt.Errorf("unsupported generic reverse linker symbol for %s", target)
++		}
++		for _, file := range other.CompiledGoFiles() {
++			if file.Fixed() || file.File == nil || len(file.ParseErr) != 0 { return nil, fmt.Errorf("reverse linkname source unavailable: %s", file.URI) }
++			for _, node := range file.File.Decls {
++				otherDecl, ok := node.(*ast.FuncDecl)
++				if !ok || otherDecl.Recv != nil || otherDecl.Body == nil || other.TypesInfo().Defs[otherDecl.Name] != actual { continue }
++				location, err := file.NodeLocation(otherDecl.Name); if err != nil { return nil, err }
++				duplicate := false
++				for _, old := range locations { if old == location { duplicate = true; break } }
++				if !duplicate { locations = append(locations, location) }
++			}
++		}
++	}
++	if len(locations) == 0 { return nil, ErrNoLinkname }
++	if len(locations) != 1 { return nil, fmt.Errorf("ambiguous reverse linkname implementation for %s: %d", target, len(locations)) }
++	return locations, nil
++}
++
++// Compiler method symbols refer to a declared receiver, not promoted methods.
++func docsLinknameObject(pkg *types.Package, symbol string) (types.Object, error) {
++	if !strings.Contains(symbol, ".") { return pkg.Scope().Lookup(symbol), nil }
++	dot := strings.LastIndexByte(symbol, '.')
++	receiver, methodName := symbol[:dot], symbol[dot+1:]
++	pointer := strings.HasPrefix(receiver, "(*") && strings.HasSuffix(receiver, ")")
++	if pointer { receiver = receiver[2:len(receiver)-1] }
++	if !token.IsIdentifier(receiver) || !token.IsIdentifier(methodName) { return nil, fmt.Errorf("unsupported compiler method symbol %s", symbol) }
++	object, ok := pkg.Scope().Lookup(receiver).(*types.TypeName)
++	if !ok || object.IsAlias() || object.Pkg() != pkg { return nil, fmt.Errorf("compiler receiver type unavailable: %s", symbol) }
++	named, ok := object.Type().(*types.Named)
++	if !ok || named.TypeParams().Len() != 0 { return nil, fmt.Errorf("unsupported compiler receiver type: %s", symbol) }
++	var matches []types.Object
++	for i := 0; i < named.NumMethods(); i++ {
++		method := named.Method(i)
++		if method.Name() != methodName || method.Pkg() != pkg { continue }
++		signature, ok := method.Type().(*types.Signature)
++		if !ok || signature.Recv() == nil || signature.TypeParams().Len() != 0 { continue }
++		actualType := signature.Recv().Type()
++		actualPointer, isPointer := actualType.(*types.Pointer)
++		if isPointer { actualType = actualPointer.Elem() }
++		if (isPointer == pointer || (pointer && !isPointer)) && types.Identical(actualType, named) { matches = append(matches, method) }
++	}
++	if len(matches) != 1 { return nil, fmt.Errorf("compiler declared method unavailable or ambiguous: %s", symbol) }
++	return matches[0], nil
++}
++
++func docsForwardCompilerLinknameDefinition(ctx context.Context, snapshot *cache.Snapshot, pkg *cache.Package, decl *ast.FuncDecl, object types.Object) ([]protocol.Location, error) {
++	function, ok := object.(*types.Func)
++	if !ok || decl.Recv != nil || function.Parent() != pkg.Types().Scope() || pkg.Types().Scope().Lookup(decl.Name.Name) != function { return nil, ErrNoLinkname }
++	directive, found, err := docsPackageLinkname(pkg, decl.Name.Name)
++	if err != nil { return nil, err }
++	if !found || directive.remote == "" { return nil, ErrNoLinkname }
++	dot := strings.LastIndexByte(directive.remote, '.')
++	if dot < 0 { return nil, fmt.Errorf("invalid compiler forward linker symbol %s", directive.remote) }
++	_, file, pos, err := findLinkname(ctx, snapshot, PackagePath(directive.remote[:dot]), directive.remote[dot+1:])
++	if err != nil {
++		if errors.Is(err, docsMissingLinknameObject) {
++			locations, assemblyErr := docsAssemblyLinknameDefinition(ctx, snapshot, directive.remote)
++			if !errors.Is(assemblyErr, ErrNoLinkname) { return locations, assemblyErr }
++		}
++		return nil, fmt.Errorf("find linkname: %w", err)
++	}
++	location, err := file.PosLocation(pos, pos + token.Pos(len(directive.remote[dot+1:])))
++	if err != nil { return nil, err }
++	return []protocol.Location{location}, nil
++}
++
++// Go's assembler TEXT declaration is the definition of a compiler linker
++// symbol. Only build-selected native OtherFiles participate, not source scans
++// across the filesystem or inactive architecture files. This extends gopls's
++// native nonGoDefinition mapper to explicit cross-package linker symbols.
++var docsMissingLinknameObject = errors.New("compiler linker object absent from Go scope")
++func docsAssemblyLinknamePatterns(prefix, symbol string) (*regexp.Regexp, *regexp.Regexp) {
++	explicit := regexp.MustCompile("(?m)^TEXT[ \t]+" + regexp.QuoteMeta(prefix) + "·(" + regexp.QuoteMeta(symbol) + ")(?:<[^>\r\n]+>)?\\(SB\\)")
++	local := regexp.MustCompile("(?m)^TEXT[ \t]+·(" + regexp.QuoteMeta(symbol) + ")(?:<[^>\r\n]+>)?\\(SB\\)")
++	return explicit, local
++}
++// Copyright 2026 derivative maintainers. Go Authors BSD-3-Clause.
++// Native assembler facts, never source-text discovery of definitions.
++type docsAsmFact struct {
++	Symbol string `json:"symbol"`
++	ABI string `json:"abi"`
++	File string `json:"file"`
++	Line int `json:"line"`
++}
++var docsAsmCache = struct {
++	sync.Mutex
++	values map[string][]docsAsmFact
++}{values: make(map[string][]docsAsmFact)}
++
++func docsAsmOriginRange(content []byte, line int, symbol string) (int, int, error) {
++	if line < 1 || !token.IsIdentifier(symbol) { return 0, 0, fmt.Errorf("invalid native assembler source witness") }
++	start := 0
++	for n := 1; n < line; n++ {
++		at := bytes.IndexByte(content[start:], '\n')
++		if at < 0 { return 0, 0, fmt.Errorf("native assembler origin outside source") }
++		start += at + 1
++	}
++	end := len(content)
++	if at := bytes.IndexByte(content[start:], '\n'); at >= 0 { end = start + at }
++	pattern := regexp.MustCompile(`[\pL\pN_]+`)
++	var matches [][]int
++	for _, at := range pattern.FindAllIndex(content[start:end], -1) {
++		if string(content[start+at[0]:start+at[1]]) == symbol { matches = append(matches, at) }
++	}
++	if len(matches) != 1 { return 0, 0, fmt.Errorf("native assembler origin has no unique symbol token: %s", symbol) }
++	return start + matches[0][0], start + matches[0][1], nil
++}
++
++func docsAsmEnvironment(snapshot *cache.Snapshot) ([]string, map[string]string, error) {
++	values := make(map[string]string)
++	for _, entry := range os.Environ() {
++		if at := strings.IndexByte(entry, '='); at >= 0 { values[entry[:at]] = entry[at+1:] }
++	}
++	for key, value := range snapshot.Options().Env { values[key] = value }
++	// This candidate mirrors the frozen amd64 command-line context only.
++	// Custom assembler flags cannot be silently dropped.
++	if strings.Contains(values["GOFLAGS"], "asmflags") { return nil, nil, fmt.Errorf("native assembler facts require reviewed assembler flags") }
++	var env []string
++	for key, value := range values { env = append(env, key+"="+value) }
++	sort.Strings(env)
++	return env, values, nil
++}
++
++func docsNativeAsmFacts(ctx context.Context, snapshot *cache.Snapshot, meta *metadata.Package) ([]docsAsmFact, error) {
++	var sfiles []string
++	for _, uri := range meta.OtherFiles { if strings.HasSuffix(uri.Path(), ".s") { sfiles = append(sfiles, uri.Path()) } }
++	if len(sfiles) == 0 { return nil, nil }
++	env, values, err := docsAsmEnvironment(snapshot)
++	if err != nil { return nil, err }
++	helper := values["DOCS_NATIVE_ASSEMBLER_FACTS"]
++	if !filepath.IsAbs(helper) || !filepath.IsAbs(values["GOROOT"]) { return nil, fmt.Errorf("frozen native assembler helper/GOROOT required") }
++	helperBytes, err := os.ReadFile(helper); if err != nil { return nil, err }
++	key := sha256.New()
++	key.Write(helperBytes)
++	for _, entry := range env { key.Write([]byte(entry)); key.Write([]byte{0}) }
++	key.Write([]byte(meta.PkgPath))
++	for _, uri := range meta.OtherFiles {
++		fh, err := snapshot.ReadFile(ctx, uri); if err != nil { return nil, err }
++		content, err := fh.Content(); if err != nil { return nil, err }
++		key.Write([]byte(uri)); key.Write([]byte{0}); key.Write(content)
++	}
++	identity := fmt.Sprintf("%x", key.Sum(nil))
++	docsAsmCache.Lock(); old, known := docsAsmCache.values[identity]; docsAsmCache.Unlock()
++	if known { return old, nil }
++	goenv := exec.CommandContext(ctx, filepath.Join(values["GOROOT"], "bin", "go"), "env", "-json", "GOOS", "GOARCH", "GOAMD64")
++	goenv.Env = env
++	goenv.Dir = filepath.Dir(sfiles[0])
++	data, err := goenv.Output(); if err != nil { return nil, fmt.Errorf("native assembler compiler environment: %w", err) }
++	var actual map[string]string
++	if err := json.Unmarshal(data, &actual); err != nil { return nil, err }
++	if actual["GOARCH"] != "amd64" { return nil, fmt.Errorf("native assembler facts architecture not reviewed: %s", actual["GOARCH"]) }
++	stage, err := os.MkdirTemp("", "docs-native-asm-"); if err != nil { return nil, err }
++	defer os.RemoveAll(stage) // Only this freshly created, privately owned directory.
++	if err := os.WriteFile(filepath.Join(stage, "go_asm.h"), nil, 0600); err != nil { return nil, err }
++	args := []string{"-gensymabis", "-p", string(meta.PkgPath), "-I", stage, "-I", filepath.Join(values["GOROOT"], "pkg", "include"), "-D", "GOOS_"+actual["GOOS"], "-D", "GOARCH_"+actual["GOARCH"], "-D", "GOAMD64_"+actual["GOAMD64"], "-o", filepath.Join(stage, "symabis")}
++	args = append(args, sfiles...)
++	command := exec.CommandContext(ctx, helper, args...)
++	command.Dir = filepath.Dir(sfiles[0])
++	command.Env = append(env, "DOCS_ASM_FACTS=1")
++	var out, stderr bytes.Buffer
++	command.Stdout, command.Stderr = &out, &stderr
++	if err := command.Run(); err != nil { return nil, fmt.Errorf("native assembler compiler failed: %w: %s", err, stderr.String()) }
++	if stderr.Len() != 0 { return nil, fmt.Errorf("native assembler compiler diagnostic: %s", stderr.String()) }
++	var facts []docsAsmFact
++	scan := bufio.NewScanner(&out)
++	var native []string
++	for scan.Scan() {
++		var fact docsAsmFact
++		if err := json.Unmarshal(scan.Bytes(), &fact); err != nil { return nil, err }
++		if fact.Symbol == "" || fact.Line < 1 || !filepath.IsAbs(fact.File) || (fact.ABI != "ABI0" && fact.ABI != "ABIInternal") { return nil, fmt.Errorf("invalid native assembler fact") }
++		facts = append(facts, fact)
++		native = append(native, "def "+fact.Symbol+" "+fact.ABI)
++	}
++	if err := scan.Err(); err != nil { return nil, err }
++	symabis, err := os.ReadFile(filepath.Join(stage, "symabis")); if err != nil { return nil, err }
++	var definitions []string
++	for _, line := range strings.Split(string(symabis), "\n") { if strings.HasPrefix(line, "def ") { definitions = append(definitions, line) } }
++	if strings.Join(native, "\n") != strings.Join(definitions, "\n") { return nil, fmt.Errorf("native assembler facts disagree with symabis") }
++	// The helper reads physical files. Do not let unsaved overlays or a race
++	// claim a compiler witness for different bytes.
++	for _, file := range sfiles {
++		uri := protocol.URIFromPath(file)
++		fh, err := snapshot.ReadFile(ctx, uri); if err != nil { return nil, err }
++		content, err := fh.Content(); if err != nil { return nil, err }
++		physical, err := os.ReadFile(file); if err != nil { return nil, err }
++		if !bytes.Equal(content, physical) { return nil, fmt.Errorf("native assembler source differs from snapshot: %s", file) }
++	}
++	docsAsmCache.Lock()
++	if len(docsAsmCache.values) >= 128 { clear(docsAsmCache.values) }
++	docsAsmCache.values[identity] = facts
++	docsAsmCache.Unlock()
++	return facts, nil
++}
++
++func docsAssemblyLinknameDefinition(ctx context.Context, snapshot *cache.Snapshot, target string) ([]protocol.Location, error) {
++	dot := strings.LastIndexByte(target, '.')
++	if dot < 1 || !token.IsIdentifier(target[dot+1:]) { return nil, ErrNoLinkname }
++	symbol := target[dot+1:]
++	metas, err := snapshot.AllMetadata(ctx); if err != nil { return nil, err }
++	metadata.RemoveIntermediateTestVariants(&metas)
++	var locations []protocol.Location
++	for _, meta := range metas {
++		facts, err := docsNativeAsmFacts(ctx, snapshot, meta); if err != nil { return nil, err }
++		for _, fact := range facts {
++			if fact.Symbol != target { continue }
++			uri := protocol.URIFromPath(fact.File)
++			fh, err := snapshot.ReadFile(ctx, uri); if err != nil { return nil, err }
++			content, err := fh.Content(); if err != nil { return nil, err }
++			physical, err := os.ReadFile(fact.File); if err != nil { return nil, err }
++			if !bytes.Equal(content, physical) { return nil, fmt.Errorf("native assembler origin differs from snapshot") }
++			start, end, err := docsAsmOriginRange(content, fact.Line, symbol); if err != nil { return nil, err }
++			location, err := protocol.NewMapper(uri, content).OffsetLocation(start, end); if err != nil { return nil, err }
++			duplicate := false
++			for _, old := range locations { if old == location { duplicate = true; break } }
++			if !duplicate { locations = append(locations, location) }
++		}
++	}
++	if len(locations) == 0 { return nil, ErrNoLinkname }
++	if len(locations) != 1 { return nil, fmt.Errorf("ambiguous native assembly linker symbol %s: %d", target, len(locations)) }
++	return locations, nil
++}
+--- a/internal/golang/implementation.go
++++ b/internal/golang/implementation.go
+@@ -348,6 +348,7 @@
+ 	// Scan through all type declarations in the syntax.
+ 	var locs []protocol.Location
+ 	var methodLocs []methodsets.Location
++	var builtinErrorMethod bool
+ 	for _, pgf := range pkg.CompiledGoFiles() {
+ 		ast.Inspect(pgf.File, func(n ast.Node) bool {
+ 			spec, ok := n.(*ast.TypeSpec)
+@@ -395,6 +396,14 @@
+ 			for i := 0; i < mset.Len(); i++ {
+ 				method := mset.At(i).Obj()
+ 				if method.Id() == methodID {
++					// The predeclared error.Error function has no token position.
++					// It can be promoted by a user-defined interface that embeds
++					// error. Resolve that exact compiler object through builtin.go
++					// instead of attempting to read an empty filename.
++					if method == errorInterfaceType.Method(0) {
++						builtinErrorMethod = true
++						break
++					}
+ 					posn := safetoken.StartPosition(pkg.FileSet(), method.Pos())
+ 					methodLocs = append(methodLocs, methodsets.Location{
+ 						Filename: posn.Filename,
+@@ -416,6 +425,13 @@
+ 		}
+ 		locs = append(locs, loc)
+ 	}
++	if builtinErrorMethod {
++		loc, err := errorMethodLocation(ctx, snapshot)
++		if err != nil {
++			return nil, err
++		}
++		locs = append(locs, loc)
++	}
+ 
+ 	// Special case: for types that satisfy error, report builtin.go (see #59527).
+ 	if types.Implements(queryType, errorInterfaceType) {
+@@ -430,6 +446,39 @@
+ }
+ 
+ var errorInterfaceType = types.Universe.Lookup("error").Type().Underlying().(*types.Interface)
++
++// errorMethodLocation resolves the exact builtin method selected above. This
++// does not synthesize a location for other methods with invalid positions.
++func errorMethodLocation(ctx context.Context, snapshot *cache.Snapshot) (protocol.Location, error) {
++	pgf, err := snapshot.BuiltinFile(ctx)
++	if err != nil {
++		return protocol.Location{}, err
++	}
++	for _, decl := range pgf.File.Decls {
++		gen, ok := decl.(*ast.GenDecl)
++		if !ok {
++			continue
++		}
++		for _, spec := range gen.Specs {
++			typ, ok := spec.(*ast.TypeSpec)
++			if !ok || typ.Name.Name != "error" {
++				continue
++			}
++			intf, ok := typ.Type.(*ast.InterfaceType)
++			if !ok {
++				continue
++			}
++			for _, field := range intf.Methods.List {
++				for _, name := range field.Names {
++					if name.Name == "Error" {
++						return pgf.NodeLocation(name)
++					}
++				}
++			}
++		}
++	}
++	return protocol.Location{}, fmt.Errorf("built-in error.Error method not found")
++}
+ 
+ // errorLocation returns the location of the 'error' type in builtin.go.
+ func errorLocation(ctx context.Context, snapshot *cache.Snapshot) (protocol.Location, error) {
+--- a/internal/golang/hover.go
++++ b/internal/golang/hover.go
+@@ -1321,7 +1321,7 @@
+ 	// Handle Method.
+ 	if fn, _ := obj.(*types.Func); fn != nil {
+ 		isPtr, named := typesinternal.ReceiverNamed(fn.Signature().Recv())
+-		if isPackageLevel(named.Obj()) {
++		if named != nil && isPackageLevel(named.Obj()) {
+ 			for _, s := range symbols {
+ 				if s.Kind != stdlib.Method {
+ 					continue

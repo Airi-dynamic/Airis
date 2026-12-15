@@ -1,0 +1,21 @@
+/* ══ swimlane 扩展：共享状态快照芯片 ══ */
+.swimlane .sw-state {
+  justify-self: center;
+  max-width: 96%;
+  background: var(--bg-code);
+  border: 1px solid var(--xt-line);
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--text-heading);
+}
+.swimlane .sw-state.is-hot {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.cb-guide .sw-state {
+  display: inline-block;
+}
+
+/* ══ timeline 时间轴推演 ══ */

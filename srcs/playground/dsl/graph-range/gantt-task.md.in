@@ -1,0 +1,5 @@
+task task_$INDEX: 第$INDEX项独立任务
+  @track: compute
+  @start: $START
+  @end: $END
+$AFTER$NOTE

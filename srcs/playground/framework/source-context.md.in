@@ -1,0 +1,19 @@
+~~~context
+source: {{source}}
+lines: L1-L{{lines}}
+context:
+external_entry:
+从文档进入只读源码。
+upstream:
+本地 {{language}} 工程提供冻结语义。
+overview:
+使用真实定义、引用、类型与调用提示。
+downstream:
+打开源码标签并在相关文件之间导航。
+external_exit:
+返回当前文档读点。
+~~~
+
+~~~{{language}}
+{{code}}
+~~~

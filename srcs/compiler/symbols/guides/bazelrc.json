@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "language": "bazelrc",
+  "syntaxVersion": "Bazel rc subset/1",
+  "sources": [
+    { "url": "https://bazel.build/versions/6.6.0/run/bazelrc", "description": "Bazel 官方 rc 文件的选项继承、配置组、词法与优先级说明" }
+  ],
+  "scopes": {
+    "startup": "startup 行在命令执行前配置 Bazel 客户端和服务器的启动选项。它先于 build、test 等命令选项被处理；这里的值影响服务进程和后续命令，但不能从源码推知目标机器、用户 rc 文件或最终命令行的覆盖值。无效或版本不兼容的选项会在 Bazel 启动时失败。",
+    "common": "common 行为支持相应选项的 Bazel 命令提供默认值。读取顺序与其他 rc 文件及命令行共同决定最终配置；此处只记录冻结文件的贡献，不模拟仓库外 rc、注册表响应或目标平台。若选项在实际命令中不可用或值无效，执行阶段才会报错。",
+    "build": "build 行向构建命令及继承构建选项的命令提供默认值。多行按 rc 顺序组合，随后可能受其他 rc、配置组和命令行覆盖；这里只呈现源文件中的静态声明，不声称已执行构建。工具链、环境、远程缓存或依赖不可用时构建可能失败。",
+    "test": "test 行在测试命令中设置测试专属默认值，同时还会继承适用的 build 选项。当前行的参数来自冻结源码，最终行为仍取决于实际目标、外部 rc、命令行及执行平台。测试程序失败或 Bazel 版本不支持该选项时应由运行时诊断。",
+    "build:asan": "build:asan 行定义名为 asan 的可选构建配置组；只有命令或另一配置显式启用 --config=asan 时才展开，并按该启用位置的优先级参与选项顺序。这里不能假定它已经启用，也不能把编译选项视为已产生可运行的 ASan 程序；工具链缺少相应运行库时构建会失败。"
+  },
+  "options": {
+    "expand_configs_in_place": "控制命名配置展开的位置，改变多处选项相互覆盖的顺序；本索引保留源码顺序，不执行展开。",
+    "max_idle_secs": "设置 Bazel 服务空闲退出时间；真正的空闲状态由开发机运行时决定。",
+    "connect_timeout_secs": "设置客户端连接 Bazel 服务的等待界限；连接成功与否取决于运行时服务。",
+    "host_jvm_args": "向 Bazel 宿主 JVM 传入参数；这只配置宿主进程，不等同于被编译程序的 JVM 参数。",
+    "idle_server_tasks": "允许 Bazel 服务在空闲时执行维护任务；具体任务和耗时取决于运行时版本。",
+    "registry": "为 Bzlmod 指定模块注册表地址；可解析模块取决于该地址在构建时的内容。",
+    "enable_bzlmod": "开启 Bazel 模块解析路径；模块声明和注册表内容仍需在构建时解析。",
+    "experimental_downloader_config": "指定下载器配置文件；其规则及下载结果属于运行时输入，不能只凭这一行断言资源存在。",
+    "cxxopt": "向 C++ 编译动作传入选项；实际编译单元、编译器及工具链由目标配置决定。",
+    "action_env": "向构建动作提供指定环境变量；动作是否使用该变量由对应规则与工具决定。",
+    "copt": "向 C/C++ 编译动作传入选项；预处理宏、诊断或优化结果依赖具体源码和编译器。",
+    "define": "为 Bazel 规则提供键值配置；规则是否读取该键以及如何分支须检查冻结规则实现。",
+    "workspace_status_command": "指定构建时产生工作区状态的命令；本索引不执行该命令，输出与失败均为动态输入。",
+    "experimental_repository_cache_hardlinks": "允许仓库缓存使用硬链接；能否使用取决于文件系统和 Bazel 运行时。",
+    "experimental_guard_against_concurrent_changes": "请求 Bazel 检查构建期间源码并发变化；是否触发取决于实际编辑时序。",
+    "experimental_strict_action_env": "使动作环境更严格地受声明控制；不能据此断言所有规则已完全可复现。",
+    "incompatible_new_actions_api": "选择与规则动作 API 兼容性相关的迁移开关；规则实现和 Bazel 实际版本仍需单独冻结。",
+    "remote_cache": "指定远程动作缓存；可用性、命中和内容由构建环境决定，不属于源码内定义。",
+    "remote_local_fallback": "远程执行或缓存不可用时允许本地回退；发生与否只能在实际构建中观察。",
+    "test_output": "控制测试日志展示方式；它不改变测试断言，也不证明测试已运行。",
+    "strip": "决定输出二进制的符号剥离方式；适用目标和实际二进制由构建图决定。",
+    "linkopt": "向链接动作传入选项；库能否找到以及最终链接结果取决于工具链和目标。"
+  }
+}

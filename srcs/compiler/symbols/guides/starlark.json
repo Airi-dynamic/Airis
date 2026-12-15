@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "language": "starlark",
+  "syntaxVersion": "Bazel BUILD syntax subset / tree-sitter-language-pack 0.13.0",
+  "guides": {
+    "load": {
+      "titleZh": "load：在 BUILD 文件中引入规则",
+      "bodyZh": "环境：Bazel 在分析 BUILD 文件时先加载所指的 .bzl 模块，再执行后续规则调用。输入是模块标签和要导入的名称；导入后，名称在当前文件的作用域中可被调用。此历史文件从外部 rules_go 仓库引入 Go 规则，但父项目没有冻结 Bazel 工作区和 rules_go 的确切解析版本，因此索引只说明导入边界，不猜测外部规则的定义位置或执行效果。模块不存在、导出名称不符或外部仓库未配置时，实际构建会在加载阶段失败。",
+      "sources": [{"title": "Bazel BUILD files and load", "url": "https://bazel.build/versions/7.2.0/concepts/build-files"}]
+    },
+    "glob": {
+      "titleZh": "glob：按当前 Bazel 包枚举文件",
+      "bodyZh": "环境：glob 在 BUILD 文件求值期间使用当前包的文件集合，而不是运行 shell 的通配符。输入是 include 和可选 exclude 模式；求值结果是匹配的文件标签列表，随后由 srcs 等属性消费。结果受包边界、生成文件和 Bazel 版本的具体规则影响；只看字符串 '**' 无法证明完整成员集。索引不会把它伪造成某个固定文件的引用，直到包边界和工具版本被单独锁定。模式为空、匹配约束不满足或包结构改变都可能改变结果。",
+      "sources": [{"title": "Bazel BUILD glob function", "url": "https://bazel.build/rules/lib/globals/build"}]
+    },
+    "proto_library": {
+      "titleZh": "proto_library：声明协议源码目标",
+      "bodyZh": "环境：这是 BUILD 文件中的 Bazel 原生规则，供语言专用规则消费。输入以 name 标识当前包的目标，srcs 列出 .proto 文件，deps 指向其他协议目标；Bazel 在分析依赖后为直接源码生成描述符集合。这里的静态索引只把同一冻结 BUILD 文件内可证明的 :target 标签连到 name 声明，不等于运行 protoc、解析 import 或证明所有外部依赖可用。源文件缺失、依赖目标不存在或协议编译出错仍会使真正的构建失败。",
+      "sources": [{"title": "Bazel proto_library rule", "url": "https://bazel.build/reference/be/protocol-buffer"}]
+    },
+    "filegroup": {
+      "titleZh": "filegroup：为文件集合命名",
+      "bodyZh": "环境：filegroup 是 BUILD 文件的原生规则，用目标名称表示一组源文件或其他目标。输入是 name、srcs 等属性；规则分析后，其他目标能通过标签引用这个集合。当前索引仅证明本地 name 与 :name 的对应关系；若 srcs 来自 glob，成员资格还取决于冻结包文件清单和 Bazel 的包边界规则，不会被这里的点击操作提前展开。文件不存在、引用目标不可见或 glob 结果不合要求时，实际构建仍可失败。",
+      "sources": [{"title": "Bazel filegroup rule", "url": "https://bazel.build/reference/be/general"}]
+    },
+    "visibility": {
+      "titleZh": "visibility：控制目标可被哪些包引用",
+      "bodyZh": "环境：visibility 是规则目标的通用属性，不是 BUILD 文件里的项目符号定义。输入是可见性标签列表，例如当前文件使用的 //visibility:public 和 //visibility:private；Bazel 在跨包依赖检查时解释这些标签。public 允许其他包依赖，private 将直接访问限制在声明它的包内。索引仅提供离线解释，不把这些内建标签链接到猜测的项目文件。若具体依赖违反可见性，构建分析会失败；这里不执行分析阶段。",
+      "sources": [{"title": "Bazel target visibility", "url": "https://bazel.build/concepts/visibility"}]
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "version": 3,
+  "projects": {
+    "framework-source-range": {
+      "configuration": {
+        "providers": [
+          {
+            "adapterSha256": "5e8e1c17d65a9ad6ef23d838fcd9ae3be76f21f8ecd4f703fb171b6da4b7e38c",
+            "backend": "typescript",
+            "configFile": "tsconfig.json",
+            "options": {
+              "readerFeatures": true
+            },
+            "requireRuntimeInventory": true,
+            "toolVersion": "5.9.3",
+            "toolchainAsset": {
+              "path": "assets/symbol-dependencies/frontend-typescript-toolchain-20261020-persistent.json",
+              "sha256": "ebe746ea1a988138be34703e8d320c0efeaf4ac21d92aba03542307a9c650d83"
+            },
+            "scope": {
+              "deliveryPolicy": "frozen-targets",
+              "externalPolicy": "project-only"
+            }
+          }
+        ]
+      },
+      "exclude": [],
+      "include": [
+        "src/**/*.ts",
+        "tsconfig.json"
+      ],
+      "kind": "local",
+      "root": "srcs/playground/framework/source-range/source",
+      "treeDigest": "bced0830779d4253ade62e509efa50ce7cdfeaaea93c7962e523b6bec3b86d87"
+    }
+  },
+  "collections": {
+    "playground/framework": {
+      "documents": {
+        "10-【源码范围检查】跨窗口导航、坐标与复制.md": {
+          "project": "framework-source-range",
+          "sourceBase": ".",
+          "aliases": {}
+        },
+        "11-【审查范围检查】折叠、双栏与横向滚动.md": {
+          "kind": "example"
+        },
+        "12-【搜索范围检查】分页语料与跨段跳转.md": {
+          "kind": "example"
+        }
+      }
+    }
+  },
+  "acceptances": {}
+}

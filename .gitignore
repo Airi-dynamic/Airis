@@ -1,0 +1,76 @@
+# Build outputs and local caches
+dist/
+/dist
+node_modules
+srcs/.astro/
+srcs/.cache/
+srcs/diagnostics/
+/.cache/
+/docs/playground/
+/.ruff_cache/
+/.airi-prepared-*/
+/*.html
+docs/**/*.html
+
+# Temporary reports and browser captures
+/.audit/
+/srcs/.audit/
+/reports/
+/Testing/
+
+# Credentials and local development settings
+/.s3env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.vscode/
+.idea/
+.claude/
+
+# Registered site data, private authoring tools and machine policy
+/collections/
+/docs
+/.agents/
+/.codex/
+/AGENTS.md
+/.bake.toml
+/config/*.local.json
+/config/blog.json
+/config/blog-publication.json
+/config/source-objects/
+/config/source-locks/
+/config/source-archives/
+/config/source-safety.json
+/config/host.json
+/site-layout.json
+/shared/
+/config/blog-privacy.json
+/config/authoring-phrases.json
+/config/native-sdk-sources.json
+/config/resources/
+/assets/
+/symbols.lock.json
+/symbols.acceptance.json
+
+# Generated project views and repository transfer bundles
+/PROJECTS
+*.bundle
+!/srcs/playground/dsl/review-source.bundle
+*.bundle.[0-9][0-9][0-9]
+
+# Interrupted transfers and one-off scripts
+/docs/**/*.md.sync-repair-*
+/--help
+/srcs/scripts/.*
+
+# Machine-local tooling and authored drafts
+/.wrangler/
+/blogs/

@@ -1,0 +1,110 @@
+# Manually annotated training sentences about reading and operating technical systems.
+# Tags follow UD UPOS. CLF preserves Chinese classifiers in the reader.
+# The object replacement character represents an inline code span.
+站点/NOUN 的/PART 构建器/NOUN 会/AUX 缓存/VERB 上次/NOUN 生成/VERB 的/SCONJ 产物/NOUN 。/PUNCT
+应用/NOUN 先/ADV 读取/VERB 缓存/NOUN ，/PUNCT 再/ADV 计算/VERB 缺失/VERB 的/SCONJ 结果/NOUN 。/PUNCT
+缓存/NOUN 命中/VERB 时/NOUN ，/PUNCT 直接/ADV 返回/VERB 已经/ADV 生成/VERB 的/SCONJ 页面/NOUN 。/PUNCT
+服务/NOUN 把/ADP 热点/ADJ 数据/NOUN 缓存/VERB 到/VERB 内存/NOUN 中/ADP 。/PUNCT
+这/DET 个/CLF 请求/NOUN 由/ADP 下一/DET 个/CLF 工作/NOUN 线程/NOUN 处理/VERB 。/PUNCT
+客户端/NOUN 再次/ADV 请求/VERB 刚才/NOUN 读取/VERB 失败/VERB 的/SCONJ 分片/NOUN 。/PUNCT
+出现/VERB 网络/NOUN 错误/NOUN 时/NOUN ，/PUNCT 可以/AUX 重新/ADV 提交/VERB 请求/NOUN 。/PUNCT
+调用者/NOUN 把/ADP 请求/NOUN 对象/NOUN 传给/VERB 下游/NOUN 服务/NOUN 。/PUNCT
+浏览器/NOUN 打开/VERB 网页/NOUN 时/NOUN ，/PUNCT 会/AUX 并行/ADV 加载/VERB 样式/NOUN 和/CCONJ 脚本/NOUN 。/PUNCT
+打开/VERB 预览/NOUN 后/ADP ，/PUNCT 浏览器/NOUN 会/AUX 渲染/VERB 带/VERB 代码/NOUN 高亮/NOUN 的/SCONJ 内容/NOUN 。/PUNCT
+搜索框/NOUN 把/ADP 关键词/NOUN 交给/VERB 后台/NOUN 的/PART 工作/NOUN 线程/NOUN 。/PUNCT
+阅读器/NOUN 根据/ADP 匹配/VERB 位置/NOUN 在/ADP 原文/NOUN 里/ADP 画出/VERB 高亮/NOUN 。/PUNCT
+站点/NOUN 的/PART 搜索/NOUN 功能/NOUN 支持/VERB 跳转/VERB 到/VERB 命中/VERB 的/SCONJ 段落/NOUN 。/PUNCT
+浏览器/NOUN 搜索/VERB 本页/NOUN 正文/NOUN ，/PUNCT 并/CCONJ 把/ADP 匹配/VERB 的/SCONJ 句子/NOUN 列出来/VERB 。/PUNCT
+编译器/NOUN 在/ADP 输出/NOUN 目录/NOUN 下/ADP 写入/VERB HTML/NOUN 文件/NOUN 和/CCONJ 资源/NOUN 。/PUNCT
+编译器/NOUN 读取/VERB Markdown/NOUN 源/NOUN 文件/NOUN ，/PUNCT 生成/VERB 浏览器/NOUN 可以/AUX 显示/VERB 的/SCONJ HTML/NOUN 。/PUNCT
+每/DET 个/CLF 标题/NOUN 都/ADV 有/VERB 自己/PRON 的/PART 锚点/NOUN ，/PUNCT 用来/VERB 生成/VERB 目录/NOUN 链接/NOUN 。/PUNCT
+浏览器/NOUN 遇到/VERB 代码/NOUN 块/NOUN 时/NOUN ，/PUNCT 按/ADP 设定/VERB 的/SCONJ 语言/NOUN 高亮/VERB 源码/NOUN 。/PUNCT
+构建器/NOUN 在/ADP 生成/VERB 网页/NOUN 时/NOUN 为/ADP 每/DET 个/CLF 代码/NOUN 块/NOUN 准备/VERB 高亮/NOUN 样式/NOUN 。/PUNCT
+两/NUM 个/CLF 发布/NOUN 版本/NOUN 可以/AUX 共用/VERB 内容/NOUN 相同/ADJ 的/SCONJ 静态/ADJ 资源/NOUN 。/PUNCT
+发布器/NOUN 先/ADV 写入/VERB 新/ADJ 的/PART 资源/NOUN ，/PUNCT 最后/ADV 更新/VERB 页面/NOUN 的/PART 入口/NOUN 。/PUNCT
+这/DET 次/CLF 发布/NOUN 完成/VERB 以后/ADP ，/PUNCT 站点/NOUN 会/AUX 提供/VERB 刚才/NOUN 交付/VERB 的/SCONJ 版本/NOUN 。/PUNCT
+读取/VERB 文件/NOUN 前/ADP ，/PUNCT 先/ADV 检查/VERB 路径/NOUN 是否/ADV 存在/VERB 。/PUNCT
+程序/NOUN 先/ADV 写入/VERB 日志/NOUN ，/PUNCT 再/ADV 更新/VERB 内存/NOUN 中/ADP 的/PART 记录/NOUN 。/PUNCT
+日志/NOUN 记录/VERB 每/DET 次/CLF 请求/NOUN 的/PART 状态/NOUN 与/CCONJ 完成/VERB 时间/NOUN 。/PUNCT
+错误/NOUN 记录/NOUN 里/ADP 有/VERB 具体/ADJ 的/PART 文件/NOUN 名称/NOUN 。/PUNCT
+索引器/NOUN 扫描/VERB 正文/NOUN ，/PUNCT 为/ADP 每/DET 条/CLF 记录/NOUN 建立/VERB 索引/NOUN 。/PUNCT
+搜索/NOUN 索引/NOUN 中/ADP 保存/VERB 的/SCONJ 字符/NOUN 偏移/NOUN 可以/AUX 映射/VERB 回/VERB 页面/NOUN 。/PUNCT
+正文/NOUN 被/AUX 切分/VERB 成/VERB 多/NUM 份/CLF 可以/AUX 单独/ADV 读取/VERB 的/SCONJ 分片/NOUN 。/PUNCT
+阅读器/NOUN 用/ADP 目录/NOUN 地址/NOUN 定位/VERB 缺失/VERB 的/SCONJ 正文/NOUN 分片/NOUN 。/PUNCT
+每/DET 个/CLF 线程/NOUN 从/ADP 队列/NOUN 里/ADP 取出/VERB 一/NUM 项/CLF 任务/NOUN 。/PUNCT
+线程池/NOUN 为/ADP 多/NUM 个/CLF 请求/NOUN 复用/VERB 同一/DET 组/CLF 工作/NOUN 线程/NOUN 。/PUNCT
+存储/NOUN 引擎/NOUN 把/ADP 数据/NOUN 写入/VERB 日志/NOUN 后/ADP 才/ADV 返回/VERB 成功/ADJ 。/PUNCT
+对象/NOUN 存储/NOUN 可/AUX 按/ADP 对象/NOUN 的/PART 键/NOUN 查询/VERB 数据/NOUN 。/PUNCT
+数据/NOUN 写入/VERB 对象/NOUN 存储/NOUN 后/ADP ，/PUNCT 多/NUM 个/CLF 客户端/NOUN 可以/AUX 读取/VERB 它/PRON 。/PUNCT
+网络/NOUN 中断/VERB 后/ADP ，/PUNCT 调用者/NOUN 可以/AUX 使用/VERB 相同/ADJ 的/PART 请求/NOUN 标识/NOUN 重试/VERB 。/PUNCT
+编辑器/NOUN 用/ADP 同样/ADJ 的/PART 文件/NOUN 内容/NOUN 生成/VERB 实时/ADJ 预览/NOUN 。/PUNCT
+切换/VERB CSS/NOUN 主题/NOUN 时/NOUN ，/PUNCT 浏览器/NOUN 重新/ADV 计算/VERB 文字/NOUN 和/CCONJ 代码/NOUN 的/PART 颜色/NOUN 。/PUNCT
+新的/ADJ 样式/NOUN 会/AUX 影响/VERB 排版/NOUN ，/PUNCT 也/ADV 会/AUX 改变/VERB 界面/NOUN 的/PART 颜色/NOUN 。/PUNCT
+一/NUM 段/CLF Markdown/NOUN 文本/NOUN 可以/AUX 同时/ADV 包含/VERB 中文/NOUN 、/PUNCT 英文/NOUN 和/CCONJ 行内/ADJ 代码/NOUN 。/PUNCT
+把/ADP 数据/NOUN 交给/VERB ￼/SYM 后/ADP ，/PUNCT 页面/NOUN 可以/AUX 继续/VERB 响应/VERB 用户/NOUN 的/PART 操作/NOUN 。/PUNCT
+调用者/NOUN 通过/ADP ￼/SYM 打开/VERB 文件/NOUN ，/PUNCT 并/CCONJ 把/ADP 返回/VERB 的/SCONJ 句柄/NOUN 放进/VERB 缓存/NOUN 。/PUNCT
+函数/NOUN ￼/SYM 返回/VERB 包含/VERB 目标/NOUN 位置/NOUN 的/SCONJ 记录/NOUN 。/PUNCT
+命令/NOUN 失败/VERB 时/NOUN ，/PUNCT ￼/SYM 会/AUX 给出/VERB 失败/VERB 原因/NOUN 。/PUNCT
+每/DET 次/CLF 调用/VERB ￼/SYM 都/ADV 会/AUX 读取/VERB 一/NUM 条/CLF 新/ADJ 记录/NOUN 。/PUNCT
+编译器/NOUN 根据/ADP Content-Type/NOUN 确定/VERB 返回/VERB 的/SCONJ 数据/NOUN 类型/NOUN 。/PUNCT
+Worker/NOUN 收到/VERB 消息/NOUN 后/ADP 开始/VERB 处理/VERB JSON/NOUN 数据/NOUN 。/PUNCT
+浏览器/NOUN 使用/VERB Worker/NOUN 处理/VERB 这/DET 段/CLF 文字/NOUN ，/PUNCT 主/NOUN 线程/NOUN 继续/VERB 渲染/VERB 界面/NOUN 。/PUNCT
+应用/NOUN 可以/AUX 直接/ADV 读取/VERB JSON/NOUN ，/PUNCT 也/ADV 可以/AUX 把/ADP 它/PRON 交给/VERB Worker/NOUN 解析/VERB 。/PUNCT
+Makefile/NOUN 描述/VERB 构建/VERB 目标/NOUN 所/PART 依赖/VERB 的/SCONJ 文件/NOUN 。/PUNCT
+在/ADP VS/PROPN Code/PROPN 里/ADP 打开/VERB Markdown/NOUN 预览/NOUN 可以/AUX 查看/VERB 页面/NOUN 排版/NOUN 。/PUNCT
+新的/ADJ 读点/NOUN 保存/VERB 到/VERB 浏览器/NOUN 的/PART 本地/ADJ 存储/NOUN 中/ADP 。/PUNCT
+扫描器/NOUN 为/ADP 识别/VERB 到/VERB 的/SCONJ 区域/NOUN 保留/VERB 坐标/NOUN 。/PUNCT
+图像/NOUN 分析/NOUN 程序/NOUN 把/ADP 识别/VERB 到/VERB 的/SCONJ 物体/NOUN 标记/VERB 在/ADP 图片/NOUN 上/ADP 。/PUNCT
+The/DET worker/NOUN records/VERB each/DET request/NOUN and/CCONJ reports/VERB errors/NOUN ./PUNCT
+Use/VERB the/DET cache/NOUN to/PART avoid/VERB repeated/ADJ reads/NOUN ./PUNCT
+The/DET next/ADJ build/NOUN can/AUX reuse/VERB each/DET unchanged/ADJ asset/NOUN ./PUNCT
+The/DET client/NOUN can/AUX handle/VERB errors/NOUN and/CCONJ retry/VERB the/DET request/NOUN ./PUNCT
+Cache/VERB the/DET response/NOUN after/ADP a/DET successful/ADJ transfer/NOUN ./PUNCT
+Read/VERB the/DET source/NOUN file/NOUN and/CCONJ parse/VERB the/DET original/ADJ text/NOUN ./PUNCT
+Read/NOUN access/NOUN to/ADP the/DET shared/ADJ object/NOUN requires/VERB a/DET lock/NOUN ./PUNCT
+The/DET result/NOUN is/AUX still/ADV available/ADJ when/SCONJ the/DET network/NOUN connection/NOUN fails/VERB ./PUNCT
+The/DET compiler/NOUN will/AUX assign/VERB an/DET address/NOUN to/ADP every/DET fragment/NOUN ./PUNCT
+The/DET queue/NOUN has/VERB a/DET record/NOUN for/ADP each/DET pending/ADJ write/NOUN ./PUNCT
+对于/ADP 每/DET 条/CLF 输入/NOUN ，/PUNCT 查询/NOUN 程序/NOUN 都/ADV 会/AUX 返回/VERB 一/NUM 组/CLF 匹配/NOUN 结果/NOUN 。/PUNCT
+搜索/NOUN 下拉框/NOUN 里/ADP 先/ADV 显示/VERB 缓存/NOUN 内容/NOUN ，/PUNCT 然后/ADV 补齐/VERB 后台/NOUN 查到/VERB 的/SCONJ 结果/NOUN 。/PUNCT
+导入/VERB 新/ADJ 数据/NOUN 后/ADP ，/PUNCT 查询/NOUN 与/CCONJ 回填/NOUN 都/ADV 需要/AUX 访问/VERB 这/DET 张/CLF 表/NOUN 。/PUNCT
+任务/NOUN 队列/NOUN 空/ADJ 了/AUX ，/PUNCT 工作/NOUN 线程/NOUN 就/ADV 可以/AUX 等待/VERB 下/ADJ 一/NUM 次/CLF 唤醒/NOUN 。/PUNCT
+页面/NOUN 还/ADV 保留/VERB 旧/ADJ 数据/NOUN 时/NOUN ，/PUNCT 可以/AUX 继续/VERB 浏览/VERB 已经/ADV 加载/VERB 的/SCONJ 内容/NOUN 。/PUNCT
+只要/SCONJ 文件/NOUN 还/ADV 在/VERB ，/PUNCT 这/DET 个/CLF 版本/NOUN 就/ADV 可以/AUX 打开/VERB 。/PUNCT
+只要/SCONJ 服务/NOUN 恢复/VERB 正常/ADJ ，/PUNCT 客户端/NOUN 就/ADV 可以/AUX 使用/VERB 原来/NOUN 的/PART 地址/NOUN 重试/VERB 。/PUNCT
+读者/NOUN 在/ADP 菜单/NOUN 里/ADP 改变/VERB 字号/NOUN 后/ADP ，/PUNCT 正文/NOUN 会/AUX 重新/ADV 排版/VERB 。/PUNCT
+原来/NOUN 的/PART 设置/NOUN 在/ADP 新/ADJ 页面/NOUN 上/ADP 还/ADV 有效/ADJ 。/PUNCT
+在/ADP 黑色/ADJ 背景/NOUN 上/ADP ，/PUNCT 这些/DET 标记/NOUN 也/ADV 有/VERB 足够/ADJ 的/PART 对比度/NOUN 。/PUNCT
+平时/ADV 可以/AUX 直接/ADV 用/ADP 默认/ADJ 配置/NOUN 打开/VERB 本地/ADJ 预览/NOUN 。/PUNCT
+网页/NOUN 用/ADP HTML/NOUN 描述/VERB 结构/NOUN ，/PUNCT 用/ADP CSS/NOUN 指定/VERB 排版/NOUN 。/PUNCT
+预览器/NOUN 一边/ADV 读取/VERB Markdown/NOUN ，/PUNCT 一边/ADV 更新/VERB 页面/NOUN 。/PUNCT
+在/ADP Markdown/NOUN 文档/NOUN 里/ADP ，/PUNCT 井号/NOUN 用于/VERB 标记/VERB 标题/NOUN 。/PUNCT
+把/ADP Markdown/NOUN 转成/VERB HTML/NOUN 之后/ADP ，/PUNCT 浏览器/NOUN 可以/AUX 直接/ADV 显示/VERB 正文/NOUN 。/PUNCT
+Markdown/NOUN 支持/VERB 列表/NOUN 、/PUNCT 表格/NOUN 和/CCONJ 强调/NOUN 。/PUNCT
+要/AUX 预览/VERB Markdown/NOUN ，/PUNCT 可以/AUX 在/ADP 编辑器/NOUN 里/ADP 打开/VERB 右侧/ADJ 面板/NOUN 。/PUNCT
+这/DET 个/CLF 按钮/NOUN 可以/AUX 预览/VERB 当次/NOUN 发布/NOUN 的/PART 内容/NOUN 。/PUNCT
+纯/ADJ 文本/NOUN 中/ADP 的/PART 换行/NOUN 会/AUX 影响/VERB 列表/NOUN 的/PART 结构/NOUN 。/PUNCT
+生成/VERB 的/SCONJ 文本/NOUN 可以/AUX 保存/VERB 为/VERB 纯/ADJ 文本/NOUN 文件/NOUN 。/PUNCT
+解析器/NOUN 已经/ADV 按/ADP 规则/NOUN 给/ADP 每/DET 个/CLF 元素/NOUN 分配/VERB 了/AUX 标识/NOUN 。/PUNCT
+在/ADP 纯/ADJ 文本/NOUN 模式/NOUN 下/ADP ，/PUNCT 编辑器/NOUN 依然/ADV 可以/AUX 保存/VERB 同一/DET 份/CLF 文件/NOUN 。/PUNCT
+电脑/NOUN 上/ADP 的/PART 网页/NOUN 排版/NOUN 与/CCONJ 手机/NOUN 上/ADP 的/PART 排版/NOUN 可能/AUX 不同/ADJ 。/PUNCT
+排版/VERB 后/ADP 的/SCONJ 页面/NOUN 可以/AUX 被/AUX 保存/VERB 为/VERB PDF/NOUN 。/PUNCT
+页内/ADJ 搜索/NOUN 可以/AUX 按/ADP 原有/ADJ 顺序/NOUN 逐/ADV 个/CLF 列出/VERB 命中/NOUN 。/PUNCT
+网关/NOUN 可以/AUX 为/ADP 每/DET 个/CLF 存储/NOUN 请求/NOUN 生成/VERB 请求/NOUN 标识/NOUN 。/PUNCT
+代理/NOUN 收到/VERB 请求/NOUN 后/ADP 先/ADV 校验/VERB 访问/NOUN 身份/NOUN ，/PUNCT 再/ADV 选择/VERB 下游/NOUN 实例/NOUN 。/PUNCT
+外部/ADJ 服务/NOUN 延迟/NOUN 过高/ADJ 时/NOUN ，/PUNCT 网关/NOUN 可以/AUX 暂时/ADV 停止/VERB 转发/VERB 。/PUNCT
+校验/VERB 文件/NOUN 摘要/NOUN 可以/AUX 发现/VERB 传输/VERB 中/ADP 的/PART 数据/NOUN 损坏/NOUN 。/PUNCT
+写入/NOUN 成功/VERB 必须/AUX 等待/VERB 大多数/DET 副本/NOUN 返回/VERB 确认/NOUN 。/PUNCT
+读路径/NOUN 可以/AUX 访问/VERB 本地/ADJ 缓存/NOUN ，/PUNCT 写路径/NOUN 则/ADV 需要/AUX 更新/VERB 日志/NOUN 和/CCONJ 副本/NOUN 。/PUNCT
+缓存/NOUN 键/NOUN 由/ADP 路径/NOUN 与/CCONJ 请求/NOUN 参数/NOUN 共同/ADV 决定/VERB 。/PUNCT
+源站/NOUN 重启/VERB 以后/ADP ，/PUNCT 缓存/NOUN 代理/NOUN 仍/ADV 可/AUX 对外/ADV 返回/VERB 旧/ADJ 响应/NOUN 。/PUNCT
+事务/NOUN 回滚/VERB 时/NOUN ，/PUNCT 进程/NOUN 会/AUX 丢弃/VERB 尚未/ADV 提交/VERB 的/SCONJ 更新/NOUN 。/PUNCT
+发布/NOUN 前/ADP ，/PUNCT 值班/NOUN 人员/NOUN 要/AUX 准备/VERB 一/NUM 份/CLF 回滚/NOUN 说明/NOUN 。/PUNCT
+回滚/VERB 到/VERB 上/ADJ 一/NUM 个/CLF 版本/NOUN 前/ADP ，/PUNCT 先/ADV 检查/VERB 备份/NOUN 是否/ADV 可读/ADJ 。/PUNCT
+先/ADV 解析/VERB 输入/NOUN ，/PUNCT 然后/ADV 使用/VERB 解析/NOUN 结果/NOUN 构造/VERB 请求/NOUN 。/PUNCT
+程序/NOUN 先/ADV 缓存/VERB 原始/ADJ 字节/NOUN ，/PUNCT 随后/ADV 再/ADV 校验/VERB 完整性/NOUN 。/PUNCT
+The/DET cache/NOUN stores/VERB byte/NOUN ranges/NOUN and/CCONJ records/VERB their/PRON lengths/NOUN ./PUNCT
+Check/VERB the/DET logs/NOUN and/CCONJ handle/VERB any/DET errors/NOUN before/ADP retrying/VERB ./PUNCT
+Lock/VERB the/DET record/NOUN before/ADP changing/VERB its/PRON state/NOUN ./PUNCT
+The/DET handle/NOUN remains/VERB valid/ADJ until/SCONJ the/DET file/NOUN closes/VERB ./PUNCT
+This/DET job/NOUN will/AUX record/VERB the/DET outcome/NOUN and/CCONJ release/VERB the/DET lock/NOUN ./PUNCT

@@ -1,0 +1,36 @@
+# 【结构范围】时间线的事件与尾注
+
+单轨和多轨时间线使用正式 DSL。中间说明属于事件序列，最后的连续说明属于尾注；嵌套说明、阶段和条件分支都保留在原来的位置。
+
+```chronology 单轨阅读过程
+= 准备阅读窗口
+  > 保留原生标签、缩进和说明
+T0: `ResolveAddress()` => 已取得逻辑位置
+  > 必要的祖先路径随当前窗口准备
+    ? 目标尚未挂载 => 读取认证页
+> TimelineReading_Middle，这段说明后面还有事件 // 它属于时间线正文
+T1: ★ `CommitWindow()` => 内容可读 // 观察微动画与时刻色带
+  `ReleasePrevious()` => 旧资源可回收
+? 用户在准备期间改变目标 => 取消旧请求
+  > 继续保留当前可读内容
+T2: `ReadNext()` => 连续阅读
+> TimelineReading_Tail，尾注中的 `=>` 和 `//` 是正文示例；本段不是事件。
+```
+
+```chronology 多轨准备与资源交接
+lane reader: 正文阅读器
+lane content: 认证内容页
+lane storage: 状态存储
+= 建立阅读事务
+T0 [reader]: `ResolveAddress()` => 目标已确定
+T0 [content]: `ReadRange()` => 页面准备中
+  > 只取得当前请求所需的字段
+T1 [reader..content]: ★ `CommitPrepared()` => 内容就绪 // 共用事件横跨相邻轨道
+  > TimelineReading_Shared，检查事件、轨道和时刻对齐
+T2 [storage]: `SaveReadingPoint()` => 读点已保存
+> 下一次导航继续使用相同的逻辑地址。
+T3 [reader]: `ReadNext()` => 可继续操作
+> TimelineReading_MultiTail，多轨图之后继续显示这段尾注。
+```
+
+时间线结束后仍可以搜索中间说明、跨轨事件和尾注，调整字号并返回同一阅读位置。

@@ -1,0 +1,11 @@
+/* Fixed geometry; the adjoining route owns distance and direction. */
+.dsl-glyph {
+  display: inline-block;
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+  vertical-align: middle;
+}
+.dsl-glyph * {
+  vector-effect: non-scaling-stroke;
+}

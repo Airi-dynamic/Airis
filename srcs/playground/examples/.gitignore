@@ -1,0 +1,4 @@
+# 语言服务夹具的构建输出：cargo (rust-reader) 与 maven (java-reader) 都把产物写进
+# 项目自己的 target/。夹具本体（源码、tsconfig/package.json 与 vendor/ 快照）入库，
+# 这些可由夹具自身重建的产物不入库。
+**/target/

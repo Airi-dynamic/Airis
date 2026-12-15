@@ -1,0 +1,364 @@
+/* =========================================================================
+   文档站 · App 样式
+   设计语言：写实性科幻主义（instrument realism）
+   —— 形式追随功能：每道线是结构，每处光是状态，没有装饰性噪音。
+   阅读页采用粉色编辑配色；代码语法色独立采用 VS Code Light+/Dark+。
+   ========================================================================= */
+
+/* Reader surfaces belong to reader-theme.css; public configuration supplies semantic colors. */
+
+/* CV 是全页面的只读识别覆盖层，必须越过正文、DSL 浮层、工具栏和将来新增的
+   局部 stacking context。使用浏览器支持的最高整数层级，同时让识别框本体
+   压住自己的辅助连线；两层均为 pointer-events:none，不会拦截页面交互。 */
+:root {
+  --layer-cv-links: 2147483646;
+  --layer-cv: 2147483647;
+  /* 根层叠上下文的唯一层级表。只登记直接参与根层叠的表面（body 级挂载、
+     fixed 的框架部件）；.content、侧栏、DSL 块内部各有自己的上下文，局部
+     层级继续写小整数。正文派生的浮动镜像必须低于一切框架部件：右栏、
+     阅读地图、标签栏与滚动条都应压住正文镜像，而不是反过来。 */
+  --layer-content: 2;
+  --layer-search-highlight: 20;
+  --layer-content-pinned: 30;
+  --layer-source-reader: 32;
+  --layer-workspace-tabs: 34;
+  --layer-reading-map: 40;
+  --layer-pane-search: 80;
+  --layer-pane-scrim: 89;
+  --layer-pane-drawer: 90;
+  --layer-pane-right: 92;
+  --layer-pane-scrollbar: 93;
+  --layer-pane-sash: 94;
+  --layer-pane-edge: 95;
+  --layer-chrome-restore: 99;
+  --layer-chrome: 100;
+  --layer-transient: 120;
+  --layer-popover: 130;
+  --layer-drag: 140;
+  --layer-toast: 1000;
+  --layer-detail-popover: 1180;
+  --layer-inspection: 2800;
+  --layer-boot: 2147483645;
+  /* DSL 主文案与正文使用同一字号基准；辅助信息和控件使用较小字号。
+     --dsl-font-scale 允许 DSL 块单独缩放，
+     由 app.ts 在运行时覆盖（默认 1）。 */
+  --dsl-text-size: calc(17px * var(--font-scale, 1) * var(--dsl-font-scale, 1));
+  --dsl-support-size: calc(15px * var(--font-scale, 1) * var(--dsl-font-scale, 1));
+  --dsl-control-size: calc(12px * var(--font-scale, 1) * var(--dsl-font-scale, 1));
+  /* 代码块 / DSL 块字号倍率默认值：与正文一致，JS 按用户偏好覆盖。 */
+  --code-font-scale: 1;
+  --dsl-font-scale: 1;
+  /* 几何度量：与 defaults.ts 的 CssMetrics 同源，app.ts 启动时 setProperty
+     覆盖；JS 未执行的首帧用这里的值兜底。 */
+  --topbar-h: 46px;
+  /* 工作区标签栏实际高度：标签栏可见时由 source-tabs 写入，正文栏据此下移。 */
+  --workspace-tabs-h: 0px;
+  --rail-w: 10px;
+  --thumb-min: 28px;
+}
+
+* {
+  box-sizing: border-box;
+}
+/* Focus remains available to native keyboard behavior and reader shortcuts.
+   Suppress its painted ring, including browser defaults and late widget CSS. */
+:focus {
+  outline: none !important;
+}
+/* `hidden` 会把另一轴的 `visible` 计算成 `auto`，令 html/body 变成额外的
+   滚动容器，并破坏超长正文中 sticky 侧栏。`clip` 只裁掉横向溢出，不接管
+   纵向滚动；正文因此继续使用浏览器窗口的原生滚动条。 */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: clip;
+}
+
+*::selection {
+  background-color: var(--selection-bg);
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Helvetica Neue", Helvetica, Arial,
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+  /* Palette switching is immediate; inherited body color must not start a
+     transition that recursively interpolates every descendant's foreground. */
+}
+/* UI 文字统一用等宽（仪表标签质感） */
+.pane-title,
+.tb-wordmark,
+.tb-sub,
+.tb-crumb,
+.cb-head {
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+}
+
+/* ---- 顶部阅读进度扫描线 ---- */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  /* Scroll writes this every frame. A width transition restyles the whole
+     reader at the next scroll dispatch; a transform stays on the compositor. */
+  transform: scaleX(0);
+  transform-origin: 0 0;
+  background: var(--reader-progress-gradient);
+  box-shadow: 0 0 6px var(--glow);
+  z-index: var(--layer-transient);
+  pointer-events: none;
+  transition: transform 0.12s linear;
+}
+
+/* ---- 首屏准备状态 ----
+   由 SSR 直接输出，覆盖 HTML 解析、交互装配与大型图形运行时解析三个阶段。
+   不使用 backdrop-filter：超长页首开时最重要的是让合成线程维持稳定反馈。 */
+.boot-screen {
+  --term-cyan: #fb7299;
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-boot);
+  display: grid;
+  place-items: stretch;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: #cad2cf;
+  background:
+    linear-gradient(118deg, rgb(251 114 153 / 0.055) 0%, rgb(251 114 153 / 0.014) 30%, transparent 54%),
+    linear-gradient(238deg, rgb(255 102 153 / 0.028) 0%, transparent 34%),
+    linear-gradient(180deg, #0d1213 0%, #080b0c 54%, #07090a 100%);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 0.22s ease,
+    visibility 0.22s step-end;
+}
+/* Native popovers can enter the top layer after the modal loader. Keep their
+   content out of the loading and failure screens, including explicit visible
+   descendants; their normal disclosure state resumes with the reader.
+   The [popover] key and opacity (which descendants cannot opt out of) keep
+   the root-class toggle scoped to popovers: a bare `:popover-open` or a `*`
+   descendant here made finishBoot restyle the whole article (~0.5s), and a
+   `:has()` on the loader made every later text write do the same. */
+html.is-booting [popover]:popover-open {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+.boot-screen[data-boot-complete] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.boot-screen:not([open], [data-boot-complete]) {
+  display: none;
+}
+.reticle.boot-held,
+.reticle-links.boot-held {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  animation: none !important;
+}
+.boot-terminal {
+  --boot-muted: var(--term-muted);
+  width: 100%;
+  height: 100%;
+}
+.boot-output-line {
+  display: block;
+  min-height: 20px;
+  color: inherit;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.boot-runtime-title {
+  color: var(--term-bright);
+  font-size: 1.12em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.boot-runtime-title span {
+  color: var(--boot-muted);
+  font-weight: 400;
+}
+.boot-object {
+  color: var(--term-fg);
+}
+.boot-output-detail {
+  color: var(--boot-muted);
+}
+.boot-progress-line {
+  margin: 12px 0 2px;
+  color: var(--boot-muted);
+}
+#boot-progress-bar {
+  color: var(--term-cyan);
+  letter-spacing: -0.04em;
+}
+#boot-progress-stage {
+  color: var(--boot-muted);
+}
+.boot-command-line {
+  color: var(--term-bright);
+  white-space: nowrap;
+}
+#boot-command-input {
+  flex: 0 1 auto;
+  min-width: 8ch;
+  height: 43px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  color: var(--term-fg);
+  background: transparent;
+  font: inherit;
+  line-height: 43px;
+  text-overflow: ellipsis;
+}
+.boot-command-cursor {
+  display: inline-block;
+  flex: 0 0 auto;
+  color: var(--term-cyan);
+  animation: boot-cursor 0.9s steps(2, end) infinite;
+}
+html.boot-failed #boot-progress-bar {
+  color: var(--term-red);
+}
+html.boot-failed .boot-command-cursor {
+  animation-play-state: paused;
+  color: var(--term-red);
+}
+@keyframes boot-cursor {
+  0%,
+  48% {
+    opacity: 1;
+  }
+  49%,
+  100% {
+    opacity: 0.12;
+  }
+}
+@media (max-width: 680px) {
+  .boot-command-line {
+    padding-inline: 11px;
+  }
+  #boot-command-input {
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-command-cursor {
+    animation: none;
+  }
+}
+
+.zoom-hud {
+  position: fixed;
+  z-index: var(--layer-drag);
+  top: 58px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  padding: 6px 14px;
+  color: var(--text-heading);
+  background: var(--topbar-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow:
+    0 5px 18px var(--shadow),
+    inset 0 -2px 0 var(--accent);
+  font:
+    600 12px/1 ui-monospace,
+    "SF Mono",
+    Menlo,
+    monospace;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.14s ease,
+    transform 0.14s ease,
+    visibility 0.14s;
+}
+.zoom-hud.show {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+/* 发布已更新。沿用浮层控件的视觉样式，显示在正文前面：这一页几秒后要
+   自己重载，此刻读到的内容马上就要被替换，让人接着读是骗人。z-index 取 1000（顶栏
+   100），留出低于首屏遮罩的余量 —— 启动阶段不该同时出现两块遮罩。 */
+.release-update {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-toast);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #0006;
+}
+.release-update-panel {
+  max-width: min(92vw, 420px);
+  padding: 18px 20px 16px;
+  color: var(--text);
+  background: var(--topbar-bg);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  box-shadow:
+    0 10px 34px var(--shadow),
+    inset 0 -2px 0 var(--accent);
+  font: 500 13px/1.6 var(--reader-mono, ui-monospace, monospace);
+}
+.release-update-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-heading);
+  letter-spacing: 0.04em;
+}
+.release-update-panel p {
+  margin: 0;
+}
+.release-update-note,
+.release-update-countdown {
+  color: var(--text-secondary);
+}
+.release-update-countdown {
+  margin-top: 8px !important;
+}
+.release-update-action {
+  margin-top: 12px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font: inherit;
+  color: var(--link);
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 0;
+}
+.release-update-action:hover {
+  background: var(--bg-secondary);
+}
+.release-update-action:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+/* ---- 悬浮标题栏 ---- */

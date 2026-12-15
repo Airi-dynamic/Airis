@@ -1,0 +1,63 @@
+# 【应用窗口】折叠、回收与重开
+
+在第一个按钮上累加几次，收起再展开应用。继续往下读，等长文阅读器回收这一段之后再回来，比较重新打开的窗口。
+
+~~~section 1
+number: 1
+key: inline-app-lifecycle-surface
+primary_symbol: none
+topic: 演示窗口
+context:
+upstream:
+文章已经打开，第一段有可操作的计数按钮。
+overview:
+在可见窗口内操作演示，并观察折叠及后台恢复。
+downstream:
+向下滚动，离开这段正文。
+~~~
+
+~~~inline-app 点击计数
+height: 120
+---
+<button id="count">已点击 0 次</button>
+<script type="module">
+  const button = document.querySelector("#count");
+  let count = 0;
+  button.onclick = () => { button.textContent = "已点击 " + ++count + " 次"; };
+</script>
+~~~
+
+
+~~~section 1
+number: 2
+key: inline-app-lifecycle-reading
+primary_symbol: none
+topic: 继续阅读
+context:
+upstream:
+第一个应用已记录本次点击。
+overview:
+离开演示窗口，再从普通正文返回。
+downstream:
+返回文章开头时可以比较两次显示的数字。
+~~~
+
+沿下面的普通正文离开演示，再返回文档开头，检查远离可见区域后的恢复。段落只提供正常阅读距离，不增加另一层演示容器。
+
+<!-- APP_CONTINUATION -->
+
+~~~section 1
+number: 3
+key: inline-app-lifecycle-return
+primary_symbol: none
+topic: 返回演示
+context:
+upstream:
+读者已经移动到文章末端。
+overview:
+返回应用位置，观察新窗口的初始计数。
+downstream:
+再次点击按钮，在当前窗口中重新累加。
+~~~
+
+使用 Ctrl+Home 回到文档开头，再查看按钮当前的计数，再点一次。也可从本章搜索找到某一段普通正文后返回。

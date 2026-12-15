@@ -1,0 +1,6 @@
+kind: local
+path: srcs/playground/examples/typescript-reader
+include:
+  - "**/*.ts"
+  - "tsconfig.json"
+exclude: []

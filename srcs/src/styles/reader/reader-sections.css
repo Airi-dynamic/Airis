@@ -1,0 +1,792 @@
+/* Chapter identity, quiet navigation, and independent evidence disclosure. */
+.reader-section,
+.section-body {
+  min-width: 0;
+}
+.section-body[hidden] {
+  display: none !important;
+}
+/* Native minimap views shrink the same source coordinates. A wider paint
+   stroke survives downsampling without consuming space in the layout. */
+:where([data-minimap-root]) .content {
+  --section-guide-width: 5px;
+  --section-guide-strength: 44%;
+}
+html[data-section-hierarchy="off"]
+  .context-host
+  :is(.ctx-phase, .ctx-context-item-card, .ctx-overview-card, .ctx-case, .ctx-common)::before {
+  content: none;
+}
+html[data-section-hierarchy="off"] .content .reader-section {
+  background: none;
+}
+.content .reader-section,
+.context-host :is(.ctx-phase, .ctx-context-item-card, .ctx-overview-card, .ctx-case, .ctx-common) {
+  --section-guide-color: var(--heading-h1);
+  --section-guide: color-mix(
+    in srgb,
+    var(--section-guide-color) var(--section-guide-strength, 36%),
+    transparent
+  );
+  position: relative;
+}
+/* Each guide belongs to its own head, including nested and lazy sections.
+   Use the heading palette so both themes keep the same color relationship. */
+.content .reader-section:has(> .section-head[data-section-depth="2"]) {
+  --section-guide-color: var(--heading-h2);
+}
+.content .reader-section:has(> .section-head[data-section-depth="3"]) {
+  --section-guide-color: var(--heading-h3);
+}
+.content .reader-section:has(> .section-head[data-section-depth="4"]) {
+  --section-guide-color: var(--heading-h4);
+}
+.content .reader-section:has(> .section-head[data-section-depth="5"]) {
+  --section-guide-color: var(--heading-h5);
+}
+.content .reader-section:has(> .section-head[data-section-depth="6"]) {
+  --section-guide-color: var(--heading-h6);
+}
+/* The head covers the start of its guide; the remaining line continues from
+   its left border through the body, ending with that section's own content.
+   Chapters paint it as a background: a pseudo-element in every section made
+   Chrome reserialize the whole chapter's accessibility tree for each shard or
+   heading mounted inside it, ~800ms per mount mid-document. */
+.content .reader-section {
+  background: linear-gradient(var(--section-guide), var(--section-guide)) 1px 0 /
+    var(--section-guide-width, 1px) 100% no-repeat;
+}
+/* An expanded disclosure copied around an isolated fragment only supplies its
+   layout. Its live animation clip would hide the guide across row margins. */
+details[data-reading-fragment-disclosure]::details-content {
+  overflow: visible !important;
+  transition: none !important;
+}
+/* The bridge belongs to a shared section shell. Its before pseudo-element may
+   already be used by the real section, for example to frame a disclosure. */
+:where([data-minimap-root]:not([data-section-hierarchy="off"]))
+  .content
+  .reader-section[data-minimap-section-gap]::after {
+  content: "";
+  position: absolute;
+  top: calc(-1px - var(--minimap-section-gap));
+  left: 1px;
+  width: var(--section-guide-width, 1px);
+  height: calc(var(--minimap-section-gap) + 2px);
+  background: var(--section-guide);
+  pointer-events: none;
+}
+.context-host :is(.ctx-phase, .ctx-context-item-card, .ctx-overview-card, .ctx-case, .ctx-common)::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 1px;
+  width: var(--section-guide-width, 1px);
+  background: var(--section-guide);
+  pointer-events: none;
+  /* A full-height guide must not become the scroll anchor: Chrome would then
+     ignore size changes of shards above the viewport and shift the text. */
+  overflow-anchor: none;
+}
+.content .section-body {
+  padding-inline-start: var(--section-indent);
+}
+/* Heading presentation has a single owner; embedded editors remain independent. */
+.content :is(h1, h2, h3, h4, h5, h6):not(:where(.monaco-editor *, .airi-monaco-overlays *)),
+.content .section-head,
+html[data-appearance="instrument"] .context-host :is(.ctx-phase-head, .ctx-card-summary) {
+  border: 0;
+  position: relative;
+  overflow: var(--section-overflow, clip);
+  color: var(--section-boundary);
+  background: linear-gradient(
+    180deg,
+    color-mix(
+      in srgb,
+      var(--section-boundary) calc(var(--section-wash) + var(--section-wash-boost, 0%)),
+      var(--bg-surface)
+    ),
+    color-mix(in srgb, var(--section-boundary) 1%, var(--bg-surface)) 160px
+  );
+  border-inline-start: var(--section-side-width, 3px) solid transparent;
+  border-inline-end: 0;
+  border-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--section-boundary) 78%, var(--border)),
+      color-mix(in srgb, var(--section-boundary) 38%, var(--border))
+    )
+    1;
+  box-shadow: var(--reader-heading-edge-glow) color-mix(in srgb, var(--section-boundary) 72%, transparent);
+  border-radius: 0;
+}
+.content .section-head {
+  --reader-frame-ink: color-mix(in srgb, var(--border) 55%, transparent);
+  --reader-frame-start-ink: color-mix(in srgb, var(--section-boundary) 78%, var(--border));
+  --reader-frame-start: linear-gradient(
+    var(--reader-frame-start-ink),
+    color-mix(in srgb, var(--section-boundary) 38%, var(--border))
+  );
+  --reader-frame-top: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--section-boundary) 90%, var(--reader-frame-ink)),
+    color-mix(in srgb, var(--section-boundary) 42%, var(--reader-frame-ink)) 36%,
+    var(--reader-frame-ink) 94%
+  );
+  --reader-frame-bottom: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--section-boundary) 44%, var(--reader-frame-ink)),
+    color-mix(in srgb, var(--section-boundary) 15%, var(--reader-frame-ink)) 36%,
+    var(--reader-frame-ink) 94%
+  );
+  --reader-frame-top-height: var(--section-band);
+  --reader-frame-start-width: var(--section-side-width, 3px);
+  border-image: none;
+  border-inline-start: 0;
+}
+.content :is(h1, h2, h3, h4, h5, h6):not(:where(.monaco-editor *, .airi-monaco-overlays *))::before,
+.content :is(h1, h2, h3, h4, h5, h6):not(:where(.monaco-editor *, .airi-monaco-overlays *))::after,
+html[data-appearance="instrument"] .context-host :is(.ctx-phase-head, .ctx-card-summary)::before,
+html[data-appearance="instrument"] .context-host :is(.ctx-phase-head, .ctx-card-summary)::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: var(--section-band);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--section-boundary) var(--section-line-strength, 78%), var(--border));
+  box-shadow: 0 0 6px color-mix(in srgb, var(--section-boundary) 13%, transparent);
+  opacity: 1;
+  transition: opacity var(--reader-feedback);
+}
+.content :is(h1, h2, h3, h4, h5, h6):not(:where(.monaco-editor *, .airi-monaco-overlays *))::before,
+html[data-appearance="instrument"] .context-host :is(.ctx-phase-head, .ctx-card-summary)::before {
+  top: 0;
+}
+.content :is(h1, h2, h3, h4, h5, h6):not(:where(.monaco-editor *, .airi-monaco-overlays *))::after,
+html[data-appearance="instrument"] .context-host :is(.ctx-phase-head, .ctx-card-summary)::after {
+  bottom: 0;
+  --section-line-strength: 38%;
+  height: 1px;
+}
+.content :is(h1, h2, h3, h4, h5, h6):not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  --section-side-width: 1px;
+  --section-overflow: hidden;
+  --section-boundary: var(--heading-h1);
+  --section-band: 3px;
+  --section-wash: 10%;
+  --section-head-inset: var(--reader-panel-inset, 16px);
+  scroll-margin-top: 58px;
+  margin-block: 28px 16px;
+  margin-inline-end: calc(-1 * var(--reader-inline-end-gutter));
+  padding: 14px calc(16px + var(--reader-inline-end-gutter)) 16px 16px;
+  font: 650 calc(28px * var(--font-scale, 1))/1.35 var(--reader-sans);
+}
+.content h2:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  --section-boundary: var(--heading-h2);
+  --section-band: 2.5px;
+  font-size: calc(24px * var(--font-scale, 1));
+}
+.content h3:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  --section-boundary: var(--heading-h3);
+  --section-band: 2px;
+  font-size: calc(20px * var(--font-scale, 1));
+}
+.content h4:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  --section-boundary: var(--heading-h4);
+  --section-band: 1.5px;
+  font-size: calc(18px * var(--font-scale, 1));
+}
+.content h5:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  --section-boundary: var(--heading-h5);
+  --section-band: 1px;
+  font-size: calc(18px * var(--font-scale, 1));
+}
+.content h6:not(:where(.monaco-editor *, .airi-monaco-overlays *)) {
+  --section-boundary: var(--heading-h6);
+  --section-band: 1px;
+  font-size: calc(18px * var(--font-scale, 1));
+}
+/* A folded chapter's head owns the whole heading control: band, backplate,
+   fold toggle, title and the summary or Context introduction row. Its <hN>
+   carries only the title; summary and introduction sit in the head body. */
+.content .section-head {
+  --section-boundary: var(--heading-h1);
+  --section-band: 3px;
+  --section-wash: 10%;
+  --section-head-inset: var(--reader-panel-inset, 16px);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 12px;
+  margin-block: 28px 16px;
+  margin-inline-end: calc(-1 * var(--reader-inline-end-gutter));
+  padding: 14px calc(var(--section-head-inset) + var(--reader-inline-end-gutter)) 16px
+    calc(var(--section-head-inset) + var(--section-side-width, 3px));
+}
+/* A measured height belongs only to this box. Its text and code descendants
+   should not need new inherited styles when a measurement changes. */
+@property --reader-head-block-size {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+/* A live native content-box measurement supplies this fallback, including when
+   the published minimap's font profile does not match the current platform.
+   No fixed height is installed: nearby contents retain their native layout. */
+.content :where(.section-head[data-reader-head-contained]) {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto var(--reader-head-block-size);
+}
+.content .section-head[data-section-depth="2"] {
+  --section-wash: 8%;
+  --section-boundary: var(--heading-h2);
+  --section-band: 2.5px;
+}
+.content .section-head[data-section-depth="3"] {
+  --section-wash: 6%;
+  --section-boundary: var(--heading-h3);
+  --section-band: 2px;
+}
+.content .section-head[data-section-depth="4"] {
+  --section-wash: 4%;
+  --section-boundary: var(--heading-h4);
+  --section-band: 1.5px;
+}
+.content .section-head[data-section-depth="5"] {
+  --section-wash: 3%;
+  --section-boundary: var(--heading-h5);
+  --section-band: 1px;
+}
+.content .section-head[data-section-depth="6"] {
+  --section-wash: 3%;
+  --section-boundary: var(--heading-h6);
+  --section-band: 1px;
+}
+/* The title inside a head is plain: the head already draws the control. */
+.content .section-head > :is(h1, h2, h3, h4, h5, h6) {
+  grid-column: 1/-1;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  scroll-margin-top: 72px;
+}
+.content .section-head > :is(h1, h2, h3, h4, h5, h6)::before,
+.content .section-head > :is(h1, h2, h3, h4, h5, h6)::after {
+  content: none;
+}
+.content .section-head > :is(.structured-section, .section-heading-row) {
+  grid-template-columns: subgrid;
+}
+.content .document-title {
+  margin-block-start: 0;
+  margin-inline: calc(-1 * var(--reader-inline-gutter)) calc(-1 * var(--reader-inline-end-gutter));
+  padding-inline: var(--reader-inline-gutter) var(--reader-inline-end-gutter);
+}
+.content .section-head-body {
+  grid-column: 2;
+  min-width: 0;
+  margin-block-start: 8px;
+  font: 400 calc(18px * var(--font-scale, 1))/1.7 var(--reader-sans);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.content .section-head-body > .section-summary {
+  margin: 0;
+}
+/* The compiler keeps the introduction and Context in one lazy shard. That
+   shell participates in the same heading grid before and after materialization. */
+.content .section-head > .content-shard {
+  grid-column: 1/-1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+/* A composition slot for the shared Context component, joined to the head's
+   lower edge. It has no chapter-specific inner skin or typography. */
+.content .section-head > .section-context,
+.content .section-head > .content-shard > .section-context {
+  grid-column: 1/-1;
+  min-width: 0;
+  margin: 12px calc(-1 * var(--section-head-inset)) -16px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* 展开的背景与后续坐在节头里：底色不透明就会盖住节头右缘的辉光，
+   这里让节头自己的底色与辉光透上来。 */
+.content .section-head .context-host .ctx-context--section {
+  background: transparent;
+}
+.content .section-head .section-context-overview[data-dsl-detail-owner] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+}
+.content
+  .section-head
+  :is(.section-context-overview:not([data-dsl-detail-owner]), .section-context-overview-prose)
+  > :first-child {
+  margin-block-start: 0;
+}
+.content
+  .section-head
+  :is(.section-context-overview:not([data-dsl-detail-owner]), .section-context-overview-prose)
+  > :last-child {
+  margin-block-end: 0;
+}
+.content :is(.structured-section, .section-heading-row) {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: baseline;
+}
+.section-fold-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.section-fold-toggle i {
+  display: block;
+  align-self: center;
+  margin: 0;
+}
+.section-fold-toggle[aria-expanded="false"] i {
+  transform: rotate(-90deg);
+}
+.section-fold-toggle:hover {
+  color: var(--accent);
+}
+.section-fold-toggle:focus-visible {
+  outline: 1px solid var(--reader-focus);
+  outline-offset: 2px;
+}
+.content :is(h1, h2, h3, h4, h5, h6) > .section-fold-toggle {
+  min-height: 1.35em;
+  align-items: center;
+  font: inherit;
+  color: var(--section-boundary);
+}
+.content :is(.structured-section, .section-heading-row) > .section-fold-toggle {
+  margin: 0;
+  grid-column: 1;
+  align-self: start;
+}
+.content .section-fold-toggle i {
+  align-self: center;
+  margin: 0;
+}
+.content .section-number {
+  padding: 0;
+  /* Keep deep section numbers slightly larger than the smallest title size. */
+  font: 600 max(0.7em, calc(19px * var(--font-scale, 1))) / 1 var(--reader-mono);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.content .section-heading-main {
+  grid-column: 2;
+  min-width: 0;
+}
+.content .section-heading-row > .section-heading-main {
+  align-self: center;
+}
+.content .section-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 8px 16px;
+}
+.content .section-topic {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.content .section-summary {
+  display: block;
+  margin-block: 8px 0;
+  font: 400 calc(18px * var(--font-scale, 1))/1.7 var(--reader-sans);
+  color: var(--text-secondary);
+}
+/* Empty legacy metadata must not reserve a row or its top margin. */
+.content
+  .structured-section
+  .section-metadata:not(:has(.section-symbols, .section-files, .section-lines, .section-secondary-preview)) {
+  display: none;
+}
+.content .structured-section .section-symbol-row:not(:has(.section-symbols, .section-secondary-preview)) {
+  display: none;
+}
+/* Metadata is one reading area with named fields, rather than a bag of chips.
+   Mixed label/value fonts share their first baseline. CSS owns that alignment;
+   optical-centre translation would undo it and drift when the field wraps. */
+.content .section-metadata {
+  position: relative;
+  container-type: inline-size;
+  display: block;
+  min-width: 0;
+  margin-block-start: 12px;
+  font-size: calc(16px * var(--font-scale, 1));
+  background: transparent;
+  border: 0;
+}
+.content .section-identity {
+  --reader-align-role: columns;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.content .section-symbol-row {
+  --reader-align-role: columns;
+  align-items: first baseline;
+  display: grid;
+  grid-template-columns: max-content minmax(12em, 1fr);
+  min-width: 0;
+  overflow-x: auto;
+}
+.content .section-symbol-row > .section-identity-field {
+  grid-template-columns: max-content minmax(0, 1fr);
+  white-space: nowrap;
+}
+.content .section-primary-symbols {
+  flex-wrap: nowrap;
+}
+.content .section-primary-symbols code.section-symbol {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  max-width: none;
+}
+.content .section-secondary-preview {
+  --reader-label-color: var(--reader-related);
+  display: block;
+  min-width: 0;
+  contain: inline-size;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--reader-related);
+  font-family: var(--reader-mono);
+}
+:is(.content .section-secondary-preview, .context-host [data-symbol-role="secondary"] .ctx-symbol-name)
+  :is(code.section-symbol, .code-sem, .symbol-group) {
+  display: inline;
+  max-width: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+:is(.content .section-secondary-preview, .context-host [data-symbol-role="secondary"] .ctx-symbol-name) wbr {
+  display: none;
+}
+.content .section-source-row {
+  --reader-align-role: row;
+  min-width: 0;
+}
+
+.content .section-identity-field {
+  --reader-align-role: columns;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: first baseline;
+  gap: 12px;
+  min-width: 0;
+  padding: 6px 16px;
+  font: 400 calc(16px * var(--font-scale, 1))/1.65 var(--reader-sans);
+}
+.content .section-identity-field:only-child {
+  grid-column: 1/-1;
+}
+
+.content .section-identity-label {
+  color: var(--text-secondary);
+  font: 600 calc(14px * var(--font-scale, 1))/1.65 var(--reader-sans);
+}
+.content .section-identity-label.reader-metadata-label {
+  align-self: start;
+  min-height: calc(27px * var(--font-scale, 1));
+}
+.content .section-identity-field:has(.section-primary-symbols) > .section-identity-label {
+  color: var(--reader-label-primary);
+}
+.content .section-identity-field:has(.section-files) > .section-identity-label {
+  color: var(--reader-label-file);
+}
+.content .section-identity-field:has(.section-lines) > .section-identity-label {
+  color: var(--reader-label-line);
+}
+.content .section-evidence {
+  display: grid;
+  gap: 10px;
+}
+/* Related identities borrow the reader's transient disclosure layer. */
+.content [data-section-related] > .section-evidence {
+  --reader-frame-role: popover;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  z-index: 20;
+  box-sizing: border-box;
+  width: min(640px, var(--section-related-width, calc(100vw - 16px)));
+  max-width: calc(100vw - 16px);
+  max-height: min(320px, 50vh, var(--section-related-room, 50vh));
+  overflow: auto;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--reader-popover-shadow);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: 0 -3px;
+  transition:
+    opacity var(--motion-enter, 180ms) ease,
+    translate var(--motion-enter, 180ms) ease,
+    visibility 0s var(--motion-enter, 180ms);
+}
+.content [data-section-related-open] > .section-evidence {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  translate: 0 0;
+  transition-delay: 0s;
+}
+
+.content .section-head:has(.section-metadata[data-section-related-open]) {
+  content-visibility: visible;
+  overflow: visible;
+  z-index: 12;
+}
+.content [data-section-related-trigger] {
+  cursor: default;
+  outline-offset: -3px;
+  transition: background-color var(--motion-feedback, 140ms) ease;
+}
+.content [data-section-related-trigger]:hover {
+  background: color-mix(in srgb, var(--section-boundary) 6%, transparent);
+}
+.content [data-section-related-trigger]:focus-visible {
+  outline: 1px solid var(--reader-focus);
+}
+.content .section-related-trigger {
+  width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  min-width: 0;
+  color: var(--reader-related);
+}
+.content .section-related-trigger > .section-identity-label {
+  color: var(--reader-related);
+}
+:where(html[data-reader-touch]) {
+  .content .section-related-trigger {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .content [data-section-related] > .section-evidence {
+    transition: none;
+    translate: none;
+  }
+}
+
+.content :is(.section-symbols, .section-files, .section-lines, .section-source-pair) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 8px 12px;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 400;
+}
+.content .section-secondary-symbols {
+  --reader-align-role: columns;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 24px;
+  font: 400 calc(16px * var(--font-scale, 1))/1.65 var(--reader-mono);
+}
+.content .section-files {
+  --reader-align-role: columns;
+  display: block;
+}
+.content .section-source-pair {
+  --reader-align-role: columns;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  column-gap: 0.45em;
+  width: max-content;
+  max-width: 100%;
+  margin-inline-end: 12px;
+  vertical-align: baseline;
+}
+.content .section-source-pair code.section-file {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.content .section-source-pair:last-child {
+  margin-inline-end: 0;
+}
+.content .section-source-comment {
+  --reader-align-role: baseline;
+  display: inline-flex;
+  gap: 0.4em;
+  color: var(--code-comment, #6a9955);
+  white-space: nowrap;
+  font: 400 calc(15px * var(--font-scale, 1))/1.65 var(--reader-mono);
+}
+.content .section-source-comment code.section-line {
+  color: inherit;
+}
+.content .section-source-separator {
+  color: var(--reader-label-line);
+  font: calc(15px * var(--font-scale, 1))/1.65 var(--reader-mono);
+}
+.content code:is(.section-symbol, .section-file, .section-line) {
+  --reader-frame-role: content;
+  --reader-align-role: baseline;
+  --chip-color: var(--reader-label-color, var(--reader-label-file));
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--chip-color);
+  background: none;
+  font: 500 calc(16px * var(--font-scale, 1))/1.65 var(--reader-mono);
+  text-box: normal;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.content .section-primary-symbols code.section-symbol {
+  font-size: calc(18px * var(--font-scale, 1));
+  font-weight: 650;
+}
+.content code.section-file {
+  --chip-color: var(--reader-label-file);
+}
+.content code.section-line {
+  --chip-color: var(--reader-label-line);
+  font-size: calc(15px * var(--font-scale, 1));
+}
+/* A location is one token even when its neighbouring source path wraps. */
+.content .section-source-comment {
+  flex: none;
+}
+.content code.section-line {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+@container (max-width:53em) {
+  .content .section-secondary-symbols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width:35em) {
+  .content .section-secondary-symbols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* First-baseline alignment can size a grid row from the last line
+     of a wrapped inline-block in WebKit. In a stack each field owns its
+     full height. The secondary preview keeps its disclosure and ellipsis. */
+  .content .section-symbol-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .content .section-identity-field {
+    align-items: start;
+    padding-inline: var(--reader-panel-inset, 12px);
+    column-gap: 6px;
+  }
+  .content .section-symbol-row > .section-identity-field,
+  .content .section-primary-symbols code.section-symbol {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+  .content .section-primary-symbols {
+    flex-wrap: wrap;
+  }
+  .content .section-source-pair {
+    --reader-align-role: columns;
+    flex-wrap: wrap;
+    row-gap: 2px;
+    margin-inline-end: 0;
+  }
+  .content .section-source-comment,
+  .content .section-source-comment code.section-line {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .content .section-source-comment {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+}
+@container reader-column (max-width: 32em) {
+  /* In a narrow column, a chapter number belongs to the title alone.
+     A symbol or path uses the whole next row. The summary reserves only
+     the width of its own Context control, even inside a lazy shard. */
+  .content .section-head > .structured-section {
+    grid-template-columns: fit-content(60%) minmax(0, 1fr);
+    column-gap: 6px;
+  }
+  .content .structured-section .section-number {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .content .structured-section > .section-heading-main:has(> .section-metadata) {
+    display: contents;
+  }
+  .content .structured-section .section-metadata {
+    grid-column: 1/-1;
+  }
+  .content .section-head {
+    column-gap: 6px;
+  }
+  .content .section-head .section-context-entry {
+    inline-size: max-content;
+    block-size: auto;
+  }
+  .content .section-head:not(:has(.section-context-entry)) .section-head-body {
+    grid-column: 1/-1;
+  }
+}
+:where(html[data-reader-touch]) {
+  .section-fold-toggle {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-fold-toggle i,
+  .content :is(h1, h2, h3, h4, h5, h6)::before,
+  .content :is(h1, h2, h3, h4, h5, h6)::after {
+    transition: none;
+  }
+}
+
+/* Align the toggle against the first title line, including multiline headings. */
+.content .section-fold-toggle {
+  height: 1.35em;
+}
+.content .section-title-line {
+  min-height: 1.35em;
+}
+
+/* Trim font leading before centering the number against the first title line. */
+.content .section-number {
+  text-box: trim-both cap alphabetic;
+}
