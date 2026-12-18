@@ -698,9 +698,6 @@ html[data-reader-main="terminal"] #cv-overlay {
 html[data-reader-main="terminal"] .tb-crumb {
   display: none;
 }
-#btn-cli[aria-pressed="true"] {
-  color: var(--accent);
-}
 /* The source workspace owns Monaco's map. Sidebar hover must not paint
    the document/outline map over the editor's minimap slot. */
 html:is([data-reader-main="source"], [data-reader-main="terminal"]) #reading-map {

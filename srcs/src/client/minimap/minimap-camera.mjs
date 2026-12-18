@@ -3,6 +3,7 @@ const clamp = (n, a, b) => Math.max(a, Math.min(Math.max(a, b), n));
 const settleDelay = 250;
 const recenterDuration = 160;
 const spanDoublingDistance = 80;
+export const progressThumbHeight = (height) => Math.min(24, height / 2);
 export function minimapCamera({
   total,
   viewportTop,
@@ -120,11 +121,14 @@ export class MinimapController {
     if (this.press?.touch && this.press.axis === "vertical") {
       // The finger requests a scroll. Show the viewport that has arrived,
       // including height changes as the reader mounts the destination.
-      const { span, from } = this.press.view;
+      const { span, from, viewportTop } = this.press.view;
+      // Rows above the finger can be remeasured during a drag. Keep the
+      // handle's offset in the picture, not the old absolute row position.
+      const shift = surface.nativeOnly && !this.press.track ? base.viewportTop - viewportTop : 0;
       return minimapCamera({
         ...surface,
         span,
-        from: clamp(from, surface.viewportTop + surface.viewportHeight - span, surface.viewportTop),
+        from: clamp(from + shift, base.viewportTop + surface.viewportHeight - span, base.viewportTop),
       });
     }
     if (this.press)
@@ -167,6 +171,7 @@ export class MinimapController {
   down(surface, x, y, now, touch = false, track = false, trackThumb = false) {
     const view = this.camera(surface, now);
     const center = readerCenter(surface);
+    const progress = touch && track ? surface.documentProgress : null;
     const padding = touch ? Math.max(0, (44 - view.handleHeight) / 2) : 0;
     const hit =
       trackThumb ||
@@ -177,6 +182,7 @@ export class MinimapController {
       surface: { ...surface, zoomX: view.zoomX },
       touch,
       track,
+      trackFraction: progress?.maximum ? clamp(progress.position / progress.maximum, 0, 1) : null,
       axis: null,
       intent: center,
       x,
@@ -214,13 +220,20 @@ export class MinimapController {
         // The narrow track spans the document. On the picture itself one
         // finger moves through the displayed band at its frozen scale.
         const travel = initial.height - initial.handleHeight;
-        const unitsPerPixel = p.track
-          ? (surface.total - viewport) / Math.max(1, surface.height - Math.min(24, surface.height / 2))
-          : travel > 0
-            ? (initial.span - viewport) / travel
-            : 1 / initial.scale;
-        const start = p.intent - viewport / 2 + (y - p.lastY) * unitsPerPixel;
-        const top = clamp(start, 0, surface.total - viewport);
+        const delta = y - p.lastY;
+        let top;
+        if (p.track) {
+          // The progress thumb starts at the native scroll fraction. The
+          // mirror can be taller or shorter than the article it represents.
+          const maximum = surface.total - viewport;
+          const start = p.trackFraction ?? (p.intent - viewport / 2) / Math.max(1, maximum);
+          const rail = Math.max(1, surface.height - progressThumbHeight(surface.height));
+          p.trackFraction = clamp(start + delta / rail, 0, 1);
+          top = p.trackFraction * maximum;
+        } else {
+          const unitsPerPixel = travel > 0 ? (initial.span - viewport) / travel : 1 / initial.scale;
+          top = clamp(p.intent - viewport / 2 + delta * unitsPerPixel, 0, surface.total - viewport);
+        }
         p.lastX = x;
         p.lastY = y;
         const from = clamp(p.view.from, top + viewport - initial.span, top);
@@ -340,7 +353,7 @@ export class MinimapController {
       surface = p.surface;
       if (p.track || p.y > p.view.height) {
         const half = Math.min(surface.viewportHeight, surface.total) / 2;
-        const thumb = Math.min(24, surface.height / 2);
+        const thumb = progressThumbHeight(surface.height);
         const fraction = clamp((p.y - thumb / 2) / Math.max(1, surface.height - thumb), 0, 1);
         return half + fraction * (surface.total - 2 * half);
       }

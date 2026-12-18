@@ -38,11 +38,7 @@ export function bindTocSearchScope(container: HTMLElement, changed: () => void) 
   let previousSubset: readonly TocSearchField[] = ["title"];
   const choices = new Map<"all" | TocSearchField, HTMLButtonElement>();
   const isOpen = () => (topLayer ? menu.matches(":popover-open") : !menu.hidden);
-  const syncExpanded = () => {
-    const expanded = isOpen();
-    trigger.setAttribute("aria-expanded", String(expanded));
-    trigger.classList.toggle("on", expanded);
-  };
+  const syncExpanded = () => trigger.setAttribute("aria-expanded", String(isOpen()));
   const close = (focus = false) => {
     if (!isOpen()) return;
     if (topLayer) menu.hidePopover();

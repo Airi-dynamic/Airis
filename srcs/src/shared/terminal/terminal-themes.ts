@@ -186,6 +186,8 @@ export const terminalThemeNames = Object.keys(TERMINAL_THEMES) as TerminalTheme[
 export const PORTAL_THEME_NAMES = portalProfile.themes.length
   ? terminalThemeNames.filter((name) => (portalProfile.themes as string[]).includes(name))
   : terminalThemeNames;
+// The first HTML paint and the interactive shell must restore the same palette.
+export const persistentTheme = (name: TerminalTheme) => name !== "disco" || !portalProfile.discoSeconds;
 export function terminalThemeCSS(selector = ""): string {
   return terminalThemeNames
     .map((name) => {
@@ -201,7 +203,7 @@ export function terminalThemeCSS(selector = ""): string {
 export function readTerminalTheme(): TerminalTheme {
   try {
     const name = JSON.parse(localStorage.getItem(TERMINAL_STORAGE_KEY) || "{}").theme;
-    return terminalThemeNames.includes(name) ? name : DEFAULT_TERMINAL_THEME;
+    return terminalThemeNames.includes(name) && persistentTheme(name) ? name : DEFAULT_TERMINAL_THEME;
   } catch {
     return DEFAULT_TERMINAL_THEME;
   }
@@ -238,4 +240,4 @@ export const terminalPreferencesScript = (
   key = TERMINAL_STORAGE_KEY,
   themes: readonly TerminalTheme[] = terminalThemeNames,
 ) =>
-  `(${restoreTerminal.toString()})(${JSON.stringify(id)},${JSON.stringify(themes)},${JSON.stringify(key)});`;
+  `(${restoreTerminal.toString()})(${JSON.stringify(id)},${JSON.stringify(themes.filter(persistentTheme))},${JSON.stringify(key)});`;

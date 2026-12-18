@@ -1535,7 +1535,10 @@ function documentSource(
         folds.set(node.id, node instanceof HTMLDetailsElement ? node.open : !node.hidden);
       return attach(await mountReadingFragment(resource, profile, lifetime, folds, undefined, stage));
     },
-    navigateEdge: navigateDocumentEdge,
+    navigateEdge(end) {
+      cancelDocumentScrub();
+      navigateDocumentEdge(end);
+    },
     navigate(center, final, surface, touchDrag) {
       if (touchDrag && scrollOrigin) {
         // A folded card or a newly mounted shard can have a different height
@@ -1544,19 +1547,23 @@ function documentSource(
         const viewport = Math.min(surface.viewportHeight, surface.total);
         const maximum = surface.total - viewport;
         let requested = center - viewport / 2;
-        if (touchDrag === "track" && final) {
-          // A tap addresses the whole rail. A drag keeps the point where
-          // the finger landed, even if the map and document heights differ.
-          scrubDocumentTo(maximum > 0 ? (requested / maximum) * documentScrollMaximum() : 0);
+        if (touchDrag === "track") {
+          // The rail spans the native document, including newly measured
+          // shards. Only the picture uses the frozen row coordinates below.
+          const fraction = maximum > 0 ? Math.max(0, Math.min(1, requested / maximum)) : 0;
+          if (final && (fraction === 0 || fraction === 1)) {
+            cancelDocumentScrub();
+            navigateDocumentEdge(fraction === 1);
+          } else scrubDocumentTo(fraction * documentScrollMaximum());
           return;
         }
         let origin = Math.max(0, Math.min(surface.viewportTop, maximum));
-        if (touchDrag === "map" && surface.nativeOnly && gestureMap && gestureIndex) {
+        if (surface.nativeOnly && gestureMap && gestureIndex) {
           requested = projectMinimapPosition(gestureMap, gestureIndex, requested);
           origin = projectMinimapPosition(gestureMap, gestureIndex, origin);
         }
         const delta = requested - origin;
-        if (touchDrag === "map" && surface.nativeOnly) {
+        if (surface.nativeOnly) {
           let target = scrollOrigin.top + delta;
           const address = gestureIndex?.locate(requested);
           if (gestureIndex && address) {

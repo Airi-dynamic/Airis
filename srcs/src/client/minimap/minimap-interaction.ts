@@ -1,4 +1,4 @@
-import { MinimapController } from "./minimap-camera.mjs";
+import { MinimapController, progressThumbHeight } from "./minimap-camera.mjs";
 import type { ownPointer as OwnPointer } from "../overlay/pointer-ownership";
 import { fixedControlContact } from "../overlay/fixed-control-contact";
 
@@ -253,13 +253,13 @@ export function bindMinimapInteraction(
           const point = pointers.get(id);
           if (!point?.coordinates) continue;
           if (type === "touchcancel") return cancel();
-          if (type === "touchend") {
-            release(id);
-            continue;
+          if (type === "touchmove" && event.cancelable) event.preventDefault();
+          // WebKit can deliver the final displacement with touchend.
+          if (type === "touchmove" || !multiTouch) {
+            const { x, y } = point.coordinates(touch);
+            if (x !== point.x || y !== point.y) move(id, x, y, 0);
           }
-          if (event.cancelable) event.preventDefault();
-          const { x, y } = point.coordinates(touch);
-          if (x !== point.x || y !== point.y) move(id, x, y, 0);
+          if (type === "touchend") release(id);
         }
       },
       { signal: options.signal, passive: type !== "touchmove" },
@@ -310,9 +310,11 @@ export function bindMinimapInteraction(
     // Touch moves may continue while WebKit defers animation frames. Deliver
     // the scroll intent with the input; the provider coalesces cold reads.
     if (center !== null) {
-      if (touchOrigin !== undefined)
+      if (touchOrigin !== undefined) {
+        const fraction = controller.press?.trackFraction;
+        if (fraction != null) positionThumb(fraction, frozen.height);
         options.navigate(center, false, frozen, controller.press?.track ? "track" : "map");
-      else navigate(center);
+      } else navigate(center);
     }
     if (center !== null || before.span !== after.span || before.from !== after.from) options.repaint();
   }
@@ -330,12 +332,24 @@ export function bindMinimapInteraction(
       const settleTarget = touchOrigin === undefined && !controller.press?.track;
       const touchDrag = touchOrigin === undefined ? undefined : controller.press?.track ? "track" : "map";
       const surface = touchOrigin === undefined ? frozen : (current() ?? frozen);
+      const track =
+        controller.press?.axis === "vertical" && touchDrag === "track"
+          ? controller.press.trackFraction
+          : null;
       const click = controller.up(surface, performance.now());
-      if (click !== null) navigate(click, true, settleTarget || !!touchDrag, touchDrag);
+      if (frozen.documentProgress && (track === 0 || track === 1)) {
+        // Prepare the real end even if the last shard changed the scroll range.
+        options.navigateEdge(track === 1, frozen);
+      } else if (click !== null) navigate(click, true, settleTarget || !!touchDrag, touchDrag);
       else if (latest !== null && (settleTarget || navigationFrame)) navigate(latest, true, settleTarget);
       else clearNavigation();
     }
     finish(point.x);
+  }
+  function positionThumb(fraction: number, height: number) {
+    const size = progressThumbHeight(height);
+    thumb.style.height = size + "px";
+    thumb.style.transform = `translateY(${fraction * (height - size)}px)`;
   }
   function finish(clientX?: number, cancelled = false) {
     element.removeAttribute("data-minimap-gesture");
@@ -496,20 +510,16 @@ export function bindMinimapInteraction(
         handle.setAttribute("aria-controls", surface.scrollTargetId);
       handle.setAttribute("aria-valuemin", "0");
       const maximum = Math.max(0, surface.total - surface.viewportHeight);
-      const thumbHeight = Math.min(24, effective.height / 2);
       const top = camera.from + camera.logicalTop / camera.scale;
       // The progress rail addresses the native document, including the range
       // outside the article. Its thumb uses the same range as a track tap.
       const nativeProgress = surface.documentProgress;
-      const progressMaximum =
-        (controller.press?.track ? frozen?.documentProgress?.maximum : nativeProgress?.maximum) ??
-        effective.total - effective.viewportHeight;
+      const progressMaximum = nativeProgress?.maximum ?? effective.total - effective.viewportHeight;
       const fraction = Math.min(
         1,
         Math.max(0, (nativeProgress?.position ?? top) / Math.max(1, progressMaximum)),
       );
-      thumb.style.height = thumbHeight + "px";
-      thumb.style.transform = `translateY(${fraction * (effective.height - thumbHeight)}px)`;
+      positionThumb(controller.press?.trackFraction ?? fraction, effective.height);
       progress.style.height = effective.height + "px";
       progress.hidden = progressMaximum <= 0;
       handle.setAttribute("aria-valuemax", String(maximum));

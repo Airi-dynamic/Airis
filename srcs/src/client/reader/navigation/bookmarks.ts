@@ -720,7 +720,6 @@ export async function initBookmarks(
   };
   const syncToggle = () => {
     const visible = pinnedOpen && !panel.closest(".pane.collapsed");
-    toggle?.classList.toggle("on", visible);
     toggle?.setAttribute("aria-expanded", String(visible));
   };
   const syncOpen = (reveal = false) => {

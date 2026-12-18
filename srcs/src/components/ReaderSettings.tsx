@@ -194,11 +194,10 @@ export function ReaderSettings() {
               pressed={DEFAULTS.reticleAuto}
               title={`自动元素锁定 开/关（${shortcutLabel(SHORTCUTS.toggleAutoLock)}）`}
               statusId="reticle-auto-status"
-              cv
             >
               自动元素锁定
             </Toggle>
-            <InspectionOptions cv />
+            <InspectionOptions />
             <fieldset className="cv-setting cv-sight-setting">
               <legend>准心样式</legend>
               <div className="cv-segmented" title={`切换准心样式（${shortcutLabel(SHORTCUTS.toggleSight)}）`}>

@@ -1088,6 +1088,30 @@ export function initSectionFolds(): void {
   });
   document.addEventListener("click", (event) => {
     const origin = event.target instanceof Element ? event.target : null;
+    const collapse = origin?.closest<HTMLButtonElement>("button[data-reader-collapse]");
+    if (collapse && !event.defaultPrevented && event.button === 0) {
+      const block = collapse.closest<HTMLDetailsElement>("details[open]");
+      if (!block || block.id !== collapse.getAttribute("aria-controls")) return;
+      event.preventDefault();
+      // The footer disappears on close. Return to this block's own opener,
+      // using the reader's toolbar offset and normal disclosure transaction.
+      const returnToSummary = (owner: HTMLElement | null) => {
+        const opener = owner?.querySelector<HTMLElement>(":scope > summary");
+        if (!opener?.isConnected) return;
+        opener.focus({ preventScroll: true });
+        void navigateToReadingTarget(collapse.dataset.readerCollapse || opener);
+      };
+      const changing = setReadingDisclosure(block, false);
+      if (changing) {
+        void changing.then(returnToSummary).catch((error) => {
+          if (error?.name !== "AbortError") console.error("[reader disclosure]", error);
+        });
+      } else {
+        block.open = false;
+        returnToSummary(block);
+      }
+      return;
+    }
     const summary = origin?.closest<HTMLElement>("summary.reader-block-toggle"),
       disclosure = summary?.parentElement;
     if (

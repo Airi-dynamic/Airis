@@ -221,6 +221,7 @@ function element(hName, className, children, properties = {}) {
 const text = (value) => ({ type: "text", value });
 const icons = {
   share: "M11 2.5 18.5 9 11 15.5v-4C7 11.5 4 13 1.5 17.5 2 10 5.5 6.5 11 6.5z",
+  collapse: "M4 10l6-6 6 6M4 16l6-6 6 6",
   calendar: "M5 2v4m10-4v4M3 8h14M4 4h12l1 1v11l-1 1H4l-1-1V5z",
   text: "M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4M6 7h8m-8 3h8m-8 3h5",
 };
@@ -239,7 +240,7 @@ function icon(name) {
 }
 
 function shareButton(id, title) {
-  return element("button", "docs-blog-share", [icon("share")], {
+  return element("button", "docs-blog-share reader-action", [icon("share")], {
     type: "button",
     title: "分享这篇文章",
     ariaLabel: `分享《${title}》`,
@@ -272,6 +273,68 @@ function postLabel(tag, kind, value, properties, categoryIcon = "tag") {
       element("span", "docs-blog-post-label-value", [text(value)]),
     ],
     { dataReaderCvLabel: label, title: label, ...properties },
+  );
+}
+
+const monthNames = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" });
+const monthName = (date) => monthNames.format(date).toUpperCase();
+
+function postCalendarScale(date) {
+  // Use a UTC grid for the Shanghai wall clock, with month boundaries at local midnight.
+  const current = new Date(date.length === 10 ? date : `${date}Z`);
+  const start = new Date(`${date.slice(0, 7)}-01`);
+  const next = new Date(start);
+  next.setUTCMonth(start.getUTCMonth() + 1);
+  const duration = +next - +start;
+  const days = duration / 86_400_000;
+  const position = (tick) => (tick - 1) / days;
+  const x = (tick) => (position(tick) * 1000).toFixed(3);
+  const shift = (fraction) => `--calendar-position:${(fraction * 100).toFixed(7)}%`;
+  const publicationPosition = shift((+current - +start) / duration);
+  const minor = [],
+    major = [],
+    legends = [];
+  for (let tick = 1; tick <= days + 1; tick++) {
+    if (tick === 1 || tick === days + 1) major.push(`M${x(tick)} 4v16`);
+    else if (tick % 5 === 0) {
+      major.push(`M${x(tick)} 11v9`);
+      legends.push(
+        element("span", "docs-blog-calendar-day", [text(String(tick).padStart(2, "0"))], {
+          style: shift(position(tick)),
+        }),
+      );
+    } else minor.push(`M${x(tick)} 12v4`);
+  }
+  const stroke = (name, d) =>
+    element("path", `docs-blog-calendar-${name}`, [], { d, vectorEffect: "non-scaling-stroke" });
+  return element(
+    "span",
+    "docs-blog-post-calendar",
+    [
+      element("span", "docs-blog-calendar-month", [text(monthName(current))]),
+      element("span", "docs-blog-calendar-scale", [
+        element(
+          "svg",
+          "docs-blog-calendar-ruler",
+          [
+            stroke("rail", "M0 8H1000 M0 11H1000"),
+            stroke("minor", minor.join(" ")),
+            stroke("major", major.join(" ")),
+          ],
+          { viewBox: "0 0 1000 22", preserveAspectRatio: "none" },
+        ),
+        element("span", "docs-blog-calendar-elapsed", [], { style: publicationPosition }),
+        ...legends,
+        element(
+          "svg",
+          "docs-blog-calendar-marker",
+          [element("path", "", [], { d: "M1 0v11", vectorEffect: "non-scaling-stroke" })],
+          { viewBox: "0 0 2 11", style: publicationPosition },
+        ),
+      ]),
+      element("span", "docs-blog-calendar-month", [text(monthName(next))]),
+    ],
+    { ariaHidden: "true", dataSearchIgnore: "", title: date.replace("T", " ") },
   );
 }
 
@@ -399,6 +462,7 @@ function presentPost(post, depth, number, file) {
       ...(category ? [postLabel("span", "category", category, {}, categoryIcon)] : []),
       shareButton(id, title),
     ]),
+    postCalendarScale(date),
   ]);
   const disclosure = element(
     "details",
@@ -406,7 +470,17 @@ function presentPost(post, depth, number, file) {
     [
       summary,
       element("div", "docs-blog-post-body", body, { dataReaderFlow: "" }),
-      shareButton(id, title),
+      element("div", "docs-blog-post-actions", [
+        element("button", "docs-blog-collapse reader-action", [icon("collapse")], {
+          type: "button",
+          title: "收起这篇文章",
+          ariaLabel: `收起《${title}》`,
+          ariaControls: `${id}--disclosure`,
+          dataReaderCollapse: id,
+          dataSearchIgnore: "",
+        }),
+        shareButton(id, title),
+      ]),
     ],
     { id: `${id}--disclosure`, dataReaderFlow: "", dataReaderDslEdge: "" },
   );

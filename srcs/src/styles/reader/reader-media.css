@@ -8,7 +8,7 @@
   margin-right: min(45%, var(--media-right));
 }
 .reader-media {
-  --reader-media-button: 42px;
+  --reader-media-button: var(--reader-touch-target, 42px);
   --reader-media-tools-width: calc(4 * var(--reader-media-button) + 48px);
 }
 .reader-media[data-media-has-original] {
@@ -45,11 +45,6 @@
 }
 .reader-media-tools .tb-btn[hidden] {
   display: none;
-}
-:where(html[data-reader-touch]) {
-  .reader-media {
-    --reader-media-button: 44px;
-  }
 }
 @container (max-width: 390px) {
   .reader-media > .reader-block[open] > .reader-block-toggle {
@@ -234,11 +229,8 @@
   opacity: 0.4;
   cursor: default;
 }
-.reader-media-controls button[aria-pressed="true"] {
-  color: var(--reader-current, var(--accent));
-}
 @media (hover: hover) {
-  .reader-media button:hover:not(:disabled) {
+  .reader-media .reader-media-retry:hover:not(:disabled) {
     background: color-mix(in srgb, currentColor 9%, transparent);
   }
 }

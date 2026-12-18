@@ -70,7 +70,6 @@ export function createReticlePreferences(
       linkOpacityPercent,
       motionSpeedPercent,
     } = values;
-    toggle?.classList.toggle("on", preferredEnabled);
     toggle?.setAttribute("aria-pressed", String(preferredEnabled));
     toggle?.setAttribute("title", preferredEnabled ? "关闭 CV 识别框" : "开启 CV 识别框");
     toggle?.closest(".tb-cv")?.classList.toggle("cv-off", !preferredEnabled);

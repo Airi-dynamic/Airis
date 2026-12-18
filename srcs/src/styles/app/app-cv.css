@@ -1,44 +1,5 @@
 /* CV 识别覆盖层：只读标注框与辅助连线。 */
 
-.cv-mode-btn {
-  min-width: 158px;
-  height: 30px;
-  padding: 0 8px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  color: var(--text-secondary);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  cursor: pointer;
-  font:
-    13px/1.2 ui-monospace,
-    "SF Mono",
-    Menlo,
-    monospace;
-  transition:
-    color 0.16s ease,
-    border-color 0.16s ease,
-    background-color 0.16s ease;
-}
-.cv-mode-btn:hover,
-.cv-mode-btn:focus-visible {
-  color: var(--text);
-  border-color: var(--border);
-  outline: none;
-}
-.cv-mode-btn[aria-pressed="true"] {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-.cv-mode-btn output {
-  min-width: 24px;
-  color: currentColor;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
 .cv-setting {
   min-width: 158px;
   margin: 5px 0 0;
@@ -75,17 +36,6 @@
     color 0.16s ease,
     border-color 0.16s ease,
     background-color 0.16s ease;
-}
-.cv-segmented button:hover,
-.cv-segmented button:focus-visible {
-  color: var(--text);
-  border-color: var(--border);
-  outline: none;
-}
-.cv-segmented button[aria-pressed="true"] {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: color-mix(in srgb, var(--accent) 35%, transparent);
 }
 .cv-opacity-setting,
 .cv-motion-setting {

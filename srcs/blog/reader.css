@@ -25,6 +25,17 @@
   padding-block-end: max(24px, env(safe-area-inset-bottom));
 }
 
+/* Leave room for the section heading when arriving from the outline.
+   The surface inside the stage still owns zoom, pan and annotations. */
+.reader-media:not(:fullscreen) .reader-media-stage:has(.reader-media-surface > img) {
+  max-block-size: min(
+    75svh,
+    100svh - var(--reader-panel-top, var(--topbar-h)) -
+      var(--reader-block-header-height, var(--reader-media-button)) - var(--reader-visible-safe-bottom, 0px) -
+      clamp(36px, 16svh, 128px)
+  );
+}
+
 .reader-frame-beacons {
   --reader-beacon-rim: var(--reader-frame-ink);
 }
@@ -55,6 +66,7 @@ html[data-appearance="instrument"][data-theme="light"] {
 }
 
 .blog-wordmark {
+  min-block-size: 32px;
   margin-inline-end: 7px;
   white-space: nowrap;
   gap: 4px;
@@ -155,21 +167,12 @@ html[data-theme="dark"] .app .mascot-backdrop > .blog-wallpaper {
   inline-size: 28px;
   block-size: 28px;
   color: var(--text-secondary);
-  border: 1px solid transparent;
-  transition:
-    color var(--reader-feedback),
-    border-color var(--reader-feedback);
 }
 
 .blog-social-link svg {
   inline-size: 15px;
   block-size: 15px;
   fill: currentColor;
-}
-
-.blog-social-link:is(:hover, :focus-visible) {
-  color: var(--text-heading);
-  border-color: var(--accent);
 }
 
 .tb-crumb[hidden],
@@ -185,6 +188,11 @@ html[data-theme="dark"] .app .mascot-backdrop > .blog-wallpaper {
 
 html[data-appearance="instrument"] .content {
   --reader-inline-gutter: 0px;
+}
+/* Keep the timeline flush with the map. Spare width belongs on the outline side. */
+html[data-appearance="instrument"] article.content {
+  max-inline-size: 68em;
+  margin-inline-start: auto;
 }
 .content .document-title {
   padding-inline: 16px var(--reader-inline-end-gutter);
@@ -295,6 +303,7 @@ html[data-appearance="instrument"] .content {
   --section-guide-color: var(--heading-h3);
   --blog-card-padding: clamp(17px, 3cqi, 30px);
   --blog-label-size: calc(16px * var(--font-scale, 1));
+  --blog-rule: color-mix(in srgb, var(--border) 53%, transparent);
   --blog-signal: color-mix(in srgb, var(--section-guide-color) 58%, var(--border));
   --reader-frame-ink: color-mix(in srgb, var(--blog-signal) 46%, var(--border));
   --blog-wash: 9%;
@@ -397,6 +406,86 @@ html[data-appearance="instrument"] .content {
   object-position: var(--blog-cover-offset-x, center) var(--blog-cover-offset-y, center);
 }
 
+.docs-blog-post-calendar {
+  --calendar-tone: color-mix(in srgb, var(--reader-label-file) 54%, var(--blog-signal));
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  gap: clamp(10px, 1.1vw, 14px);
+  align-items: start;
+  min-inline-size: 0;
+  margin: 12px var(--blog-card-padding) 0;
+  color: color-mix(in srgb, var(--calendar-tone) 52%, var(--text-secondary));
+  font-family: var(--reader-mono);
+}
+
+.docs-blog-calendar-month {
+  font-size: clamp(9px, 1vw, 11px);
+  font-weight: 650;
+  line-height: 20px;
+  letter-spacing: 0.08em;
+}
+
+.docs-blog-calendar-scale {
+  position: relative;
+  container-type: inline-size;
+  min-inline-size: 0;
+  block-size: 32px;
+}
+
+.docs-blog-calendar-ruler {
+  display: block;
+  inline-size: 100%;
+  block-size: 22px;
+  overflow: visible;
+  fill: none;
+}
+
+.docs-blog-calendar-rail,
+.docs-blog-calendar-minor {
+  stroke: var(--blog-rule);
+}
+
+.docs-blog-calendar-major {
+  stroke: color-mix(in srgb, var(--calendar-tone) 52%, var(--border));
+}
+
+.docs-blog-calendar-elapsed {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: 0;
+  inline-size: var(--calendar-position);
+  block-size: 2px;
+  background: var(--reader-progress-gradient);
+}
+
+.docs-blog-calendar-day {
+  position: absolute;
+  inset: 22px auto auto var(--calendar-position);
+  translate: -50% 0;
+  color: color-mix(in srgb, var(--calendar-tone) 42%, var(--text-secondary));
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-blog-calendar-marker {
+  position: absolute;
+  inset: 4px auto auto var(--calendar-position);
+  inline-size: 2px;
+  block-size: 11px;
+  translate: -50% 0;
+  fill: none;
+  stroke: color-mix(in srgb, var(--calendar-tone) 62%, var(--text-heading));
+  stroke-width: 1.5px;
+}
+
+@container (max-width: 150px) {
+  .docs-blog-calendar-day:nth-of-type(odd) {
+    display: none;
+  }
+}
+
 .docs-blog-post-summary > .docs-blog-post-title {
   display: block;
   margin: 0;
@@ -436,21 +525,20 @@ html[data-appearance="instrument"] .content {
   padding-inline-end: 44px;
 }
 
-.docs-blog-share {
+:is(.docs-blog-share, .docs-blog-collapse) {
   display: grid;
   place-items: center;
   inline-size: 44px;
   block-size: 44px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
   background: transparent;
   color: var(--section-boundary);
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.docs-blog-share svg {
+:is(.docs-blog-share, .docs-blog-collapse) svg {
   inline-size: 23px;
   block-size: 23px;
   fill: none;
@@ -460,12 +548,7 @@ html[data-appearance="instrument"] .content {
   pointer-events: none;
 }
 
-.docs-blog-share:is(:hover, :focus-visible, :active) {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.docs-blog-share:focus-visible {
+:is(.docs-blog-share, .docs-blog-collapse):focus-visible {
   outline: 2px solid var(--reader-focus);
 }
 
@@ -475,8 +558,11 @@ html[data-appearance="instrument"] .content {
   inset-block-end: -11px;
 }
 
-.docs-blog-post > .docs-blog-share {
-  margin-inline: auto calc(var(--blog-card-padding) - 10px);
+.docs-blog-post-actions {
+  display: flex;
+  justify-content: end;
+  gap: 6px;
+  margin-inline-end: calc(var(--blog-card-padding) - 10px);
   margin-block-end: calc(var(--blog-card-padding) - 10px);
 }
 
@@ -609,7 +695,6 @@ html[data-appearance="instrument"] .blog-preferences :is(.display-option-btn, .d
   padding: 10px 0;
   border: 0;
   border-radius: 0;
-  border-bottom: 1px solid var(--border-light);
 }
 html[data-appearance="instrument"] .blog-preferences .display-range-setting {
   display: grid;
@@ -649,8 +734,18 @@ html[data-appearance="instrument"] .blog-preferences .display-range-setting {
     -webkit-tap-highlight-color: transparent;
   }
 }
-@media (min-width: 351px) {
-  body:has(.app.is-narrow) #btn-left .tb-action-label {
+/* On phones the actions have a row of their own. On tablets they share
+   it with the brand. Show or hide the whole set of labels together. */
+@media (max-width: 1100px) {
+  html[data-reader-touch] .topbar {
+    flex-wrap: wrap;
+  }
+  html[data-reader-touch] .tb-actions {
+    margin-inline-start: auto;
+  }
+}
+@media (390px <= width <= 720px), (820px <= width <= 1100px) {
+  html[data-reader-touch] .tb-actions .tb-action-label {
     display: inline;
   }
 }

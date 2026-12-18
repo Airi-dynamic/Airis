@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DEFAULTS } from "../client/reader/preferences/defaults";
+import { ToolbarAction } from "./ToolbarAction";
 import { SettingsIcon } from "./SettingsIcon";
 
 const layout = DEFAULTS.layout;
@@ -15,7 +16,6 @@ export function Toggle({
   controls,
   description,
   stateLabels = ["开启", "关闭"],
-  cv = false,
   liveStatus = false,
 }: {
   id: string;
@@ -27,13 +27,12 @@ export function Toggle({
   controls?: string;
   description?: string;
   stateLabels?: readonly [on: string, off: string];
-  cv?: boolean;
   liveStatus?: boolean;
 }) {
   return (
     <button
       id={id}
-      className={cv ? "cv-mode-btn" : "display-option-btn"}
+      className="display-option-btn"
       type="button"
       title={title}
       aria-pressed={pressed}
@@ -65,21 +64,20 @@ export function Toggle({
 }
 
 /** Blog uses the same inspection preferences in its single-column panel. */
-export function InspectionOptions({ cv = false }: { cv?: boolean }) {
+export function InspectionOptions() {
   return (
     <>
-      <Toggle id="btn-reticle-tokenize" pressed statusId="reticle-tokenize-status" cv={cv}>
+      <Toggle id="btn-reticle-tokenize" pressed statusId="reticle-tokenize-status">
         自动分词
       </Toggle>
       <Toggle
         id="btn-reticle-follow-line"
         pressed
         title="指向或轻点代码行，联动层级图和关联线。关闭后仍可选择括号或弧线。"
-        cv={cv}
       >
         代码层级跟随整行
       </Toggle>
-      <Toggle id="btn-reticle-beacons" pressed cv={cv}>
+      <Toggle id="btn-reticle-beacons" pressed>
         四角轮廓指示灯
       </Toggle>
     </>
@@ -145,17 +143,16 @@ export function ReaderSettingsDialog({ children }: { children: ReactNode }) {
           <SettingsIcon />
         </span>
         <h2 id="reader-settings-title">阅读设置</h2>
-        <button
-          className="tb-btn reader-settings-close"
+        <ToolbarAction
+          className="reader-settings-close"
           data-reader-settings-close
-          type="button"
           title="关闭（Esc）"
           aria-label="关闭阅读设置"
         >
           <svg viewBox="0 0 20 20" aria-hidden="true">
             <path d="m5 5 10 10m0-10L5 15" />
           </svg>
-        </button>
+        </ToolbarAction>
       </header>
       <div className="reader-settings-body" data-native-scroll="">
         {children}

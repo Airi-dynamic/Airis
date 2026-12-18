@@ -6,10 +6,11 @@ html[data-appearance="instrument"] body {
 html[data-appearance="instrument"] :is(.topbar, .tb-restore) {
   background: var(--topbar-bg);
   backdrop-filter: none;
-  border-color: var(--border-light);
+  border-color: transparent;
   box-shadow: none;
 }
 html[data-appearance="instrument"] .topbar {
+  border-color: var(--border-light);
   gap: 12px;
   padding-inline: 16px;
 }
@@ -32,6 +33,12 @@ html[data-appearance="instrument"]
 html[data-appearance="instrument"] :is(.topbar, .pane, .divider) {
   text-shadow: none;
 }
+/* Controls share state feedback across links, buttons and dynamic panels.
+   Expanded describes a disclosure. A separate pressed state takes precedence
+   when hover can preview a panel without pinning it. */
+html[data-reader-touch] {
+  --reader-touch-target: 44px;
+}
 html[data-appearance="instrument"] .tb-actions {
   gap: 4px;
 }
@@ -39,16 +46,51 @@ html[data-appearance="instrument"]
   :is(.tb-btn, .ts-btn, .pane-search-launcher, .display-option-btn, .cv-mode-btn) {
   min-height: 28px;
   border: 1px solid transparent;
-  border-radius: var(--reader-radius);
   background: transparent;
-  box-shadow: none;
   color: var(--text-secondary);
-  transition:
-    background-color var(--motion-feedback, 140ms),
-    color var(--motion-feedback, 140ms);
+}
+/* Paint inside the existing hit area so toggling never shifts the row.
+   Keyboard focus keeps its own outline, including on a selected action. */
+html[data-appearance="instrument"]
+  :is(
+    .tb-btn,
+    .tb-restore,
+    .ts-btn,
+    .ts-launcher,
+    .ts-folded,
+    .pane-search-launcher,
+    .search-options button,
+    .search-tool-button,
+    .search-tree-selector,
+    :where(.pane-search-field-menu) :is(.display-option-btn, .cv-mode-btn),
+    .cv-segmented button,
+    .reader-media-controls button,
+    .reader-action
+  ) {
+  border-radius: 0;
+  box-shadow: none;
+  transition: box-shadow var(--motion-feedback, 140ms);
+
+  @media (any-hover: hover) {
+    &:where(:not(:disabled)):hover {
+      box-shadow: inset 0 -1px var(--accent);
+    }
+  }
+  /* :enabled excludes links even when they have an href. */
+  &:not(:disabled):is(:active, [aria-pressed="true"], [aria-expanded="true"]:where(:not([aria-pressed]))) {
+    box-shadow: inset 0 -2px var(--accent);
+    &:is(.tb-btn, .tb-restore, .ts-launcher) {
+      background-color: var(--accent-soft);
+      color: var(--reader-current);
+    }
+  }
+  &:active {
+    transition-duration: 0s;
+  }
 }
 html[data-appearance="instrument"] .tb-btn {
-  min-width: 32px;
+  min-width: var(--reader-touch-target, 32px);
+  min-height: var(--reader-touch-target, 32px);
   height: 32px;
   width: auto;
   gap: 5px;
@@ -61,26 +103,9 @@ html[data-appearance="instrument"] .tb-btn svg {
 }
 .tb-action-label {
   font: 500 12px/1.2 var(--reader-sans);
+  min-inline-size: 2em;
+  text-align: center;
   white-space: nowrap;
-}
-@media (any-hover: hover) {
-  html[data-appearance="instrument"]
-    :is(.tb-btn, .ts-btn, .display-option-btn, .cv-mode-btn, .pane-search-launcher):hover {
-    background: var(--bg-secondary);
-    color: var(--text-heading);
-    border-color: transparent;
-  }
-}
-html[data-appearance="instrument"]
-  :is(
-    .tb-btn.on,
-    .tb-btn[aria-pressed="true"],
-    .display-option-btn[aria-pressed="true"],
-    .cv-mode-btn[aria-pressed="true"]
-  ) {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-color: transparent;
 }
 html[data-appearance="instrument"] :is(button, a, input, select, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--reader-focus);
@@ -234,29 +259,22 @@ html[data-appearance="instrument"]
   :is(.display-option-btn, .cv-mode-btn) {
   width: 100%;
   min-width: 0;
-  min-height: 33px;
+  min-height: var(--reader-touch-target, 33px);
   height: auto;
   gap: 8px;
   padding: 5px 10px;
   color: var(--text);
   background: transparent;
   border-color: transparent;
+  border-radius: 0;
   font: 500 calc(13px * var(--ui-font-scale, 1))/1.4 var(--reader-sans);
   text-align: start;
 }
+/* Settings show persistent state in the indicator and label at the end of each row. */
 @media (any-hover: hover) {
-  html[data-appearance="instrument"]
-    :is(.tb-display-pop, .pane-search-field-menu)
-    :is(.display-option-btn, .cv-mode-btn):enabled:hover {
-    background: var(--bg-secondary);
+  html[data-appearance="instrument"] .tb-display-pop .display-option-btn:enabled:hover {
+    color: var(--text-heading);
   }
-}
-html[data-appearance="instrument"]
-  :is(.tb-display-pop, .pane-search-field-menu)
-  :is(.display-option-btn, .cv-mode-btn):enabled[aria-pressed="true"] {
-  color: var(--accent);
-  border-color: transparent;
-  box-shadow: inset 2px 0 var(--accent);
 }
 :is(.tb-display-pop, .pane-search-field-menu) :is(.display-option-btn, .cv-mode-btn):focus-visible {
   outline: 1px solid var(--reader-focus);
@@ -655,11 +673,27 @@ html[data-appearance="instrument"] .dsl-detail-popover {
   .tb-action-label {
     display: none;
   }
+  html[data-appearance="instrument"][data-reader-touch] .tb-actions {
+    gap: 2px;
+  }
+  html[data-appearance="instrument"][data-reader-touch] .tb-actions .tb-btn {
+    gap: 3px;
+    padding-inline: 4px;
+  }
 }
-@media (max-width: 368px) {
+@media (max-width: 720px) {
+  html[data-appearance="instrument"] .tb-actions {
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+}
+@media (max-width: 390px) {
   html[data-appearance="instrument"] .topbar {
     padding-inline: 6px;
   }
+}
+@media (max-width: 368px) {
   html[data-appearance="instrument"] .tb-brand {
     flex: 1 1 100%;
     min-inline-size: 0;
@@ -669,25 +703,28 @@ html[data-appearance="instrument"] .dsl-detail-popover {
   html[data-appearance="instrument"] .tb-brand > .reader-origin {
     min-inline-size: 0;
   }
-  html[data-appearance="instrument"] .tb-actions {
-    max-inline-size: 100%;
-    flex-wrap: wrap;
-    justify-content: end;
-  }
   html[data-appearance="instrument"] #btn-hide {
     position: absolute;
     inset-block-start: 0;
     inset-inline-end: 6px;
   }
 }
-html[data-appearance="instrument"]:where([data-reader-touch])
-  :is(.tb-btn, .tb-restore, .display-option-btn, .cv-mode-btn, .reader-info-button) {
+html[data-appearance="instrument"]:where([data-reader-touch]) :is(.tb-restore, .reader-info-button) {
   min-width: 40px;
   min-height: 40px;
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-appearance="instrument"]
-    :is(.topbar, .pane, button, summary, .dsl-detail-popover, .tb-display-pop, .reader-project-details) {
+    :is(
+      .topbar,
+      .pane,
+      button,
+      .tb-btn,
+      summary,
+      .dsl-detail-popover,
+      .tb-display-pop,
+      .reader-project-details
+    ) {
     animation: none !important;
     transition: none !important;
   }
@@ -810,21 +847,6 @@ html[data-appearance="instrument"] .tb-display-pop .tb-help-pop {
     left: 0;
     right: 0;
   }
-}
-
-/* State is an illuminated edge, following the historical instrument switches. */
-@media (any-hover: hover) {
-  html[data-appearance="instrument"] :is(.tb-btn, .display-option-btn, .cv-mode-btn):hover {
-    border-color: var(--border);
-    box-shadow: inset 0 -2px 0 var(--accent);
-  }
-}
-html[data-appearance="instrument"]
-  :is(.tb-btn, .ts-btn, .display-option-btn, .cv-mode-btn, .pane-search-launcher):enabled:active {
-  box-shadow: inset 0 -2px 0 var(--accent);
-}
-html[data-appearance="instrument"] :is(.tb-btn, .display-option-btn, .cv-mode-btn)[aria-pressed="true"] {
-  border-color: color-mix(in srgb, var(--accent) 45%, var(--border-light));
 }
 
 /* Neutral structural surfaces; color remains in text, focus and activity. */

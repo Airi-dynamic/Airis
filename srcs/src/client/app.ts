@@ -861,6 +861,7 @@ async function initReader(signal: AbortSignal): Promise<void> {
     panes.left.inert = !state.left.open;
     panes.right.inert = !state.right.open;
     panes.right.setAttribute("aria-hidden", String(!state.right.open));
+    btns.left.setAttribute("aria-expanded", String(state.left.open));
     btns.right.setAttribute("aria-expanded", String(state.right.open));
     app.classList.toggle("right-overlay-open", state.right.open);
     if (readingArticle) {
@@ -879,9 +880,6 @@ async function initReader(signal: AbortSignal): Promise<void> {
       }),
     );
     notifyReaderLayout("panes");
-    btns.left.classList.toggle("on", state.left.open);
-    btns.left.setAttribute("aria-expanded", String(state.left.open));
-    btns.right.classList.toggle("on", state.right.open);
     if (closedPaneEntry) focusPaneEntry(closedPaneEntry);
   };
   render();
@@ -1926,7 +1924,6 @@ async function initReader(signal: AbortSignal): Promise<void> {
     /* ---------- 立绘显示独立于可调浓度 ---------- */
     const applyMascot = (on: boolean) => {
       document.body.classList.toggle("mascot-off", !on);
-      $("btn-mascot")?.classList.toggle("on", on);
       $("btn-mascot")?.setAttribute("aria-pressed", String(on));
     };
     const savedMascot = lsGet(LS.mascot);

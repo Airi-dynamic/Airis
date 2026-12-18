@@ -695,8 +695,6 @@
 :where(html[data-reader-touch]) {
   .tb-btn#btn-bookmarks:not([hidden]) {
     display: inline-flex;
-    min-width: 44px;
-    min-height: 44px;
   }
 }
 

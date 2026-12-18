@@ -12,6 +12,7 @@ import { bootCopy } from "../shared/reader/boot-copy";
  * src/client/app.ts 顶部注释。
  */
 import type { ReactNode } from "react";
+import { ToolbarAction } from "./ToolbarAction";
 import { SHORTCUTS, INPUT_KEYS, SHORTCUT_HELP, shortcutLabel } from "../client/reader/shortcuts";
 import { PaneSearch } from "./PaneSearch";
 import { TerminalBrand, TerminalFrame, TerminalThemeSheet } from "./TerminalFrame";
@@ -64,6 +65,15 @@ export interface AppShellProps {
   bookmarkCacheCapacity: string | number;
   bootHeartbeatScript: string;
   children?: ReactNode;
+}
+
+function SearchIcon() {
+  return (
+    <svg className="ts-icon" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="8.6" cy="8.6" r="5.4" />
+      <line x1="12.8" y1="12.8" x2="17" y2="17" />
+    </svg>
+  );
 }
 
 export default function AppShell({
@@ -237,10 +247,7 @@ export default function AppShell({
             title="搜索本章"
             aria-label="展开本章搜索"
           >
-            <svg className="ts-icon" viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="8.6" cy="8.6" r="5.4" />
-              <line x1="12.8" y1="12.8" x2="17" y2="17" />
-            </svg>
+            <SearchIcon />
           </button>
           <input
             id="search-input"
@@ -307,37 +314,37 @@ export default function AppShell({
 
         <div className="tb-actions">
           {portalUrl && (
-            <a
-              className="tb-btn"
+            <ToolbarAction
               id="btn-cli"
               href={portalUrl}
-              title="返回 CLI 入口"
-              aria-label="返回 CLI 入口"
+              label="CLI"
+              title="切换 CLI 终端"
+              aria-label="切换 CLI 终端"
+              aria-expanded="false"
             >
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <rect x="2.5" y="3.5" width="15" height="13" rx="2" />
                 <path d="m6 7 3 3-3 3M11 13h3" />
               </svg>
-              <span className="tb-action-label">CLI</span>
-            </a>
+            </ToolbarAction>
           )}
-          <button
-            className="tb-btn tb-search-mobile"
+          <ToolbarAction
+            className="tb-search-mobile"
             id="btn-search-mobile"
             title="搜索本章"
             aria-label="打开页内搜索"
-            aria-pressed="false"
+            aria-controls="search-box"
+            aria-expanded="false"
           >
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <circle cx="8.6" cy="8.6" r="5.4" />
-              <line x1="12.8" y1="12.8" x2="17" y2="17" />
-            </svg>
-          </button>
-          <button
-            className="tb-btn"
+            <SearchIcon />
+          </ToolbarAction>
+          <ToolbarAction
             id="btn-left"
+            label="目录"
             title={`本章目录（${shortcutLabel(SHORTCUTS.toggleLeftPane)}）`}
             aria-label="切换左侧目录栏"
+            aria-controls="pane-left"
+            aria-expanded="false"
           >
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <rect x="2.5" y="3.5" width="15" height="13" rx="2" />
@@ -345,12 +352,10 @@ export default function AppShell({
               <line x1="4.6" y1="6.6" x2="5.8" y2="6.6" />
               <line x1="4.6" y1="9.2" x2="5.8" y2="9.2" />
             </svg>
-            <span className="tb-action-label">目录</span>
-          </button>
-          <button
-            className="tb-btn"
+          </ToolbarAction>
+          <ToolbarAction
             id="btn-bookmarks"
-            type="button"
+            label="书签"
             aria-label="书签"
             aria-controls="bookmark-cache"
             aria-expanded="false"
@@ -359,13 +364,14 @@ export default function AppShell({
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5.5 3h9v14L10 13.6 5.5 17z" />
             </svg>
-            <span className="tb-action-label">书签</span>
-          </button>
-          <button
-            className="tb-btn"
+          </ToolbarAction>
+          <ToolbarAction
             id="btn-right"
+            label="文档"
             title={`全部文档（${shortcutLabel(SHORTCUTS.toggleRightPane)}）`}
             aria-label="切换右侧文档栏"
+            aria-controls="pane-right"
+            aria-expanded="false"
           >
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <rect x="2.5" y="3.5" width="15" height="13" rx="2" />
@@ -373,10 +379,8 @@ export default function AppShell({
               <line x1="14.2" y1="6.6" x2="15.4" y2="6.6" />
               <line x1="14.2" y1="9.2" x2="15.4" y2="9.2" />
             </svg>
-            <span className="tb-action-label">文档</span>
-          </button>
-          <button
-            className="tb-btn"
+          </ToolbarAction>
+          <ToolbarAction
             id="btn-theme"
             title={`切换深浅色（${shortcutLabel(SHORTCUTS.toggleTheme)}）`}
             aria-label="切换深浅色主题"
@@ -388,11 +392,11 @@ export default function AppShell({
               <circle cx="10" cy="10" r="3.4" />
               <path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M15.8 4.2l-1.4 1.4M5.6 14.4l-1.4 1.4" />
             </svg>
-          </button>
+          </ToolbarAction>
           <div className="tb-display">
-            <button
-              className="tb-btn"
+            <ToolbarAction
               id="btn-display"
+              label="设置"
               title="阅读设置"
               aria-label="阅读设置"
               aria-expanded="false"
@@ -400,15 +404,14 @@ export default function AppShell({
               aria-haspopup="dialog"
             >
               <SettingsIcon />
-              <span className="tb-action-label">设置</span>
-            </button>
+            </ToolbarAction>
             {readerSettings}
           </div>
           {/* 快捷键速查：纯 CSS hover 弹出，无需脚本 */}
           <div className="tb-help">
-            <button className="tb-btn" title="快捷键" aria-label="快捷键速查">
+            <ToolbarAction title="快捷键" aria-label="快捷键速查">
               <span className="reader-help-icon" aria-hidden="true" />
-            </button>
+            </ToolbarAction>
             <div className="tb-help-pop reader-help-panel" role="tooltip">
               <div className="hp-title">快捷键</div>
               <dl>
@@ -423,11 +426,11 @@ export default function AppShell({
               </dl>
             </div>
           </div>{" "}
-          <button className="tb-btn" id="btn-hide" title="收起标题栏" aria-label="收起标题栏">
+          <ToolbarAction id="btn-hide" title="收起标题栏" aria-label="收起标题栏">
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M5 12.5 10 7.5l5 5" />
             </svg>
-          </button>
+          </ToolbarAction>
         </div>
       </header>
 

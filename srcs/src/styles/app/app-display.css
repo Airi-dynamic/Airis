@@ -1,6 +1,6 @@
-/* 显示选项：字号与主题等阅读偏好控件。 */
+/* 显示选项：已发布的旧版面板仍可能带有 cv-mode-btn，和同类开关共用一套规则。 */
 
-.display-option-btn {
+:is(.display-option-btn, .cv-mode-btn) {
   min-width: 158px;
   height: 30px;
   padding: 0 8px;
@@ -23,17 +23,7 @@
     border-color 0.16s ease,
     background-color 0.16s ease;
 }
-.display-option-btn:hover,
-.display-option-btn:focus-visible {
-  color: var(--text);
-  border-color: var(--border);
-  outline: none;
-}
-.display-option-btn[aria-pressed="true"] {
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-.display-option-btn output {
+:is(.display-option-btn, .cv-mode-btn) output {
   min-width: 24px;
   color: currentColor;
   font-weight: 700;

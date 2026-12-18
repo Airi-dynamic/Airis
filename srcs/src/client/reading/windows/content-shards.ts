@@ -25,7 +25,7 @@ import { activeReadingSurface } from "../../reader/reader-surface";
 import { createViewportIndex } from "../../virtual/viewport-index";
 import { readerGeometry, readerLayoutChangesGeometry } from "../layout/reader-geometry";
 import { bindDocumentEdgeNavigation } from "../../reader/navigation/reader-edge-navigation";
-import { captureReadingAnchor, restoreReadingAnchor } from "../reading-anchor";
+import { captureReadingAnchor, restoreReadingAnchor, retainReadingAnchor } from "../reading-anchor";
 import { visibleViewportBounds } from "../layout/visible-viewport";
 /**
  * 正文分片的客户端水合：把 render/content/prepare-content-shards.mjs 留下的占位符
@@ -62,7 +62,7 @@ import {
   visibleReadingPlaceholder,
   visibleReadingLayouts,
 } from "../reading-experience";
-import { configureDocumentScrub, documentScrollPosition } from "../document-scroll";
+import { configureDocumentScrub, documentScrollMaximum, documentScrollPosition } from "../document-scroll";
 
 /** 与 review-windows.ts 同一组常数：搜索/锚点物化后短暂免疫卸载。 */
 const PIN_MS = 5000;
@@ -984,7 +984,14 @@ export function initContentShards(contentWrap: HTMLElement, packedArticle?: HTML
     },
     { signal: lifetime.signal },
   );
-  const sizeObserver = new ResizeObserver(geometryChanged);
+  // A touch jump to the end can reveal intrinsic image sizes after placement.
+  // Keep that edge through layout changes only until the next reading input.
+  const bottom = { screenY: 0, resolveY: () => documentScrollMaximum() - scrollY };
+  let bottomIntent: AbortSignal | undefined;
+  const sizeObserver = new ResizeObserver(() => {
+    if (bottomIntent && !bottomIntent.aborted) restoreReadingAnchor(bottom);
+    geometryChanged();
+  });
   sizeObserver.observe(contentWrap);
   // A short blog can prepare its folded text from a few immutable packs.
   // This avoids paying one network round trip per visible paragraph on open.
@@ -1404,6 +1411,8 @@ export function initContentShards(contentWrap: HTMLElement, packedArticle?: HTML
       )
         return lastScreen;
     }
+    if (end && document.documentElement.hasAttribute("data-reader-touch"))
+      bottomIntent = retainReadingAnchor(bottom, AbortSignal.any([lifetime.signal, signal]));
   });
   // Prepare immutable opening text while directory/DSL boot continues. No DOM
   // is created for these offscreen roots until the viewport actually needs it.

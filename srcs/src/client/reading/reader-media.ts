@@ -132,10 +132,13 @@ function bindMediaView(figure: HTMLElement, media: HTMLImageElement | HTMLVideoE
   plus.addEventListener("click", () => applyZoom(step + 1));
   reset.addEventListener("click", () => applyZoom(0));
   fullscreen.hidden = !(document.fullscreenEnabled || safariVideo?.webkitEnterFullscreen);
-  figure.addEventListener("fullscreenchange", () => {
-    fullscreen.title = document.fullscreenElement === figure ? "退出全屏" : "全屏";
-    fullscreen.setAttribute("aria-label", fullscreen.title);
-  });
+  const syncFullscreen = () => {
+    const active = document.fullscreenElement === figure;
+    fullscreen.setAttribute("aria-pressed", String(active));
+    fullscreen.title = active ? "退出全屏" : "全屏";
+  };
+  syncFullscreen();
+  figure.addEventListener("fullscreenchange", syncFullscreen);
   fullscreen.addEventListener("click", () => {
     if (document.fullscreenElement === figure) void document.exitFullscreen().catch(() => {});
     else if (document.fullscreenEnabled) void figure.requestFullscreen().catch(() => {});

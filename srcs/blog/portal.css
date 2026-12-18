@@ -1,3 +1,27 @@
+.terminal-disco-exit {
+  position: absolute;
+  z-index: 7;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  min-block-size: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--term-yellow);
+  background: var(--term-bg);
+  color: var(--term-yellow);
+  font: bold 14px var(--term-font);
+  cursor: pointer;
+}
+
+/* Keep the exit button responsive without compositing full-screen filters. */
+@media (pointer: coarse) {
+  .terminal-frame[data-terminal-theme="disco"] {
+    animation: none;
+  }
+  .disco-stage :is(.disco-pulse, .disco-kaleidoscope, .disco-beams) {
+    display: none;
+  }
+}
+
 :is(airi-satcom-trace, .sat-login-instrument, .sat-login-result) {
   --sat-blue: #55caf5;
   --sat-pink: #fb8cad;
@@ -9,7 +33,8 @@
   --sat-fix: var(--sat-pink);
   --sat-grid: #24394e;
 }
-[data-terminal-theme="blueprint"] :is(airi-satcom-trace, .sat-login-instrument, .sat-login-result) {
+:is([data-terminal-theme="blueprint"], [data-terminal-theme="rose-pine-dawn"])
+  :is(airi-satcom-trace, .sat-login-instrument, .sat-login-result) {
   --sat-blue: #00648b;
   --sat-pink: #a32b61;
   --sat-coast: #4f7288;

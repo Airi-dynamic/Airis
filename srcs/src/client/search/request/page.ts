@@ -1253,7 +1253,7 @@ export function initSearch(contentWrap: HTMLElement, showToolbar: () => void): v
     box.dataset.searchState = nextState;
     launcher?.setAttribute("aria-expanded", String(open));
     mobileLauncher?.setAttribute(
-      "aria-pressed",
+      "aria-expanded",
       String(open && separateToolbar() && (compactToolbar || box.classList.contains("mobile-open"))),
     );
     clear.hidden = !input.value;
@@ -1527,7 +1527,7 @@ export function initSearch(contentWrap: HTMLElement, showToolbar: () => void): v
     syncState();
   });
   mobileLauncher?.addEventListener("click", () => {
-    if (mobileLauncher.getAttribute("aria-pressed") === "true") collapseToolbar();
+    if (mobileLauncher.getAttribute("aria-expanded") === "true") collapseToolbar();
     else {
       toolbarCollapsed = false;
       box.classList.add("mobile-open");

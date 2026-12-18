@@ -15,6 +15,7 @@ export const portalProfile = {
   art: "",
   exitHref: "",
   themes: [],
+  discoSeconds: 0,
   briefCommands: [],
   briefHint: {
     zh: "示例: xdg-open --here guide · xdg-open --tab review/*错误记录 · xdg-open --tab all",

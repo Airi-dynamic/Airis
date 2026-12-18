@@ -16,6 +16,7 @@ import { createInfoMdApplication } from "./portal-info-md";
 import {
   TERMINAL_THEMES,
   TERMINAL_STORAGE_KEY,
+  persistentTheme,
   type TerminalTheme,
 } from "../../shared/terminal/terminal-themes";
 import { installDiscoEffects } from "../../shared/terminal/disco-effects";
@@ -288,7 +289,7 @@ function loadState(): SessionState {
     const fontSize = value.fontSize;
     return {
       locale: isLocale(value.locale) ? value.locale : fallback.locale,
-      theme: isTheme(value.theme) ? value.theme : fallback.theme,
+      theme: isTheme(value.theme) && persistentTheme(value.theme) ? value.theme : fallback.theme,
       fontSize:
         typeof fontSize === "number" &&
         Number.isInteger(fontSize) &&
@@ -308,6 +309,10 @@ function loadState(): SessionState {
 }
 
 let state = loadState();
+// Keep the saved theme intact even if font or language changes during the effect.
+let discoTimer: number | undefined;
+let discoExit: HTMLButtonElement | undefined;
+const activeTheme = () => (discoTimer === undefined ? state.theme : "disco");
 let locale = state.locale;
 let cwd = DOC_ROOT;
 let previousCwd = DOC_ROOT;
@@ -364,7 +369,11 @@ function saveState(): void {
 }
 function updateChrome(): void {
   document.documentElement.lang = locale === "zh" ? "zh-CN" : locale === "jp" ? "ja" : "en";
-  terminal.dataset.terminalTheme = state.theme;
+  terminal.dataset.terminalTheme = activeTheme();
+  if (discoExit) {
+    discoExit.hidden = discoTimer === undefined;
+    discoExit.textContent = say("退出 Disco", "Stop Disco", "Disco を終了");
+  }
   terminal.style.setProperty("--term-font-size", `${state.fontSize}px`);
   if (langNode) langNode.textContent = locale.toUpperCase();
   const activity = document.getElementById("terminal-activity");
@@ -375,7 +384,7 @@ function updateChrome(): void {
         ? "satbus0"
         : (foreground?.name ?? toys?.activity ?? "shell");
   const theme = document.getElementById("terminal-theme");
-  if (theme) theme.textContent = state.theme;
+  if (theme) theme.textContent = activeTheme();
   const channel = terminal.querySelector<HTMLElement>(".header-channel");
   if (channel && !infoMd?.isActive()) {
     const location = portalProfile.catalog ? cwd : portalProfile.channel;
@@ -1487,7 +1496,7 @@ function sessionCommand(args: string[]): void {
       [{ text: "SETTING" }, { text: "VALUE" }],
       ...[
         ["language", locale],
-        ["theme", state.theme],
+        ["theme", activeTheme()],
         ["font", `${state.fontSize}px`],
         ["notes", String(state.notes.length)],
         ["bookmarks", String(state.bookmarks.length)],
@@ -1500,13 +1509,20 @@ function sessionCommand(args: string[]): void {
     appendLine("session: cleared", "term-line term-ok");
   } else usageError("session");
 }
+function stopDisco() {
+  if (discoTimer === undefined) return;
+  clearTimeout(discoTimer);
+  discoTimer = undefined;
+  updateChrome();
+  toys.refresh();
+}
 function themeCommand(args: string[]): void {
   const target = (args[0] ?? "").toLowerCase();
   if (!target || target === "--list") {
     appendTable([
       [{ text: "" }, { text: "THEME" }, { text: say("说明", "DESCRIPTION", "説明") }],
       ...themeValues.map((name) => [
-        { text: name === state.theme ? "*" : " " },
+        { text: name === activeTheme() ? "*" : " " },
         { text: name },
         { text: TERMINAL_THEMES[name].description[locale] },
       ]),
@@ -1518,6 +1534,16 @@ function themeCommand(args: string[]): void {
       `theme: ${target}: ${say("未知配色", "unknown palette", "不明なパレット")}`,
       "term-line term-error",
     );
+    return;
+  }
+  clearTimeout(discoTimer);
+  discoTimer = undefined;
+  if (!persistentTheme(target)) {
+    const seconds = portalProfile.discoSeconds;
+    discoTimer = window.setTimeout(stopDisco, seconds * 1000);
+    updateChrome();
+    toys.refresh();
+    appendLine(`theme: disco · ${seconds}s · Esc ${say("退出", "to exit", "で終了")}`, "term-line term-ok");
     return;
   }
   state.theme = target;
@@ -2691,7 +2717,24 @@ terminal.addEventListener("click", (event) => {
 });
 
 updateChrome();
-if (themeValues.includes("disco")) installDiscoEffects(terminal);
+if (themeValues.includes("disco")) {
+  installDiscoEffects(terminal);
+  if (portalProfile.discoSeconds) {
+    discoExit = document.createElement("button");
+    discoExit.type = "button";
+    discoExit.className = "terminal-disco-exit";
+    discoExit.hidden = true;
+    discoExit.addEventListener("click", stopDisco);
+    terminal.append(discoExit);
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !event.isComposing) stopDisco();
+    });
+    window.addEventListener("pagehide", stopDisco);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopDisco();
+    });
+  }
+}
 clearOutput();
 function startContact(mode: "login" | "command") {
   if (!terminalLogin) return;

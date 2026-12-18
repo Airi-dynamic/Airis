@@ -1,7 +1,8 @@
 import { siteCommands } from "../../shared/terminal/portal-commands";
 import { MATH_CONSTANT_NAMES, MATH_FUNCTION_NAMES } from "./portal-math";
 import { PORTAL_DOC_ROOT, PORTAL_HOME } from "./portal-filesystem";
-export { PORTAL_THEME_NAMES } from "../../shared/terminal/terminal-themes";
+import { PORTAL_THEME_NAMES } from "../../shared/terminal/terminal-themes";
+export { PORTAL_THEME_NAMES };
 import { portalProfile } from "../../../scripts/portal/portal-profile.mjs";
 
 export type PortalLocale = "zh" | "en" | "jp";
@@ -391,14 +392,7 @@ const commandDefinitions = [
     usage: "theme [--list|NAME]",
     group: "workspace",
     description: text("显示或切换配色。", "Show or change the color scheme.", "配色を表示または変更します。"),
-    examples: [
-      "theme --list",
-      ...(
-        (portalProfile.themes.length
-          ? portalProfile.themes
-          : ["linux", "gruvbox", "disco", "blueprint"]) as string[]
-      ).map((name) => "theme " + name),
-    ],
+    examples: ["theme --list", ...PORTAL_THEME_NAMES.map((name) => "theme " + name)],
     completion: {
       themes: true,
       seeds: [seed("--list", "opt", "列出全部配色", "list all palettes", "全配色を表示")],

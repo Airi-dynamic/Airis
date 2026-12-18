@@ -140,6 +140,8 @@ export function initSourceTabs() {
   function ensureTerminal(href: string) {
     if (terminal) return terminal;
     const shell = document.createElement("section");
+    shell.id = "reader-terminal";
+    cli?.setAttribute("aria-controls", shell.id);
     shell.className = "reader-terminal-shell";
     shell.hidden = true;
     shell.dataset.readerSurface = TERMINAL;
@@ -195,6 +197,7 @@ export function initSourceTabs() {
     } else {
       terminal?.dispose();
       terminal?.shell.remove();
+      cli?.removeAttribute("aria-controls");
       terminal = null;
       dirtyBuffer = false;
     }
@@ -288,7 +291,7 @@ export function initSourceTabs() {
       // 隐藏的 iframe 留着焦点会让之后的按键全部落空。
       if (selected !== TERMINAL && document.activeElement === terminal.frame) terminal.frame.blur();
     }
-    cli?.setAttribute("aria-pressed", String(selected === TERMINAL));
+    cli?.setAttribute("aria-expanded", String(selected === TERMINAL));
     const rows = [
       { key: "document", title: "文档", full: document.title },
       ...(terminalOpen ? [{ key: TERMINAL, title: "终端", full: "CLI 终端" }] : []),

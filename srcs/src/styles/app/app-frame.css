@@ -252,44 +252,6 @@ body.tb-hidden .app {
     box-shadow 0.16s ease,
     background-color 0.16s ease;
 }
-.pane-search-launcher::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 8px;
-  right: 8px;
-  bottom: -1px;
-  height: 2px;
-  background: var(--accent);
-  opacity: 0;
-  transform: scaleX(0.35);
-  transition:
-    opacity 0.16s ease,
-    transform 0.2s ease;
-}
-.pane-search-launcher:hover {
-  color: var(--text);
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-  box-shadow: 0 0 8px var(--glow);
-}
-.pane-search-launcher:focus-visible {
-  color: var(--accent);
-  border-color: var(--accent);
-  outline: none;
-  box-shadow:
-    0 0 0 1px var(--accent-soft),
-    0 0 8px var(--glow);
-}
-.pane-search-launcher:is(.on, [aria-pressed="true"]) {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent-soft) 48%, var(--bg-secondary));
-  box-shadow: 0 0 8px var(--glow);
-}
-.pane-search-launcher:is(:hover, :focus-visible, .on, [aria-pressed="true"])::after {
-  opacity: 0.9;
-  transform: scaleX(1);
-}
 .pane-search-launcher svg {
   flex: none;
   width: 15px;
