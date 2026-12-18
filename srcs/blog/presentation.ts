@@ -107,6 +107,15 @@ export const presentation: ReaderPresentation = {
         location.hash.includes("&airi-source=")
       )
         return;
+      // A tall opening viewport can already contain the first closed card.
+      // Don't turn a home-page refresh into a deep link to that post.
+      if (
+        !location.hash &&
+        scrollY <= 0 &&
+        document.documentElement.hasAttribute("data-blog-startup") &&
+        document.getElementById(id)?.closest(".docs-blog-post:not([open])")
+      )
+        return;
       const url = new URL(location.href);
       url.hash = encodeURIComponent(id);
       if (location.hash === url.hash) return;

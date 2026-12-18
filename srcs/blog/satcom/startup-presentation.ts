@@ -1,12 +1,10 @@
 import { appendBootLine } from "../../src/client/reading/boot-telemetry";
 import { PUBLIC_CONFIG } from "../../src/shared/public-config";
-import { ssGet, ssSet } from "../../src/client/util";
 import { installStartupSkip } from "./startup-skip";
 
-const startupDecisionMs = 4500;
 const optionalStartupMs = 1500;
 
-function canLoadAcquisition(bytes: number, budget: number) {
+function canLoadAcquisition(bytes: number) {
   const connection = (
     navigator as Navigator & {
       connection?: { saveData?: boolean; effectiveType?: string; rtt?: number; downlink?: number };
@@ -21,7 +19,9 @@ function canLoadAcquisition(bytes: number, budget: number) {
     : undefined;
   // Safari does not need connection hints. Estimate the optional download
   // from this page and its actual reader request without sending a probe.
-  let roundTrip = Math.max(connection?.rtt ?? 0, navigation?.responseStart ?? 0);
+  // A same-origin request can reuse the connection. DNS, redirects and
+  // the initial handshake aren't part of each additional round trip.
+  let roundTrip = connection?.rtt ?? 0;
   let received = 0;
   let transferTime = 0;
   for (const sample of [navigation, runtime]) {
@@ -35,7 +35,7 @@ function canLoadAcquisition(bytes: number, budget: number) {
   }
   const measured = transferTime ? received / transferTime : Infinity;
   const hinted = connection?.downlink ? connection.downlink * 125 : Infinity;
-  return roundTrip + bytes / Math.min(measured, hinted) <= budget;
+  return roundTrip + bytes / Math.min(measured, hinted) <= optionalStartupMs;
 }
 
 export function presentBlogStartup(reader: AbortSignal): (() => Promise<void>) | undefined {
@@ -44,15 +44,8 @@ export function presentBlogStartup(reader: AbortSignal): (() => Promise<void>) |
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   if (!entry || !style || !terminal || reader.aborted || document.hidden || motion.matches) return;
   const page = new URL(location.href);
-  // A warm return can fetch the optional show faster than the article even
-  // if the cold visit skipped it. Only count a successful reader handoff.
-  const entered = "airi-blog-reader-entered";
-  if (ssGet(entered) && !page.pathname.endsWith("/start.html")) return;
-  window.addEventListener("airi:reader-ready", () => ssSet(entered, "1"), { once: true, signal: reader });
   if (page.hash || page.searchParams.has("find") || page.searchParams.get("view") === "light") return;
-  const started = performance.now();
-  const budget = Math.min(optionalStartupMs, startupDecisionMs - started);
-  if (budget <= 0 || !canLoadAcquisition(Number(blogStartupBytes), budget)) {
+  if (!canLoadAcquisition(Number(blogStartupBytes))) {
     appendBootLine("satbus: skipping optional acquisition on this connection");
     return;
   }
@@ -96,12 +89,12 @@ export function presentBlogStartup(reader: AbortSignal): (() => Promise<void>) |
   // The boot budget includes navigation time. Playback uses animation frames,
   // which WebKit can throttle independently of the reader.
   const deadline = window.setTimeout(cancel, remaining);
-  const decisionTimeout = window.setTimeout(cancel, budget);
+  const downloadTimeout = window.setTimeout(cancel, optionalStartupMs);
   signal.addEventListener(
     "abort",
     () => {
       window.clearTimeout(deadline);
-      window.clearTimeout(decisionTimeout);
+      window.clearTimeout(downloadTimeout);
     },
     { once: true },
   );
@@ -132,6 +125,9 @@ export function presentBlogStartup(reader: AbortSignal): (() => Promise<void>) |
   const playback = Promise.all([import(new URL(entry, page).href), styleReady])
     .then(([{ acquireReaderLink }]) => {
       if (signal.aborted) return;
+      // Only the optional requests have a download deadline. The reader
+      // may finish laying out the article before or after they arrive.
+      window.clearTimeout(downloadTimeout);
       playing = true;
       installStartupSkip(terminal, skip, signal);
       return acquireReaderLink(signal);
@@ -140,12 +136,5 @@ export function presentBlogStartup(reader: AbortSignal): (() => Promise<void>) |
       if (!signal.aborted) appendBootLine("satbus: startup assets unavailable; continuing over HTTPS");
     })
     .finally(cancel);
-  return () => {
-    // A fast cache hit can start playback while a slow device is still
-    // laying out the article. Give both tasks the same decision window.
-    // Once both are ready, the normal animation and skip controls take over.
-    window.clearTimeout(decisionTimeout);
-    if (!playing || performance.now() - started >= budget) cancel();
-    return Promise.race([playback, skipped]);
-  };
+  return () => Promise.race([playback, skipped]);
 }
