@@ -19,10 +19,27 @@
     "Blog Chill Round", "Reader Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
-/* The timeline ends at the final card. It does not need the document
-   reader's extra viewport for aligning a final section with the top bar. */
+/* The card keeps its normal gutter. Only the visible wallpaper can extend
+   the scroll range beyond it, outside the article and its minimap. */
 :is(body, body.tb-hidden) #content-wrap > article.content {
   padding-block-end: max(24px, env(safe-area-inset-bottom));
+}
+
+/* The instrument skin leaves this layer free. Its horizontal bounds follow
+   the side lights, including when the outline becomes a drawer. */
+html[data-appearance="instrument"] .wrap-deco::after {
+  top: auto;
+  height: 72px;
+  opacity: var(--blog-end-glow, 0);
+  box-shadow:
+    inset 0 -32px 42px -25px #ff6699b3,
+    inset 0 -10px 20px -12px #ff8cb499;
+}
+
+html[data-appearance="instrument"][data-theme="dark"] .wrap-deco::after {
+  box-shadow:
+    inset 0 -30px 40px -24px #fb7299c2,
+    inset 0 -9px 18px -11px #ff8cb4a6;
 }
 
 /* Leave room for the section heading when arriving from the outline.
@@ -563,7 +580,7 @@ html[data-appearance="instrument"] article.content {
   justify-content: end;
   gap: 6px;
   margin-inline-end: calc(var(--blog-card-padding) - 10px);
-  margin-block-end: calc(var(--blog-card-padding) - 10px);
+  padding-block-end: calc(var(--blog-card-padding) - 10px);
 }
 
 #blog-share-notice {

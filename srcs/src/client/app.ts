@@ -1819,7 +1819,15 @@ async function initReader(signal: AbortSignal): Promise<void> {
           }
         }
         const node = readingPoint.at(x, y, occluded);
-        if (!node) return;
+        if (!node) {
+          // A jump straight to the wallpaper can skip the last card entirely.
+          // Only the space past the article has an unambiguous preceding title.
+          if (!occluded && visibleHeadings.length && y >= readingArticle.getBoundingClientRect().bottom) {
+            readingHeadingIndex = visibleHeadings.length - 1;
+            setActive(visibleHeadings[readingHeadingIndex].id);
+          }
+          return;
+        }
         const best = headingAtReadingNode(visibleHeadings, node);
         if (!best) {
           // The introduction has no section. A virtual window inside a long

@@ -1,4 +1,5 @@
 import { copyReaderText } from "../src/client/clipboard";
+import { notifyReaderLayout } from "../src/client/reading/layout/reader-geometry";
 import type { ReaderPresentation } from "../src/shared/reader/reader-presentation";
 
 import { presentBlogStartup } from "./satcom/startup-presentation";
@@ -28,6 +29,51 @@ async function sharePost(button: HTMLButtonElement) {
   notice.textContent = "文章链接已复制";
   document.body.append(notice);
   window.setTimeout(() => notice.remove(), 1800);
+}
+
+function initWallpaperReveal() {
+  const image = document.querySelector<HTMLImageElement>(".blog-wallpaper");
+  const wrap = document.getElementById("content-wrap");
+  const article = wrap?.querySelector<HTMLElement>("article.content");
+  const lights = document.getElementById("wrap-deco");
+  if (!image || !wrap || !article || !lights) return;
+
+  let start = 0;
+  let travel = 0;
+  let glow = 0;
+  const paint = () => {
+    const progress = travel ? Math.max(0, Math.min(1, (scrollY - start) / travel)) : 0;
+    if (progress === glow) return;
+    glow = progress;
+    lights.style.setProperty("--blog-end-glow", String(progress));
+  };
+  const fit = () => {
+    // object-fit: contain can leave unused space above the bottom-aligned ink.
+    const visible =
+      image.naturalWidth &&
+      !document.body.classList.contains("mascot-off") &&
+      Number(getComputedStyle(image).opacity) > 0;
+    const box = image.getBoundingClientRect();
+    const height = visible ? Math.min(box.height, (box.width * image.naturalHeight) / image.naturalWidth) : 0;
+    const distance = Math.max(0, Math.ceil(height - parseFloat(getComputedStyle(article).paddingBottom)));
+    start = Math.round(scrollY + article.getBoundingClientRect().bottom - innerHeight);
+    if (distance !== travel) {
+      travel = distance;
+      wrap.style.paddingBlockEnd = travel ? `${travel}px` : "";
+      notifyReaderLayout("document-scroll-range");
+    }
+    paint();
+  };
+  new ResizeObserver(fit).observe(image);
+  image.addEventListener("load", fit);
+  image.addEventListener("error", fit);
+  addEventListener("airi:reader-layout", fit);
+  addEventListener("airi:reader-ready", fit, { once: true });
+  const afterPreferences = () => requestAnimationFrame(fit);
+  addEventListener("airi:reader-resume", afterPreferences);
+  document.getElementById("btn-mascot")?.addEventListener("click", afterPreferences);
+  document.getElementById("mascot-opacity")?.addEventListener("input", afterPreferences);
+  addEventListener("scroll", paint, { passive: true });
 }
 
 function initBlogCoverCrop() {
@@ -87,6 +133,7 @@ function initBlogCoverCrop() {
 export const presentation: ReaderPresentation = {
   async startSession() {
     initBlogCoverCrop();
+    initWallpaperReveal();
     // The article footer can be materialized long after the card header.
     document.addEventListener("click", (event) => {
       if (!(event.target instanceof Element)) return;
