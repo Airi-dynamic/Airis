@@ -19,27 +19,73 @@
     "Blog Chill Round", "Reader Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
 }
 
-/* The card keeps its normal gutter. Only the visible wallpaper can extend
-   the scroll range beyond it, outside the article and its minimap. */
+/* Keep the last card's gutter independent of the wallpaper scroll range. */
 :is(body, body.tb-hidden) #content-wrap > article.content {
   padding-block-end: max(24px, env(safe-area-inset-bottom));
 }
 
-/* The instrument skin leaves this layer free. Its horizontal bounds follow
-   the side lights, including when the outline becomes a drawer. */
+/* Both lights use one fixed plane. A vertical gradient has no side shadows
+   that could terminate abruptly where it meets the existing edge lights. */
+html[data-appearance="instrument"] .wrap-deco::before,
 html[data-appearance="instrument"] .wrap-deco::after {
+  position: absolute;
+  right: var(--reading-map-w);
+}
+
+html[data-appearance="instrument"] .wrap-deco::after {
+  --blog-glow-color: 255 102 153;
   top: auto;
-  height: 72px;
+  height: clamp(64px, 11svh, 120px);
   opacity: var(--blog-end-glow, 0);
-  box-shadow:
-    inset 0 -32px 42px -25px #ff6699b3,
-    inset 0 -10px 20px -12px #ff8cb499;
+  background: linear-gradient(
+    to top,
+    rgb(255 140 180 / 76%),
+    rgb(var(--blog-glow-color) / 54%) 9%,
+    rgb(var(--blog-glow-color) / 28%) 24%,
+    rgb(var(--blog-glow-color) / 11%) 43%,
+    rgb(var(--blog-glow-color) / 3%) 66%,
+    rgb(var(--blog-glow-color) / 0%)
+  );
 }
 
 html[data-appearance="instrument"][data-theme="dark"] .wrap-deco::after {
-  box-shadow:
-    inset 0 -30px 40px -24px #fb7299c2,
-    inset 0 -9px 18px -11px #ff8cb4a6;
+  --blog-glow-color: 251 114 153;
+}
+
+@keyframes blog-wallpaper-glow {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-appearance="instrument"] .wrap-deco[data-wallpaper-reveal]::after {
+  animation: blog-wallpaper-glow linear both;
+  animation-timeline: scroll(root);
+  animation-range: calc(100% - var(--blog-end-travel)) 100%;
+}
+
+@keyframes blog-reading-progress {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(100cqh - 100%));
+  }
+}
+
+/* Follow native momentum directly. A finger holding the thumb, or a map
+   showing a different surface, still owns its position through the reader. */
+@supports (animation-timeline: scroll(root)) and (height: 100cqh) {
+  html[data-reader-touch] [data-minimap-provider="document"] .minimap-progress {
+    container-type: size;
+  }
+  html[data-reader-touch] [data-minimap-provider="document"]:not([data-minimap-gesture]) .minimap-progress i {
+    animation: blog-reading-progress linear both;
+    animation-timeline: scroll(root);
+  }
 }
 
 /* Leave room for the section heading when arriving from the outline.

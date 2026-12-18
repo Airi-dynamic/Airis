@@ -534,9 +534,9 @@ export function bindMinimapInteraction(
   };
 }
 export function paintMinimapHandle(handle: HTMLElement, range: HTMLElement, camera: any, offset = 0) {
-  const top = offset + camera.handleTop + "px",
+  const transform = `translate3d(0,${offset + camera.handleTop}px,0)`,
     height = camera.handleHeight + "px";
-  if (handle.style.top !== top) handle.style.top = top;
+  if (handle.style.transform !== transform) handle.style.transform = transform;
   if (handle.style.height !== height) handle.style.height = height;
   range.hidden = true;
   range.style.display = "none";

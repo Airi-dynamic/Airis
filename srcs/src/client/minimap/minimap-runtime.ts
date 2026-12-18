@@ -92,7 +92,7 @@ export function initLiveMinimap(
   const handle = document.createElement("div");
   handle.className = "reading-render-viewport";
   handle.style.cssText =
-    "position:absolute;inset-inline:0;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);box-sizing:border-box;touch-action:none;cursor:grab";
+    "position:absolute;top:0;inset-inline:0;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);box-sizing:border-box;touch-action:none;cursor:grab";
   const range = document.createElement("div");
   range.hidden = true;
   handle.append(range);
@@ -1336,6 +1336,25 @@ export function initLiveMinimap(
     else if (camera) host.mirror.paintSubflows(fragment, camera.from - top, camera.to - top);
     return !!outside;
   }
+  type Camera = ReturnType<typeof interaction.camera>;
+  function positionCamera(next: ReadingSurfaceSnapshot, camera: Camera) {
+    const x = (next.width * (1 - camera.zoomX)) / 2;
+    const scaleX = (next.width * camera.zoomX) / next.sourceWidth;
+    plane.style.transform = `translate3d(${x}px,${-camera.from * camera.scale}px,0) scale(${scaleX},${camera.scale})`;
+    paintMinimapHandle(handle, range, camera);
+    handle.dataset.readerSurface = selected;
+    element.dataset.mapFrom = String(camera.from);
+    element.dataset.mapTo = String(camera.to);
+    element.dataset.mapSpan = String(camera.span);
+  }
+  function publishFrame(surface: ReadingSurfaceSnapshot, camera: Camera) {
+    dispatchEvent(new CustomEvent("airi:minimap-frame", { detail: { surface, camera } }));
+    dispatchEvent(
+      new CustomEvent("airi:minimap-present", {
+        detail: { surface, camera, detail: element.dataset.minimapDetail },
+      }),
+    );
+  }
   function paint(_time?: number, bootstrap = true) {
     bootstrap &&= !nativePaintPending;
     nativePaintPending = false;
@@ -1444,6 +1463,7 @@ export function initLiveMinimap(
       overview.retire(selected);
       presentationSource = next.sourceIdentity;
     }
+    const previous = snapshot;
     snapshot = next;
     stage.style.width = next.sourceWidth + "px";
     if (key !== selected + "/" + next.profile) {
@@ -1473,6 +1493,37 @@ export function initLiveMinimap(
         } else saved.dirty = true;
       }
     let camera = interaction.camera(next);
+    // Between row boundaries a scroll only moves two layers. Keep subflows
+    // inside a tall row in sync without detaching or laying out the other rows.
+    if (
+      selected === "document" &&
+      next.nativeOnly &&
+      !detailIncomplete &&
+      (scrollingReader ||
+        (interaction.controller.press?.followScroll && interaction.controller.press.axis === "vertical")) &&
+      previous?.sourceIdentity === next.sourceIdentity &&
+      previous?.profile === next.profile &&
+      previous.revision === next.revision &&
+      previous.height === next.height &&
+      lastCamera?.span === camera.span &&
+      lastCamera.zoomX === camera.zoomX &&
+      lastCamera.height === camera.height &&
+      lastCamera.width === camera.width
+    ) {
+      const rows = provider.range(camera.from, camera.to);
+      if (
+        rows.length === fineBand.size &&
+        rows.every(({ id }) => fineBand.has(id) && !needsPreparation(id))
+      ) {
+        for (const { id, top } of rows) {
+          host.mirror.paintSubflows(fragments.get(id)!.fragment, camera.from - top, camera.to - top);
+        }
+        lastCamera = camera;
+        positionCamera(next, camera);
+        publishFrame(next, camera);
+        return;
+      }
+    }
     // Directories have no runtime far-pixel producer. Their current camera must
     // therefore retain its native rows when no delivered overview matches the
     // viewport, scale or live state. The existing async preparation still yields
@@ -1746,12 +1797,7 @@ export function initLiveMinimap(
     // still available to a finger dragging the current reading position.
     element.style.clipPath = !touch.matches && clipped > 1 / 64 ? "inset(0 0 " + clipped + "px 0)" : "";
     plane.style.width = next.sourceWidth + "px";
-    plane.style.transform = `translateX(${(next.width * (1 - camera.zoomX)) / 2}px) scale(${(next.width * camera.zoomX) / next.sourceWidth},${camera.scale}) translateY(${-camera.from}px)`;
-    paintMinimapHandle(handle, range, camera);
-    handle.dataset.readerSurface = selected;
-    element.dataset.mapFrom = String(camera.from);
-    element.dataset.mapTo = String(camera.to);
-    element.dataset.mapSpan = String(camera.span);
+    positionCamera(next, camera);
     const missingRows = visibleRows.filter((row) => needsPreparation(row.id)),
       missing = missingRows.length;
     // Current-position coarse pixels bridge only a missing near band. They do
@@ -1938,12 +1984,7 @@ export function initLiveMinimap(
         : "preparing";
     element.dataset.minimapLayout = "0";
     element.dataset.minimapMissing = String(missing);
-    dispatchEvent(new CustomEvent("airi:minimap-frame", { detail: { surface: next, camera } }));
-    dispatchEvent(
-      new CustomEvent("airi:minimap-present", {
-        detail: { surface: next, camera, detail: element.dataset.minimapDetail },
-      }),
-    );
+    publishFrame(next, camera);
     // Complete pixels no longer depend on hidden DOM. Retain only the nearby
     // reading band before returning; the old early return kept every mirror
     // assembled during a cold near view alive after switching to the atlas.

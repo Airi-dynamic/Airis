@@ -38,6 +38,11 @@ function initWallpaperReveal() {
   const lights = document.getElementById("wrap-deco");
   if (!image || !wrap || !article || !lights) return;
 
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const scrollTimeline =
+    CSS.supports("animation-timeline: scroll(root)") &&
+    CSS.supports("animation-range-start: calc(100% - 1px)");
+  let nativeScroll = false;
   let start = 0;
   let travel = 0;
   let glow = 0;
@@ -56,13 +61,17 @@ function initWallpaperReveal() {
     const box = image.getBoundingClientRect();
     const height = visible ? Math.min(box.height, (box.width * image.naturalHeight) / image.naturalWidth) : 0;
     const distance = Math.max(0, Math.ceil(height - parseFloat(getComputedStyle(article).paddingBottom)));
-    start = Math.round(scrollY + article.getBoundingClientRect().bottom - innerHeight);
     if (distance !== travel) {
       travel = distance;
       wrap.style.paddingBlockEnd = travel ? `${travel}px` : "";
+      lights.style.setProperty("--blog-end-travel", `${travel}px`);
       notifyReaderLayout("document-scroll-range");
     }
-    paint();
+    lights.toggleAttribute("data-wallpaper-reveal", nativeScroll && travel > 0);
+    if (!nativeScroll) {
+      start = scrollY + article.getBoundingClientRect().bottom - innerHeight;
+      paint();
+    }
   };
   new ResizeObserver(fit).observe(image);
   image.addEventListener("load", fit);
@@ -73,7 +82,18 @@ function initWallpaperReveal() {
   addEventListener("airi:reader-resume", afterPreferences);
   document.getElementById("btn-mascot")?.addEventListener("click", afterPreferences);
   document.getElementById("mascot-opacity")?.addEventListener("input", afterPreferences);
-  addEventListener("scroll", paint, { passive: true });
+  // Reduced motion disables CSS animations, including scroll timelines.
+  const syncScroll = () => {
+    nativeScroll = scrollTimeline && !reducedMotion.matches;
+    if (nativeScroll) {
+      removeEventListener("scroll", paint);
+      glow = 0;
+      lights.style.removeProperty("--blog-end-glow");
+    } else addEventListener("scroll", paint, { passive: true });
+    fit();
+  };
+  reducedMotion.addEventListener("change", syncScroll);
+  syncScroll();
 }
 
 function initBlogCoverCrop() {

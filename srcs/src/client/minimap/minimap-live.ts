@@ -1050,6 +1050,9 @@ function documentSource(
     const authorEnvironment = (authorStamp ||= minimapAuthorEnvironment(false)),
       cssStamp = cssEnvironment(),
       stylesheet = readingStylesheetIdentity();
+    // Native mirrors reflow with the layout viewport. A pinch crops those
+    // same rows; only delivered profiles use the visual size for selection.
+    const viewport = prepared.length ? window.visualViewport : null;
     const next = [
       authorEnvironment,
       cssStamp,
@@ -1061,8 +1064,8 @@ function documentSource(
       theme,
       innerWidth,
       innerHeight,
-      visualViewport?.width,
-      visualViewport?.height,
+      viewport?.width,
+      viewport?.height,
       devicePixelRatio,
       fontStamp,
       structureRevision,
@@ -1078,8 +1081,8 @@ function documentSource(
         dpr: devicePixelRatio || 1,
         viewportWidth: innerWidth,
         viewportHeight: innerHeight,
-        viewportCssWidth: visualViewport?.width ?? innerWidth,
-        viewportCssHeight: visualViewport?.height ?? innerHeight,
+        viewportCssWidth: viewport?.width ?? innerWidth,
+        viewportCssHeight: viewport?.height ?? innerHeight,
         fontSignature: fontStamp,
         fontEnvironment,
         authorEnvironment,
@@ -1180,6 +1183,11 @@ function documentSource(
       { top: visibleTop, bottom: visibleBottom } = intersectViewport(g.content),
       height = Math.max(1, visibleBottom - visibleTop);
     const nativeBox = !preparedProfile ? article.getBoundingClientRect() : null;
+    // Trailing space (e.g. a wallpaper reveal) is scrollable at the same
+    // scale as the article. It has no mirror rows of its own.
+    const end = nativeBox
+      ? Math.max(nativeBox.bottom, contentWrap.getBoundingClientRect().bottom) - nativeBox.top
+      : 0;
     const top = nativeBox
       ? projectMinimapPosition(index, nativeLayout.index, visibleTop - nativeBox.top)
       : addressAt(g, visibleTop + height / 2) - height / 2;
@@ -1189,10 +1197,7 @@ function documentSource(
       sourceIdentity: article,
       profile: layout,
       revision,
-      total: Math.max(
-        1,
-        nativeBox ? projectMinimapPosition(index, nativeLayout.index, nativeBox.height) : index.total,
-      ),
+      total: Math.max(1, nativeBox ? projectMinimapPosition(index, nativeLayout.index, end) : index.total),
       viewportTop: Math.max(0, top),
       viewportHeight: height,
       documentProgress: document.documentElement.hasAttribute("data-reader-touch")
@@ -1565,7 +1570,8 @@ function documentSource(
         const delta = requested - origin;
         if (surface.nativeOnly) {
           let target = scrollOrigin.top + delta;
-          const address = gestureIndex?.locate(requested);
+          const address =
+            gestureIndex && requested < gestureIndex.total ? gestureIndex.locate(requested) : null;
           if (gestureIndex && address) {
             const row = gestureIndex.rows[address.index];
             const box = row.root?.isConnected ? row.root.getBoundingClientRect() : null;

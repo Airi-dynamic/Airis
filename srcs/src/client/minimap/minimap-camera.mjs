@@ -119,6 +119,9 @@ export class MinimapController {
     surface = { ...surface, zoomX: this.zoomX };
     const base = minimapCamera({ ...surface, span: this.fit ? surface.total : this.span });
     if (this.press?.touch && this.press.axis === "vertical") {
+      // A document drag and a native scroll share the same camera. Holding
+      // the old band until its edge makes reversals and release jump.
+      if (this.press.followScroll) return base;
       // The finger requests a scroll. Show the viewport that has arrived,
       // including height changes as the reader mounts the destination.
       const { span, from, viewportTop } = this.press.view;
@@ -182,6 +185,7 @@ export class MinimapController {
       surface: { ...surface, zoomX: view.zoomX },
       touch,
       track,
+      followScroll: touch && !!surface.documentProgress && (track || surface.nativeOnly),
       trackFraction: progress?.maximum ? clamp(progress.position / progress.maximum, 0, 1) : null,
       axis: null,
       intent: center,
@@ -208,7 +212,8 @@ export class MinimapController {
     if (!p) return null;
     const dx = x - p.x,
       dy = y - p.y;
-    if (!p.moved && Math.hypot(dx, dy) <= (p.touch ? 6 : 4)) return null;
+    const draggingHandle = p.touch && p.hit && Math.abs(dy) > Math.abs(dx);
+    if (!p.moved && Math.hypot(dx, dy) <= (draggingHandle ? 1 : p.touch ? 6 : 4)) return null;
     p.moved = true;
     p.axis ??= !p.track && Math.abs(dx) > Math.abs(dy) * (p.touch ? 1.5 : 1) ? "horizontal" : "vertical";
     surface = p.surface;
@@ -348,7 +353,8 @@ export class MinimapController {
       const camera = this.camera(surface, now);
       this.press = null;
       this.state = "follow";
-      if (!cancel && (p.moved || !p.hit)) this.settle(camera, now, true);
+      if (!cancel && (p.moved || !p.hit) && (!p.followScroll || p.axis === "horizontal"))
+        this.settle(camera, now, true);
       if (cancel || p.moved || p.hit) return null;
       surface = p.surface;
       if (p.track || p.y > p.view.height) {
