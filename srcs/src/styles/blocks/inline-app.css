@@ -1,6 +1,5 @@
 .content .inline-app.reader-block-shell {
   padding: 0;
-  overflow: hidden;
 }
 .inline-app > .reader-block > :is(iframe:not([hidden]), .inline-app-retry) {
   display: block;

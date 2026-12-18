@@ -4,6 +4,7 @@
   --reader-beacon-lit: #ff3b2e;
   --reader-beacon-core: #fff1ec;
   --reader-beacon-period: 2s;
+  --beacon-radius: 18px;
 }
 
 /* FAA AC 150/5345-43J Table 3-5, L-864
@@ -206,13 +207,24 @@
   --reader-frame-end-beacons: none;
 }
 
+/* A frame must paint the entire corner SVG, even when its contents are
+   clipped or content-visibility applies paint containment. Keep scrolling
+   and clipping of the actual payload on the inner reader block. */
+.content [data-dsl-motion] {
+  overflow-clip-margin: var(--beacon-radius);
+}
+/* Engines without clip margins need both sources of clipping released. */
+.content [data-dsl-motion][data-reader-beacon-overflow] {
+  overflow: visible;
+  content-visibility: visible;
+}
+
 /* Anchor the optics to the complete disclosure even though its summary owns
    the corner markers. */
 .content [data-dsl-motion] > summary:has(> .reader-frame-beacons) {
   position: static;
 }
 .reader-corner-beacons {
-  --beacon-radius: 18px;
   position: absolute;
   inset: 0;
   width: 100%;

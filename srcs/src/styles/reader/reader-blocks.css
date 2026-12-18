@@ -44,7 +44,7 @@
   margin: 0;
   border: 0;
 }
-.custom-block > .reader-block {
+:is(.custom-block, .inline-app) > .reader-block {
   border-radius: inherit;
   overflow: clip;
 }

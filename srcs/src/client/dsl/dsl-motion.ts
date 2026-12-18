@@ -33,12 +33,16 @@ export function initDslMotion(root: HTMLElement) {
   let enabled = lsGet(preference) !== "off",
     suspended = false;
   const button = document.getElementById("btn-dsl-ambient");
+  const needsBeaconOverflow = !CSS.supports("overflow-clip-margin", "1px");
   let allowed = false;
   let scrolling = false;
   let settleTimer = 0;
   const updateBlock = (block: HTMLElement) => {
     const inView = visible.has(block);
     if (inView && !scrolling) mountFrameBeacons(block);
+    // Scroll pauses a lamp at its current brightness. Keep the halo until
+    // the frame actually leaves the viewport, then resume paint containment.
+    if (needsBeaconOverflow) block.toggleAttribute("data-reader-beacon-overflow", allowed && inView);
     const state = allowed && !document.hidden && !suspended && !scrolling && inView ? "running" : "paused";
     if (block.dataset.dslMotion !== state) block.dataset.dslMotion = state;
   };
@@ -82,6 +86,7 @@ export function initDslMotion(root: HTMLElement) {
     for (const block of observed)
       if (!block.isConnected || scope?.contains(block)) {
         observer.unobserve(block);
+        if (needsBeaconOverflow) block.removeAttribute("data-reader-beacon-overflow");
         observed.delete(block);
         visible.delete(block);
       }

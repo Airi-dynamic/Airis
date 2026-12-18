@@ -96,7 +96,8 @@ export function initHeadingContainment(content: HTMLElement): void {
         css.contentVisibility === "visible" &&
         css.contain === "none" &&
         css.containIntrinsicBlockSize === "none" &&
-        [css.overflowX, css.overflowY].every((value) => ["clip", "hidden"].includes(value)) &&
+        (element.hasAttribute("data-reader-beacon-overflow") ||
+          [css.overflowX, css.overflowY].every((value) => ["clip", "hidden"].includes(value))) &&
         !element.style.blockSize &&
         !element.style.height &&
         !element.style.contentVisibility &&
@@ -131,7 +132,11 @@ export function initHeadingContainment(content: HTMLElement): void {
       const saved = sizes.get(element);
       if (!saved) continue;
       const css = getComputedStyle(element),
-        open = !!element.querySelector(".section-metadata[data-section-related-open]"),
+        // A visible halo temporarily escapes the same paint boundary as an
+        // open evidence panel. Keep the measured height for when it closes.
+        exposed =
+          element.hasAttribute("data-reader-beacon-overflow") ||
+          !!element.querySelector(".section-metadata[data-section-related-open]"),
         owned =
           element.getAttribute(marker) === "" &&
           element.style.getPropertyValue(sizeProperty) === saved.size &&
@@ -144,8 +149,8 @@ export function initHeadingContainment(content: HTMLElement): void {
         !!element.style.containIntrinsicBlockSize ||
         css.display !== "grid" ||
         css.contain !== "none" ||
-        !(clipped || (open && css.contentVisibility === "visible")) ||
-        (css.contentVisibility !== "auto" && !open) ||
+        !(clipped || (exposed && css.contentVisibility === "visible")) ||
+        (css.contentVisibility !== "auto" && !exposed) ||
         escapedFixed(element)
       )
         release.push(element);
