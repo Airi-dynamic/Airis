@@ -169,7 +169,7 @@ export async function readyInput(directory, name, date) {
         .filter((value) => blogPostName.test(value)),
     ),
   ].sort();
-  if (!names.length) throw Error("目前没有草稿。先运行 make blog-new。");
+  if (!names.length) throw Error("目前没有草稿。先运行 make blog ACTION=new。");
   return questions(async (input) => {
     name ||= await selectPost(input, names, "草稿");
     date ||= await ask(input, "正式稿日期 · 例如 2026-12-03 10:30:00 · 回车沿用草稿日期", (value) =>

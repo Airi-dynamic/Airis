@@ -75,7 +75,7 @@ async function startDraft(title, requestedId) {
     await rmdir(folder).catch(() => {});
     throw error;
   }
-  console.log(`草稿 ${file}\n写完运行 make blog-ready，选择 ${name}。`);
+  console.log(`草稿 ${file}\n写完运行 make blog ACTION=ready POST=${name}。`);
 }
 
 async function replacePublicationDate(source, date) {
@@ -227,7 +227,7 @@ try {
   else if (command === "ready") await markReady(value, option);
   else if (command === "withdraw") await withdrawPost(value);
   else if (command === "remove") await removePost(value);
-  else throw Error("请使用 make blog-new、make blog-ready、make blog-withdraw 或 make blog ACTION=archive");
+  else throw Error("请用 make help TOPIC=blog 查看博客命令。");
 } finally {
   await release();
 }

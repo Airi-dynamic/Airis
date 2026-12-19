@@ -61,6 +61,8 @@ category: 天文
 
 想加封面，放一张 `banner.jpg` 在 `index.md` 旁边即可。也可以在日期下面写 `cover: moon.jpg` 指定文件名。照片裁得不合适，可以参考[《地出》这篇](examples/minimal-blog/posts/earthrise/index.md)里的 `cover-top`。
 
+也可以从草稿开始。沿用上面命令里的 `SITE` 和 `BLOG_CONFIG`，把 `ACTION=preview` 换成 `ACTION=new`，终端会提示你填写文章信息。预览草稿时用 `ACTION=preview DRAFTS=1`。写完用 `ACTION=ready` 转为正式稿。运行 `make help TOPIC=blog` 可查看全部博客操作。
+
 ### 发布
 
 ```sh
@@ -68,6 +70,8 @@ make blog SITE=examples/minimal-site BLOG_CONFIG=examples/minimal-blog/config.js
 ```
 
 构建结束时，终端会显示「博客静态产物」所在的目录。将这个目录里的文件上传到静态托管服务即可。上面的[个人博客](https://www.airi-dynamic.top/)部署在 Cloudflare Pages。
+
+如果已在自己的博客配置中设置发布目标，可用 `ACTION=publish` 直接发布正式稿。加上 `BLOG_TARGET=all` 会把同一次构建的产物发到全部已配置的入口。加上 `DRY_RUN=1` 可以先核对发布目标和本地产物。
 
 示例文章的分享地址是 `read/moon.html`，其中的 `moon` 取自文件夹名。以后改标题、改日期，都不影响已经发出去的链接。即使读者禁用了 JavaScript，这个地址也能打开全文。
 

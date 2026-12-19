@@ -14,9 +14,6 @@
 	descriptions[name] = substr(columns[2], length(group) + 2)
 	groups[name] = group
 	names[++count] = name
-	if (group == "blog") {
-		blogNames[++blogCount] = name
-	}
 }
 
 END {
@@ -43,11 +40,7 @@ END {
 		}
 		print "\347\224\250\346\263\225\357\274\232make <\345\221\275\344\273\244> [\345\217\230\351\207\217=\345\200\274]"
 		if (topic == "blog" || topic == "common" || topic == "all") {
-			print "\nBlog"
-			for (i = 1; i <= blogCount; i++) {
-				name = blogNames[i]
-				printf "  %-20s %s\n", name, descriptions[name]
-			}
+			list("blog", "Blog")
 		}
 		if (topic == "build" || topic == "all") {
 			list("build", "\346\236\204\345\273\272\344\270\216\344\272\247\347\211\251")

@@ -1275,14 +1275,13 @@ def main():
         # It never writes back a registered Docs input. Draft and public
         # previews have distinct roots. Author operations move posts between
         # both roots and therefore participate in both queues.
-        blog_writer = args.arguments in (["blog-new"], ["blog-ready"], ["blog-withdraw"]) or (
-            args.arguments == ["blog"] and action == "archive"
-        )
-        blog = private_views and (
-            blog_writer
-            or args.arguments in (["blog-publish"], ["blog-republish"])
-            or (args.arguments == ["blog"] and action in (None, "", "build", "preview"))
-        )
+        blog_action = None
+        if args.arguments == ["blog"]:
+            blog_action = action or "build"
+        elif len(args.arguments) == 1 and args.arguments[0].startswith("blog-"):
+            blog_action = args.arguments[0].removeprefix("blog-")
+        blog_writer = blog_action in ("new", "ready", "withdraw", "archive")
+        blog = private_views and (blog_writer or blog_action in ("build", "preview", "publish", "republish"))
         shared = args.action == "make" and (
             service_control
             or observation
@@ -1323,7 +1322,7 @@ def main():
         )
         isolate = shared and (observation or args.arguments != ["space"]) and private_views
         if blog:
-            drafts = args.arguments == ["blog"] and environment.get("DRAFTS", "").strip() in {
+            drafts = blog_action in ("build", "preview") and environment.get("DRAFTS", "").strip() in {
                 "1",
                 "true",
                 "yes",
