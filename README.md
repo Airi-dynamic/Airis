@@ -2,11 +2,11 @@
 
 Airis 是一个静态博客框架。用 Markdown 写文章，篇幅再长也不用分页。页面左边是目录，右边是一幅可以拖动的全文缩略图。
 
-[作者的个人博客](https://www.airi-dynamic.top/) · [长文示例《通用计算机硬件前置知识》](https://www.airi-dynamic.top/read/computer-arch-note) · [示例博客录屏](https://raw.githubusercontent.com/Airi-dynamic/Airis/main/media/reading.mp4)
+[Airi 的博客](https://www.airi-dynamic.top/) · [长文示例《通用计算机硬件前置知识》](https://www.airi-dynamic.top/blog.html?post=computer-arch-note) · [示例博客录屏](https://raw.githubusercontent.com/Airi-dynamic/Airis/main/media/reading.mp4)
 
 ## 缘起
 
-Airis 最早用来读数据库源码的配套文档。Airi 在[第一篇博客](https://www.airi-dynamic.top/read/first-post)里提到，刚开始实习时，想借助 AI 维护一套能逐行解释代码的文档。这套文档用 Markdown 写，光是文本就有几十万行。
+Airis 最早用来读数据库源码的配套文档。Airi 在[第一篇博客](https://www.airi-dynamic.top/blog.html?post=first-post)里提到，刚开始实习时，想借助 AI 维护一套能逐行解释代码的文档。这套文档用 Markdown 写，光是文本就有几十万行。
 
 以异步读文件为例。发起请求只用了一行代码，但要弄清楚回调在哪个线程上执行、读完之前谁负责管理缓冲区，往往得翻好几个文件。把这些细节写在调用处，原本相邻的两行代码就隔了好几屏。
 
@@ -69,7 +69,7 @@ category: 天文
 make blog SITE=examples/minimal-site BLOG_CONFIG=examples/minimal-blog/config.json ACTION=build
 ```
 
-构建结束时，终端会显示「博客静态产物」所在的目录。将这个目录里的文件上传到静态托管服务即可。上面的[个人博客](https://www.airi-dynamic.top/)部署在 Cloudflare Pages。
+构建结束时，终端会显示「博客静态产物」所在的目录。将这个目录里的文件上传到静态托管服务即可。[Airi 的博客](https://www.airi-dynamic.top/)同时部署在 GitHub Pages 和 Cloudflare Pages。
 
 如果已在自己的博客配置中设置发布目标，可用 `ACTION=publish` 直接发布正式稿。加上 `BLOG_TARGET=all` 会把同一次构建的产物发到全部已配置的入口。加上 `DRY_RUN=1` 可以先核对发布目标和本地产物。
 
